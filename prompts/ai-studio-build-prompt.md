@@ -228,11 +228,15 @@ A 2-column responsive grid of cards:
    OS/browser, remote IPs, host LAN IP, Crostini IP, GhostLane IP 10.0.0.100 on
    dummy0), plus `context.chrome_reporting_connector` when present (provider,
    organization, topic_full_path, subscription_used_for_ingest,
-   configuration_id, connected_org_units, organizational_units,
-   other_connector), and an amber box: Chrome Reporting extensions/bad
+   configuration_id, connected_org_units, organizational_units),
+   plus `context.chrome_certificate_authority_connector` when present
+   (provider, configuration_id, certificate_authority_properties serial/dates,
+   trust_anchors), and an amber box: Chrome Reporting extensions/bad
    navigations, DePIN status and connector metadata are context only; Pakeeza
    uses mTLS identity, signed policy and per-action signatures — not MDM
-   enrollment and not these connectors as trust anchors.
+   enrollment and not these connectors as trust anchors. Explicitly note the
+   Google CA connector is not the issuer of Pakeeza device certificates (those
+   come from the local Pakeeza CA).
 8. **How Trust Copilot works** (full width) — 3 cards: 1 Real evidence pack
    (`data/build_dataset.py` recomputes signatures/hashes), 2 Deterministic
    access logic (no model guessing), 3 Gemini explanation layer with strict
@@ -315,7 +319,7 @@ cryptographically authorized device actions.
 ```json
 {
   "schema": "pakeeza.trust-copilot.dataset.v1",
-  "generated_at": "2026-12-24T22:54:35Z",
+  "generated_at": "2026-12-24T22:58:46Z",
   "project": "the-lord-sea",
   "title": "Pakeeza Trust Copilot — evidence pack",
   "provenance": {
@@ -1250,8 +1254,23 @@ cryptographically authorized device actions.
         "Child OU"
       ],
       "inheritance": "Browser Management: locally applied (Some allowed); info Testing OU and Child OU: inherited from Faysal's Team (Some allowed)",
-      "other_connector": "Google Certificate Authority — connected to 1 org unit",
+      "other_connector": "Google Certificate Authority — connected to 1 org unit (see context.chrome_certificate_authority_connector)",
       "note": "Connector metadata confirms where the Chrome Reporting context events came from. Both connectors are context only; neither is used as a Pakeeza authorization trust anchor."
+    },
+    "chrome_certificate_authority_connector": {
+      "source": "Chrome Admin console — Browser Management → Connectors → Google Certificate Authority (participant-reported console view)",
+      "provider": "Google Certificate Authority",
+      "configuration_id": "6db013fb-4766-4eb3-a1df-6f78149280bb",
+      "certificate_authority_properties": {
+        "organization": null,
+        "org_unit": null,
+        "common_name": null,
+        "serial_number": "008ea237f36cfe288a2d12a0ad18a9672a3f47f0",
+        "creation_date_console": "Sep 21, 2025, 2:35:34 PM (console time; timezone not stated)",
+        "expiration_date_console": "Sep 19, 2035, 2:35:34 PM (console time; timezone not stated)"
+      },
+      "trust_anchors": "Certificate authority connector",
+      "note": "Chrome Enterprise CA connector metadata — context only. This is not the issuer of Pakeeza device certificates: those are issued by the local Pakeeza CA and verified against the local registry. The Google CA connector is not used as a Pakeeza authorization trust anchor."
     }
   },
   "honesty": {
@@ -1268,7 +1287,7 @@ cryptographically authorized device actions.
       "A mainnet or on-chain transaction/anchor",
       "That legacy mTLS handshake log lines include per-request action signatures"
     ],
-    "note": "Verification booleans in this dataset were computed from local files at build time (2026-12-24T22:54:35Z). Do not present inferred or illustrative content as a verified receipt."
+    "note": "Verification booleans in this dataset were computed from local files at build time (2026-12-24T22:58:46Z). Do not present inferred or illustrative content as a verified receipt."
   },
   "metrics": {
     "events_total": 20,

@@ -1074,9 +1074,12 @@
               ${kv("Connector config ID", d.context.chrome_reporting_connector?.configuration_id || "—", true)}
               ${kv("Connected org units", String(d.context.chrome_reporting_connector?.connected_org_units ?? "—"))}
               ${kvWide("Org unit path", (d.context.chrome_reporting_connector?.organizational_units || []).join(" → ") || "—", true)}
-              ${kvWide("Other connector", d.context.chrome_reporting_connector?.other_connector || "—")}
+              ${kv("Chrome CA connector", `${d.context.chrome_certificate_authority_connector?.provider || "—"} · ${d.context.chrome_certificate_authority_connector?.configuration_id || "—"}`, true)}
+              ${kvWide("Chrome CA serial", d.context.chrome_certificate_authority_connector?.certificate_authority_properties?.serial_number || "—", true)}
+              ${kvWide("Chrome CA created / expires", `${d.context.chrome_certificate_authority_connector?.certificate_authority_properties?.creation_date_console || "—"} → ${d.context.chrome_certificate_authority_connector?.certificate_authority_properties?.expiration_date_console || "—"}`, true)}
+              ${kvWide("Chrome CA trust anchors", d.context.chrome_certificate_authority_connector?.trust_anchors || "—")}
             </div>
-            <div class="note-box warn" style="margin-top:10px"><strong>Not a trust anchor.</strong> Chrome Reporting events (extensions, bad navigations) and DePIN node status are context only. Pakeeza authorization uses mTLS identity, signed policy, and per-action signatures — not MDM enrollment.</div>
+            <div class="note-box warn" style="margin-top:10px"><strong>Not a trust anchor.</strong> Chrome Reporting events (extensions, bad navigations), the Admin console connector metadata and DePIN node status are context only. Pakeeza authorization uses mTLS identity, signed policy, and per-action signatures — not MDM enrollment. The Google CA connector is not the issuer of Pakeeza device certificates (those come from the local Pakeeza CA).</div>
           </div>
         </div>
 
