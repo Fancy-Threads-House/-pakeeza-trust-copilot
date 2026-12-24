@@ -231,12 +231,15 @@ A 2-column responsive grid of cards:
    configuration_id, connected_org_units, organizational_units),
    plus `context.chrome_certificate_authority_connector` when present
    (provider, configuration_id, certificate_authority_properties serial/dates,
-   trust_anchors), and an amber box: Chrome Reporting extensions/bad
-   navigations, DePIN status and connector metadata are context only; Pakeeza
-   uses mTLS identity, signed policy and per-action signatures — not MDM
-   enrollment and not these connectors as trust anchors. Explicitly note the
-   Google CA connector is not the issuer of Pakeeza device certificates (those
-   come from the local Pakeeza CA).
+   trust_anchors), plus `context.chrome_browser_management_policy` when present
+   (organizational_unit, Wi-Fi network count/names, Ethernet/VPN/Cellular
+   counts, certificate counts/application), and an amber box: Chrome Reporting
+   extensions/bad navigations, DePIN status, connector metadata and Browser
+   Management policy are context only; Pakeeza uses mTLS identity, signed
+   policy and per-action signatures — not MDM enrollment, not browser policies
+   and not these connectors as trust anchors. Explicitly note the Google CA
+   connector is not the issuer of Pakeeza device certificates (those come from
+   the local Pakeeza CA).
 8. **How Trust Copilot works** (full width) — 3 cards: 1 Real evidence pack
    (`data/build_dataset.py` recomputes signatures/hashes), 2 Deterministic
    access logic (no model guessing), 3 Gemini explanation layer with strict
@@ -319,7 +322,7 @@ cryptographically authorized device actions.
 ```json
 {
   "schema": "pakeeza.trust-copilot.dataset.v1",
-  "generated_at": "2026-12-24T22:58:46Z",
+  "generated_at": "2026-12-24T23:04:09Z",
   "project": "the-lord-sea",
   "title": "Pakeeza Trust Copilot — evidence pack",
   "provenance": {
@@ -1271,6 +1274,42 @@ cryptographically authorized device actions.
       },
       "trust_anchors": "Certificate authority connector",
       "note": "Chrome Enterprise CA connector metadata — context only. This is not the issuer of Pakeeza device certificates: those are issued by the local Pakeeza CA and verified against the local registry. The Google CA connector is not used as a Pakeeza authorization trust anchor."
+    },
+    "chrome_browser_management_policy": {
+      "source": "Chrome Admin console — Browser Management → info Testing OU (participant-reported console view)",
+      "organizational_unit": "info Testing OU (Faysal's Team → Browser Management → info Testing OU)",
+      "wifi": {
+        "network_count": 3,
+        "network_names": [
+          "Faisal internet",
+          "Khan",
+          "Local"
+        ]
+      },
+      "ethernet": {
+        "network_count": 0
+      },
+      "vpn": {
+        "network_count": 0
+      },
+      "cellular": {
+        "network_count": 0
+      },
+      "certificates": {
+        "server_certificate_authority_certificates": {
+          "count": 2,
+          "applied": "Locally applied"
+        },
+        "certificate_authority_connections": {
+          "count": 1,
+          "applied": "Domain wide"
+        },
+        "certificate_provisioning_profiles": {
+          "count": 1,
+          "applied": "Locally applied"
+        }
+      },
+      "note": "Chrome Browser Management policy context for info Testing OU — context only. These Wi-Fi/VPN/certificate policy settings are not Pakeeza authorization trust anchors and do not mean Pakeeza relies on ChromeOS/Chrome enterprise enrollment or MDM. Pakeeza device identity is verified via the local Pakeeza CA certificate, signed policy bundle, ledger anchor and per-action signatures."
     }
   },
   "honesty": {
@@ -1287,7 +1326,7 @@ cryptographically authorized device actions.
       "A mainnet or on-chain transaction/anchor",
       "That legacy mTLS handshake log lines include per-request action signatures"
     ],
-    "note": "Verification booleans in this dataset were computed from local files at build time (2026-12-24T22:58:46Z). Do not present inferred or illustrative content as a verified receipt."
+    "note": "Verification booleans in this dataset were computed from local files at build time (2026-12-24T23:04:09Z). Do not present inferred or illustrative content as a verified receipt."
   },
   "metrics": {
     "events_total": 20,

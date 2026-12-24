@@ -1078,8 +1078,14 @@
               ${kvWide("Chrome CA serial", d.context.chrome_certificate_authority_connector?.certificate_authority_properties?.serial_number || "—", true)}
               ${kvWide("Chrome CA created / expires", `${d.context.chrome_certificate_authority_connector?.certificate_authority_properties?.creation_date_console || "—"} → ${d.context.chrome_certificate_authority_connector?.certificate_authority_properties?.expiration_date_console || "—"}`, true)}
               ${kvWide("Chrome CA trust anchors", d.context.chrome_certificate_authority_connector?.trust_anchors || "—")}
+              ${kv("Browser Mgmt OU", d.context.chrome_browser_management_policy?.organizational_unit || "—", true)}
+              ${kvWide("Wi-Fi networks", `${d.context.chrome_browser_management_policy?.wifi?.network_count ?? "—"} — ${(d.context.chrome_browser_management_policy?.wifi?.network_names || []).join(", ") || "none"}`, true)}
+              ${kv("Ethernet / VPN / Cellular", `${d.context.chrome_browser_management_policy?.ethernet?.network_count ?? 0} / ${d.context.chrome_browser_management_policy?.vpn?.network_count ?? 0} / ${d.context.chrome_browser_management_policy?.cellular?.network_count ?? 0} networks`)}
+              ${kv("Server CA certificates", `${d.context.chrome_browser_management_policy?.certificates?.server_certificate_authority_certificates?.count ?? "—"} (${d.context.chrome_browser_management_policy?.certificates?.server_certificate_authority_certificates?.applied || "—"})`)}
+              ${kv("CA connections", `${d.context.chrome_browser_management_policy?.certificates?.certificate_authority_connections?.count ?? "—"} (${d.context.chrome_browser_management_policy?.certificates?.certificate_authority_connections?.applied || "—"})`)}
+              ${kv("Certificate provisioning profiles", `${d.context.chrome_browser_management_policy?.certificates?.certificate_provisioning_profiles?.count ?? "—"} (${d.context.chrome_browser_management_policy?.certificates?.certificate_provisioning_profiles?.applied || "—"})`)}
             </div>
-            <div class="note-box warn" style="margin-top:10px"><strong>Not a trust anchor.</strong> Chrome Reporting events (extensions, bad navigations), the Admin console connector metadata and DePIN node status are context only. Pakeeza authorization uses mTLS identity, signed policy, and per-action signatures — not MDM enrollment. The Google CA connector is not the issuer of Pakeeza device certificates (those come from the local Pakeeza CA).</div>
+            <div class="note-box warn" style="margin-top:10px"><strong>Not a trust anchor.</strong> Chrome Reporting events (extensions, bad navigations), Admin console connector/policy metadata and DePIN node status are context only. Pakeeza authorization uses mTLS identity, signed policy, and per-action signatures — not MDM enrollment and not these browser policies. The Google CA connector is not the issuer of Pakeeza device certificates (those come from the local Pakeeza CA).</div>
           </div>
         </div>
 

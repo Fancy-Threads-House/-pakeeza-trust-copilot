@@ -1,6 +1,6 @@
 {
   "schema": "pakeeza.trust-copilot.dataset.v1",
-  "generated_at": "2026-12-24T22:58:46Z",
+  "generated_at": "2026-12-24T23:04:09Z",
   "project": "the-lord-sea",
   "title": "Pakeeza Trust Copilot — evidence pack",
   "provenance": {
@@ -952,6 +952,42 @@
       },
       "trust_anchors": "Certificate authority connector",
       "note": "Chrome Enterprise CA connector metadata — context only. This is not the issuer of Pakeeza device certificates: those are issued by the local Pakeeza CA and verified against the local registry. The Google CA connector is not used as a Pakeeza authorization trust anchor."
+    },
+    "chrome_browser_management_policy": {
+      "source": "Chrome Admin console — Browser Management → info Testing OU (participant-reported console view)",
+      "organizational_unit": "info Testing OU (Faysal's Team → Browser Management → info Testing OU)",
+      "wifi": {
+        "network_count": 3,
+        "network_names": [
+          "Faisal internet",
+          "Khan",
+          "Local"
+        ]
+      },
+      "ethernet": {
+        "network_count": 0
+      },
+      "vpn": {
+        "network_count": 0
+      },
+      "cellular": {
+        "network_count": 0
+      },
+      "certificates": {
+        "server_certificate_authority_certificates": {
+          "count": 2,
+          "applied": "Locally applied"
+        },
+        "certificate_authority_connections": {
+          "count": 1,
+          "applied": "Domain wide"
+        },
+        "certificate_provisioning_profiles": {
+          "count": 1,
+          "applied": "Locally applied"
+        }
+      },
+      "note": "Chrome Browser Management policy context for info Testing OU — context only. These Wi-Fi/VPN/certificate policy settings are not Pakeeza authorization trust anchors and do not mean Pakeeza relies on ChromeOS/Chrome enterprise enrollment or MDM. Pakeeza device identity is verified via the local Pakeeza CA certificate, signed policy bundle, ledger anchor and per-action signatures."
     }
   },
   "honesty": {
@@ -968,7 +1004,7 @@
       "A mainnet or on-chain transaction/anchor",
       "That legacy mTLS handshake log lines include per-request action signatures"
     ],
-    "note": "Verification booleans in this dataset were computed from local files at build time (2026-12-24T22:58:46Z). Do not present inferred or illustrative content as a verified receipt."
+    "note": "Verification booleans in this dataset were computed from local files at build time (2026-12-24T23:04:09Z). Do not present inferred or illustrative content as a verified receipt."
   },
   "metrics": {
     "events_total": 20,

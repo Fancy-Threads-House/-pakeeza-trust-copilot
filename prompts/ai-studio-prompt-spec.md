@@ -231,12 +231,15 @@ A 2-column responsive grid of cards:
    configuration_id, connected_org_units, organizational_units),
    plus `context.chrome_certificate_authority_connector` when present
    (provider, configuration_id, certificate_authority_properties serial/dates,
-   trust_anchors), and an amber box: Chrome Reporting extensions/bad
-   navigations, DePIN status and connector metadata are context only; Pakeeza
-   uses mTLS identity, signed policy and per-action signatures — not MDM
-   enrollment and not these connectors as trust anchors. Explicitly note the
-   Google CA connector is not the issuer of Pakeeza device certificates (those
-   come from the local Pakeeza CA).
+   trust_anchors), plus `context.chrome_browser_management_policy` when present
+   (organizational_unit, Wi-Fi network count/names, Ethernet/VPN/Cellular
+   counts, certificate counts/application), and an amber box: Chrome Reporting
+   extensions/bad navigations, DePIN status, connector metadata and Browser
+   Management policy are context only; Pakeeza uses mTLS identity, signed
+   policy and per-action signatures — not MDM enrollment, not browser policies
+   and not these connectors as trust anchors. Explicitly note the Google CA
+   connector is not the issuer of Pakeeza device certificates (those come from
+   the local Pakeeza CA).
 8. **How Trust Copilot works** (full width) — 3 cards: 1 Real evidence pack
    (`data/build_dataset.py` recomputes signatures/hashes), 2 Deterministic
    access logic (no model guessing), 3 Gemini explanation layer with strict
