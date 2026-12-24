@@ -1,0 +1,27 @@
+# Local secrets / environment
+.env
+.env.*
+*.pem
+*.key
+!.env.example
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Local runtime
+*.log
+tmp/

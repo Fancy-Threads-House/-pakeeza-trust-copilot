@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pakeeza Trust Copilot</title>
+  <meta name="description" content="Gemini-powered explainer for cryptographically authorized device actions, built on real signed evidence." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Cpath d='M32 10l18 7v13c0 11-7.5 19.5-18 24-10.5-4.5-18-13-18-24V17z' fill='none' stroke='%2334d399' stroke-width='4'/%3E%3Cpath d='M23 32l6 6 12-13' fill='none' stroke='%2334d399' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="30" height="30"><path d="M32 8l20 8v14c0 12-8.5 21.5-20 26C20.5 51.5 12 42 12 30V16z" fill="none" stroke="currentColor" stroke-width="4"/><path d="M22 32l7 7 13-14" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <div>
+          <div class="brand-name">Pakeeza <span>Trust Copilot</span></div>
+          <div class="brand-sub">Cryptographic device authorization, explained by Gemini</div>
+        </div>
+      </div>
+      <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+      <div class="top-meta" id="topMeta"></div>
+    </header>
+    <main id="view" class="view"></main>
+    <footer class="footer">
+      <span>Evidence pack built from real Pakeeza receipts, hash-chained policy ledger, mTLS &amp; GhostLane logs.</span>
+      <span id="footerMeta"></span>
+    </footer>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="./app.js"></script>
+</body>
+</html>

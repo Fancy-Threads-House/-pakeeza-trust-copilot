@@ -1,0 +1,15 @@
+{
+  "name": "pakeeza-trust-copilot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gemini-powered explainer and deterministic access simulator for Pakeeza cryptographic device authorization evidence.",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs",
+    "check": "node --check server.mjs && node --check prototype/app.js",
+    "prompt": "python3 tools/build_prompt.py"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

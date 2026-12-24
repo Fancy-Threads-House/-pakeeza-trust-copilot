@@ -1,0 +1,949 @@
+{
+  "schema": "pakeeza.trust-copilot.dataset.v1",
+  "generated_at": "2026-12-24T16:03:30Z",
+  "project": "the-lord-sea",
+  "title": "Pakeeza Trust Copilot — evidence pack",
+  "provenance": {
+    "note": "Derived from real local Pakeeza / the-lord-sea artifacts; no private keys copied.",
+    "sources": [
+      "projects/pakeeza-recovery/policies/device-policy-bundle.json",
+      "projects/pakeeza-recovery/.pakeeza/security/policy_ledger.jsonl",
+      "projects/pakeeza-recovery/.pakeeza/security/registry.json",
+      "projects/pakeeza-recovery/mtls-handshake-events.jsonl",
+      "projects/pakeeza-recovery/pakeeza_ledger.jsonl",
+      "projects/pakeeza-recovery/gcloud-integration/ghostlane-events.jsonl",
+      "the-lord-sea-ops/out/sovereign-device-gateway-status-20261224.json",
+      "the-lord-sea-ops/out/sovereign-device-status-20261224.json",
+      "the-lord-sea-ops/out/chrome-reporting/events.jsonl"
+    ]
+  },
+  "policy": {
+    "schema": "pakeeza.device-policy-bundle.v1",
+    "payload_schema": "pakeeza.device-policy.v1",
+    "sequence": 2,
+    "issued_at": "2026-12-24T00:42:11Z",
+    "expires_at": "2027-03-24T00:42:11Z",
+    "policy_hash": "9e9a95ec4eeba998964dc45aa5219cc344bbe1083413dad4b4804dffddf5ed6d",
+    "key_id": "666e26ee19ce69a9",
+    "signature_alg": "ed25519",
+    "ledger_anchor": {
+      "anchored_at": "2026-12-24T00:42:11Z",
+      "entry_hash": "2816af97dcad969beacf5e33fead8ef0e2b7189f6eb779e7b1348f6cd52b0012",
+      "entry_sequence": 2,
+      "ledger": "policy_ledger.jsonl",
+      "prev_hash": "fccffb230bdce81e4efece9eba2404cbbd386697568871a5781a6fb49d586c02"
+    },
+    "revocations": [],
+    "verification": {
+      "bundle_signature_valid": true,
+      "ledger_chain_valid": true,
+      "ledger_entries": 2,
+      "anchor_present_in_ledger": true
+    }
+  },
+  "ledger": [
+    {
+      "entry_sequence": 1,
+      "entry_hash": "fccffb230bdce81e4efece9eba2404cbbd386697568871a5781a6fb49d586c02",
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "policy_hash": "a073ce0887df1b1445aedd37a7454358ac3dff38ace97037d1314cb6a7850310",
+      "policy_sequence": 1,
+      "key_id": "666e26ee19ce69a9",
+      "anchored_at": "2026-12-24T00:41:54Z",
+      "type": "POLICY_BUNDLE_ANCHOR",
+      "schema": "pakeeza.security-ledger.v1"
+    },
+    {
+      "entry_sequence": 2,
+      "entry_hash": "2816af97dcad969beacf5e33fead8ef0e2b7189f6eb779e7b1348f6cd52b0012",
+      "prev_hash": "fccffb230bdce81e4efece9eba2404cbbd386697568871a5781a6fb49d586c02",
+      "policy_hash": "9e9a95ec4eeba998964dc45aa5219cc344bbe1083413dad4b4804dffddf5ed6d",
+      "policy_sequence": 2,
+      "key_id": "666e26ee19ce69a9",
+      "anchored_at": "2026-12-24T00:42:11Z",
+      "type": "POLICY_BUNDLE_ANCHOR",
+      "schema": "pakeeza.security-ledger.v1"
+    }
+  ],
+  "devices": [
+    {
+      "cn": "clifton-gateway-02",
+      "role": "field-relay",
+      "scopes": [
+        "fleet:read",
+        "health:read",
+        "telemetry:write"
+      ],
+      "policy_known": true,
+      "in_device_registry": false,
+      "revoked": false,
+      "certificate": null
+    },
+    {
+      "cn": "nginx-proxy-01",
+      "role": "reverse-proxy",
+      "scopes": [
+        "proxy:upstream"
+      ],
+      "policy_known": true,
+      "in_device_registry": false,
+      "revoked": false,
+      "certificate": null
+    },
+    {
+      "cn": "penguin-sovereign-01",
+      "role": "sovereign-crostini-client",
+      "scopes": [
+        "fleet:read",
+        "health:read",
+        "identity.status",
+        "policy.read",
+        "telemetry:write"
+      ],
+      "policy_known": true,
+      "in_device_registry": true,
+      "revoked": false,
+      "certificate": {
+        "fingerprint_sha256": "60bbf417bbf23d3d13cdda7ed7eb2b8a48215085d9021d9905f26abe2f8868a7",
+        "serial_hex": "60ec0611dbe93f8ff4e13804e4bcd63e92a9dd9f",
+        "not_before": "2026-12-24T00:37:10Z",
+        "not_after": "2027-03-24T00:42:10Z",
+        "status": "active"
+      }
+    },
+    {
+      "cn": "saddar-device-01",
+      "role": "edge-sensor",
+      "scopes": [
+        "health:read",
+        "telemetry:write"
+      ],
+      "policy_known": true,
+      "in_device_registry": false,
+      "revoked": false,
+      "certificate": null
+    }
+  ],
+  "access_matrix": [
+    {
+      "route": "GET /health",
+      "required_scope": "health:read",
+      "required_action": "health.read"
+    },
+    {
+      "route": "POST /telemetry",
+      "required_scope": "telemetry:write",
+      "required_action": "telemetry.write"
+    },
+    {
+      "route": "GET /fleet/summary",
+      "required_scope": "fleet:read",
+      "required_action": "fleet.read"
+    },
+    {
+      "route": "GET /identity/status",
+      "required_scope": null,
+      "required_action": "identity.status"
+    },
+    {
+      "route": "GET /policies/current",
+      "required_scope": null,
+      "required_action": "policy.read"
+    }
+  ],
+  "events": [
+    {
+      "id": "ghostlane-a08ce4f2f1ec91f8",
+      "ts": "2026-12-24T14:36:40Z",
+      "source": "GhostLane gateway ledger + GCP Pub/Sub",
+      "type": "ghostlane_broadcast",
+      "actor": "the-lord-sea",
+      "role": "ghostlane-gateway",
+      "action": "GHOST_IP_SYNC",
+      "decision": "verified",
+      "summary": "GhostLane broadcast GHOST_IP_SYNC block a08ce4f2f1ec91f8: Ed25519 hardware proof verified over canonical data; 2 cloud event log record(s).",
+      "evidence": {
+        "block_id": "a08ce4f2f1ec91f8",
+        "project": "the-lord-sea",
+        "ghost_lane_ip": "10.0.0.100",
+        "data": {
+          "ghost_lane_ip": "10.0.0.100",
+          "interface": "dummy0",
+          "cidr": "10.0.0.100/32",
+          "scope": "local+cloud",
+          "project": "the-lord-sea",
+          "host": "penguin"
+        },
+        "hardware_proof": {
+          "algorithm": "Ed25519+HMAC-SHA512",
+          "hardware_type": "HARDWARE_ENCLAVE",
+          "public_key": "095eea23a14728872d986bb223dc869b0221ae6e76501adc771a0b384cb212f5",
+          "signature_prefix": "87f2a670df9b02f81a3cbe495e76a8da",
+          "signature_valid_over_canonical_data": true,
+          "hmac_present": true,
+          "note": "hardware_type is the local signer's self-reported label; the security receipt explicitly does not claim TPM/HSM-backed key custody."
+        },
+        "cloud_events": [
+          {
+            "ts": "2026-12-24T14:36:40Z",
+            "topic": "sovereign-mesh-events",
+            "schema": "pakeeza.ghostlane.event.v1",
+            "event": "GHOST_IP_SYNC"
+          },
+          {
+            "ts": "2026-12-24T14:36:53Z",
+            "topic": "logging-topic",
+            "schema": "pakeeza.ghostlane.audit.v1",
+            "event": "GHOST_IP_SYNC"
+          }
+        ]
+      },
+      "trust_anchor": true
+    },
+    {
+      "id": "device-status-20261224",
+      "ts": "2026-12-24T00:44:34Z",
+      "source": "Sovereign device status receipt",
+      "type": "device_status",
+      "actor": "penguin-sovereign-01",
+      "role": "sovereign-crostini-client",
+      "action": "device.status",
+      "decision": "verified",
+      "summary": "Device receipt for penguin-sovereign-01: certificate currently valid, key possession verified, policy bundle verified, local ledger anchor verified. Posture: unmanaged_by_design.",
+      "evidence": {
+        "receipt_type": "pakeeza.sovereign-device.status.v1",
+        "generated_at": "2026-12-24T00:44:34Z",
+        "posture": "unmanaged_by_design",
+        "identity": {
+          "authorized": true,
+          "cert_fingerprint_sha256": "60bbf417bbf23d3d13cdda7ed7eb2b8a48215085d9021d9905f26abe2f8868a7",
+          "cert_not_after": "2027-03-24T00:42:10Z",
+          "cert_not_before": "2026-12-24T00:37:10Z",
+          "cert_serial_hex": "60ec0611dbe93f8ff4e13804e4bcd63e92a9dd9f",
+          "cert_valid_now": true,
+          "device_cn": "penguin-sovereign-01",
+          "device_known_in_policy": true,
+          "issued_by_pakeeza_ca": true,
+          "key_possession_verified": true,
+          "revoked": false,
+          "revoked_reason": null,
+          "role": "sovereign-crostini-client",
+          "scopes": [
+            "fleet:read",
+            "health:read",
+            "identity.status",
+            "policy.read",
+            "telemetry:write"
+          ]
+        },
+        "policy": {
+          "bundle_path": "/home/faysaljahangir666/projects/pakeeza-recovery/policies/device-policy-bundle.json",
+          "bundle_verified": true,
+          "error": null,
+          "expires_at": "2027-03-24T00:42:11Z",
+          "issued_at": "2026-12-24T00:42:11Z",
+          "key_id": "666e26ee19ce69a9",
+          "ledger_anchor": {
+            "anchored_at": "2026-12-24T00:42:11Z",
+            "entry_hash": "2816af97dcad969beacf5e33fead8ef0e2b7189f6eb779e7b1348f6cd52b0012",
+            "entry_sequence": 2,
+            "ledger": "policy_ledger.jsonl",
+            "prev_hash": "fccffb230bdce81e4efece9eba2404cbbd386697568871a5781a6fb49d586c02"
+          },
+          "ledger_anchor_verified": true,
+          "policy_hash": "9e9a95ec4eeba998964dc45aa5219cc344bbe1083413dad4b4804dffddf5ed6d",
+          "sequence": 2,
+          "signature_verified": true
+        },
+        "authorization_model": {
+          "mdm_enrollment_used": false,
+          "name": "cryptographic_per_action",
+          "trust_anchors": [
+            "device client certificate + per-request action signature",
+            "signed device policy bundle",
+            "hash-chained policy ledger anchor"
+          ]
+        },
+        "enterprise_device_management": {
+          "chromeos_device_policy_observed": "missing_device_record",
+          "note": "Pakeeza does not require ChromeOS/Chrome enterprise device records. observed value is caller-supplied evidence, not queried by this tool.",
+          "used_as_trust_anchor": false
+        },
+        "honesty": {
+          "hardware_backed_claim": false,
+          "mainnet_anchor_claimed": false,
+          "mdm_managed_claim": false,
+          "note": "This receipt describes local cryptographic state only. It does not claim ChromeOS enterprise enrollment or an on-chain transaction."
+        }
+      },
+      "trust_anchor": true
+    },
+    {
+      "id": "gateway-receipt-20261224",
+      "ts": "2026-12-24T00:43:07Z",
+      "source": "mTLS gateway receipt",
+      "type": "gateway_receipt",
+      "actor": "penguin-sovereign-01",
+      "role": "sovereign-crostini-client",
+      "action": "identity.status",
+      "decision": "verified",
+      "summary": "Gateway authorized penguin-sovereign-01 for action identity.status: mTLS client certificate verified, Ed25519 policy bundle verified, per-action signature verified.",
+      "evidence": {
+        "receipt_type": "pakeeza.sovereign-device.gateway-status.v1",
+        "generated_at": "2026-12-24T00:43:07Z",
+        "posture": "unmanaged_by_design",
+        "identity": {
+          "auth_method": "mtls_client_certificate",
+          "cert_fingerprint_sha256": "60bbf417bbf23d3d13cdda7ed7eb2b8a48215085d9021d9905f26abe2f8868a7",
+          "cert_serial_hex": "60ec0611dbe93f8ff4e13804e4bcd63e92a9dd9f",
+          "device_cn": "penguin-sovereign-01",
+          "revoked": false,
+          "role": "sovereign-crostini-client",
+          "scopes": [
+            "fleet:read",
+            "health:read",
+            "identity.status",
+            "policy.read",
+            "telemetry:write"
+          ]
+        },
+        "policy": {
+          "bundle_verified": true,
+          "expires_at": "2027-03-24T00:42:11Z",
+          "issued_at": "2026-12-24T00:42:11Z",
+          "key_id": "666e26ee19ce69a9",
+          "ledger_anchor": {
+            "anchored_at": "2026-12-24T00:42:11Z",
+            "entry_hash": "2816af97dcad969beacf5e33fead8ef0e2b7189f6eb779e7b1348f6cd52b0012",
+            "entry_sequence": 2,
+            "ledger": "policy_ledger.jsonl",
+            "prev_hash": "fccffb230bdce81e4efece9eba2404cbbd386697568871a5781a6fb49d586c02"
+          },
+          "ledger_anchor_verified": true,
+          "policy_hash": "9e9a95ec4eeba998964dc45aa5219cc344bbe1083413dad4b4804dffddf5ed6d",
+          "sequence": 2,
+          "signature_verified": true
+        },
+        "authorization_model": {
+          "action": "identity.status",
+          "action_signature_verified": true,
+          "mdm_enrollment_used": false,
+          "name": "cryptographic_per_action"
+        },
+        "enterprise_device_management": {
+          "note": "Gateway authorization uses mTLS identity, signed policy, and per-action signatures; no ChromeOS/enterprise MDM device record is consulted.",
+          "used_as_trust_anchor": false
+        },
+        "honesty": {
+          "hardware_backed_claim": false,
+          "mainnet_anchor_claimed": false,
+          "mdm_managed_claim": false,
+          "note": "This is a live gateway verification receipt. It does not claim ChromeOS enterprise enrollment or an on-chain transaction."
+        }
+      },
+      "trust_anchor": true
+    },
+    {
+      "id": "mtls-09",
+      "ts": "2026-12-24T00:43:07.745715+00:00",
+      "source": "mTLS gateway log",
+      "type": "mtls_handshake",
+      "actor": "penguin-sovereign-01",
+      "role": "sovereign-crostini-client",
+      "action": "GET /identity/status",
+      "decision": "verified",
+      "summary": "Recorded mTLS handshake verified for penguin-sovereign-01 on GET /identity/status.",
+      "evidence": {
+        "event": "mtls_handshake_verified",
+        "peer": "127.0.0.1:50816",
+        "cn": "penguin-sovereign-01",
+        "role": "sovereign-crostini-client",
+        "scopes": [
+          "fleet:read",
+          "health:read",
+          "identity.status",
+          "policy.read",
+          "telemetry:write"
+        ],
+        "path": "/identity/status",
+        "method": "GET",
+        "predates_policy_bundle_v2": false,
+        "log_note": "Handshake log entry only. It does not include the per-request action signature, nonce or body hash, so it attests to the gateway's recorded handshake decision — not an independently verifiable action signature."
+      },
+      "trust_anchor": false
+    },
+    {
+      "id": "mtls-08",
+      "ts": "2026-12-24T00:43:07.726832+00:00",
+      "source": "mTLS gateway log",
+      "type": "mtls_handshake",
+      "actor": "penguin-sovereign-01",
+      "role": "sovereign-crostini-client",
+      "action": "GET /health",
+      "decision": "verified",
+      "summary": "Recorded mTLS handshake verified for penguin-sovereign-01 on GET /health.",
+      "evidence": {
+        "event": "mtls_handshake_verified",
+        "peer": "127.0.0.1:50810",
+        "cn": "penguin-sovereign-01",
+        "role": "sovereign-crostini-client",
+        "scopes": [
+          "fleet:read",
+          "health:read",
+          "identity.status",
+          "policy.read",
+          "telemetry:write"
+        ],
+        "path": "/health",
+        "method": "GET",
+        "predates_policy_bundle_v2": false,
+        "log_note": "Handshake log entry only. It does not include the per-request action signature, nonce or body hash, so it attests to the gateway's recorded handshake decision — not an independently verifiable action signature."
+      },
+      "trust_anchor": false
+    },
+    {
+      "id": "policy-anchor-2",
+      "ts": "2026-12-24T00:42:11Z",
+      "source": "Policy ledger (hash-chained)",
+      "type": "policy_anchor",
+      "actor": "policy-signing-key 666e26ee19ce69a9",
+      "role": "policy-signer",
+      "action": "POLICY_BUNDLE_ANCHOR seq=2",
+      "decision": "verified",
+      "summary": "Policy bundle sequence 2 anchored at ledger entry 2 with hash 2816af97dcad969b…; hash chain verified.",
+      "evidence": {
+        "entry_sequence": 2,
+        "entry_hash": "2816af97dcad969beacf5e33fead8ef0e2b7189f6eb779e7b1348f6cd52b0012",
+        "prev_hash": "fccffb230bdce81e4efece9eba2404cbbd386697568871a5781a6fb49d586c02",
+        "policy_hash": "9e9a95ec4eeba998964dc45aa5219cc344bbe1083413dad4b4804dffddf5ed6d",
+        "policy_sequence": 2,
+        "key_id": "666e26ee19ce69a9",
+        "anchored_at": "2026-12-24T00:42:11Z",
+        "type": "POLICY_BUNDLE_ANCHOR",
+        "schema": "pakeeza.security-ledger.v1",
+        "chain_valid": true
+      },
+      "trust_anchor": true
+    },
+    {
+      "id": "policy-bundle-seq-2",
+      "ts": "2026-12-24T00:42:11Z",
+      "source": "Signed device policy bundle",
+      "type": "policy_change",
+      "actor": "policy-signing-key 666e26ee19ce69a9",
+      "role": "policy-signer",
+      "action": "policy.bundle.issue",
+      "decision": "verified",
+      "summary": "Signed Ed25519 policy bundle v2 issued for 4 devices with 0 revocations; signature valid and anchor matches ledger entry 2.",
+      "evidence": {
+        "schema": "pakeeza.device-policy-bundle.v1",
+        "sequence": 2,
+        "policy_hash": "9e9a95ec4eeba998964dc45aa5219cc344bbe1083413dad4b4804dffddf5ed6d",
+        "key_id": "666e26ee19ce69a9",
+        "signature_alg": "ed25519",
+        "signature_value_prefix": "mgyGWpl0alDGZSoJKl81NJRM",
+        "bundle_signature_valid": true,
+        "ledger_anchor": {
+          "anchored_at": "2026-12-24T00:42:11Z",
+          "entry_hash": "2816af97dcad969beacf5e33fead8ef0e2b7189f6eb779e7b1348f6cd52b0012",
+          "entry_sequence": 2,
+          "ledger": "policy_ledger.jsonl",
+          "prev_hash": "fccffb230bdce81e4efece9eba2404cbbd386697568871a5781a6fb49d586c02"
+        },
+        "ledger_anchor_verified": true,
+        "issued_at": "2026-12-24T00:42:11Z",
+        "expires_at": "2027-03-24T00:42:11Z",
+        "devices_count": 4,
+        "revocations_count": 0,
+        "devices": [
+          "clifton-gateway-02",
+          "nginx-proxy-01",
+          "penguin-sovereign-01",
+          "saddar-device-01"
+        ]
+      },
+      "trust_anchor": true
+    },
+    {
+      "id": "policy-anchor-1",
+      "ts": "2026-12-24T00:41:54Z",
+      "source": "Policy ledger (hash-chained)",
+      "type": "policy_anchor",
+      "actor": "policy-signing-key 666e26ee19ce69a9",
+      "role": "policy-signer",
+      "action": "POLICY_BUNDLE_ANCHOR seq=1",
+      "decision": "verified",
+      "summary": "Policy bundle sequence 1 anchored at ledger entry 1 with hash fccffb230bdce81e…; hash chain verified.",
+      "evidence": {
+        "entry_sequence": 1,
+        "entry_hash": "fccffb230bdce81e4efece9eba2404cbbd386697568871a5781a6fb49d586c02",
+        "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "policy_hash": "a073ce0887df1b1445aedd37a7454358ac3dff38ace97037d1314cb6a7850310",
+        "policy_sequence": 1,
+        "key_id": "666e26ee19ce69a9",
+        "anchored_at": "2026-12-24T00:41:54Z",
+        "type": "POLICY_BUNDLE_ANCHOR",
+        "schema": "pakeeza.security-ledger.v1",
+        "chain_valid": true
+      },
+      "trust_anchor": true
+    },
+    {
+      "id": "chrome-extensions",
+      "ts": "2026-12-22T16:06:35Z",
+      "source": "Chrome Reporting (Admin console → Pub/Sub Id_topic-sub)",
+      "type": "network_signal",
+      "actor": "5CD227324Z",
+      "role": "unmanaged-chromeos-device",
+      "action": "browser.extension.install/update",
+      "decision": "warning",
+      "summary": "3 browser extension events observed on ChromeOS device 5CD227324Z (user info@fancythreadshouse.com): MetaMask install and VeePN update — context signal only, not a trust anchor.",
+      "evidence": {
+        "deviceName": "5CD227324Z",
+        "deviceId": "5346c4a4-8172-4e7b-81a6-a3332273c11f",
+        "directoryDeviceId": "",
+        "deviceUser": "info@fancythreadshouse.com",
+        "osPlatform": "ChromeOS",
+        "osVersion": "16868.39.0",
+        "browserVersion": "158.0.8127.135",
+        "extensions": [
+          {
+            "time": "2026-12-22T16:06:35Z",
+            "extensionName": "Google Keep Chrome Extension",
+            "extensionVersion": "4.26501.600.1",
+            "extensionAction": "INSTALL",
+            "extensionSource": "CHROME_WEBSTORE",
+            "extensionId": "lpcaedmchfhocbbapmcbpinfpgnhiddi",
+            "deviceName": "5CD227324Z",
+            "deviceUser": "info@fancythreadshouse.com",
+            "remoteIp": "151.123.247.7"
+          },
+          {
+            "time": "2026-12-18T12:41:40Z",
+            "extensionName": "Free VPN for Chrome - VPN Proxy VeePN",
+            "extensionVersion": "6.0.2",
+            "extensionAction": "UPDATE",
+            "extensionSource": "CHROME_WEBSTORE",
+            "extensionId": "majdfhpaihoncoakbjgbdhglocklcgno",
+            "deviceName": "5CD227324Z",
+            "deviceUser": "info@fancythreadshouse.com",
+            "remoteIp": "151.123.254.0"
+          },
+          {
+            "time": "2026-12-21T00:25:37Z",
+            "extensionName": "MetaMask",
+            "extensionVersion": "13.61.1",
+            "extensionAction": "INSTALL",
+            "extensionSource": "CHROME_WEBSTORE",
+            "extensionId": "nkbihfbeogaeaoehlefnkodbefgpgknn",
+            "deviceName": "5CD227324Z",
+            "deviceUser": "info@fancythreadshouse.com",
+            "remoteIp": "151.123.247.124"
+          }
+        ],
+        "trust_anchor": false,
+        "note": "Chrome Reporting telemetry from an unmanaged device; Pakeeza does not use MDM enrollment as a trust anchor."
+      },
+      "trust_anchor": false
+    },
+    {
+      "id": "mtls-07",
+      "ts": "2026-12-21T22:28:04.863152+00:00",
+      "source": "mTLS gateway log",
+      "type": "mtls_handshake",
+      "actor": "saddar-device-01",
+      "role": "edge-sensor",
+      "action": "GET /fleet/summary",
+      "decision": "verified",
+      "summary": "Recorded mTLS handshake verified for saddar-device-01 on GET /fleet/summary.",
+      "evidence": {
+        "event": "mtls_handshake_verified",
+        "peer": "127.0.0.1:57466",
+        "cn": "saddar-device-01",
+        "role": "edge-sensor",
+        "scopes": [
+          "health:read",
+          "telemetry:write"
+        ],
+        "path": "/fleet/summary",
+        "method": "GET",
+        "predates_policy_bundle_v2": true,
+        "log_note": "Handshake log entry only. It does not include the per-request action signature, nonce or body hash, so it attests to the gateway's recorded handshake decision — not an independently verifiable action signature.",
+        "temporal_caveat": "Timestamp 2026-12-21T22:28:04.863152+00:00 predates signed policy bundle v2 (issued 2026-12-24T00:42:11Z); evaluate current authorization against the current bundle.",
+        "scope_conflict_under_current_policy": "Current policy grants saddar-device-01 only ['health:read','telemetry:write']; it does not include the 'fleet:read' scope required by GET /fleet/summary."
+      },
+      "trust_anchor": false
+    },
+    {
+      "id": "mtls-06",
+      "ts": "2026-12-21T22:27:50.585852+00:00",
+      "source": "mTLS gateway log",
+      "type": "mtls_handshake",
+      "actor": "saddar-device-01",
+      "role": "edge-sensor",
+      "action": "POST /telemetry",
+      "decision": "verified",
+      "summary": "Recorded mTLS handshake verified for saddar-device-01 on POST /telemetry.",
+      "evidence": {
+        "event": "mtls_handshake_verified",
+        "peer": "127.0.0.1:47648",
+        "cn": "saddar-device-01",
+        "role": "edge-sensor",
+        "scopes": [
+          "health:read",
+          "telemetry:write"
+        ],
+        "path": "/telemetry",
+        "method": "POST",
+        "predates_policy_bundle_v2": true,
+        "log_note": "Handshake log entry only. It does not include the per-request action signature, nonce or body hash, so it attests to the gateway's recorded handshake decision — not an independently verifiable action signature.",
+        "temporal_caveat": "Timestamp 2026-12-21T22:27:50.585852+00:00 predates signed policy bundle v2 (issued 2026-12-24T00:42:11Z); evaluate current authorization against the current bundle."
+      },
+      "trust_anchor": false
+    },
+    {
+      "id": "mtls-05",
+      "ts": "2026-12-21T22:26:57.345863+00:00",
+      "source": "mTLS gateway log",
+      "type": "mtls_handshake",
+      "actor": "saddar-device-01",
+      "role": "edge-sensor",
+      "action": "GET /health",
+      "decision": "verified",
+      "summary": "Recorded mTLS handshake verified for saddar-device-01 on GET /health.",
+      "evidence": {
+        "event": "mtls_handshake_verified",
+        "peer": "127.0.0.1:58286",
+        "cn": "saddar-device-01",
+        "role": "edge-sensor",
+        "scopes": [
+          "health:read",
+          "telemetry:write"
+        ],
+        "path": "/health",
+        "method": "GET",
+        "predates_policy_bundle_v2": true,
+        "log_note": "Handshake log entry only. It does not include the per-request action signature, nonce or body hash, so it attests to the gateway's recorded handshake decision — not an independently verifiable action signature.",
+        "temporal_caveat": "Timestamp 2026-12-21T22:26:57.345863+00:00 predates signed policy bundle v2 (issued 2026-12-24T00:42:11Z); evaluate current authorization against the current bundle."
+      },
+      "trust_anchor": false
+    },
+    {
+      "id": "mtls-04",
+      "ts": "2026-12-21T22:26:32.824911+00:00",
+      "source": "mTLS gateway log",
+      "type": "mtls_handshake",
+      "actor": "saddar-device-01",
+      "role": "edge-sensor",
+      "action": "GET /",
+      "decision": "verified",
+      "summary": "Recorded mTLS handshake verified for saddar-device-01 on GET /.",
+      "evidence": {
+        "event": "mtls_handshake_verified",
+        "peer": "127.0.0.1:47006",
+        "cn": "saddar-device-01",
+        "role": "edge-sensor",
+        "scopes": [
+          "health:read",
+          "telemetry:write"
+        ],
+        "path": "/",
+        "method": "GET",
+        "predates_policy_bundle_v2": true,
+        "log_note": "Handshake log entry only. It does not include the per-request action signature, nonce or body hash, so it attests to the gateway's recorded handshake decision — not an independently verifiable action signature.",
+        "temporal_caveat": "Timestamp 2026-12-21T22:26:32.824911+00:00 predates signed policy bundle v2 (issued 2026-12-24T00:42:11Z); evaluate current authorization against the current bundle."
+      },
+      "trust_anchor": false
+    },
+    {
+      "id": "mtls-03",
+      "ts": "2026-12-21T22:24:57.307972+00:00",
+      "source": "mTLS gateway log",
+      "type": "mtls_handshake",
+      "actor": "penguin-test-client",
+      "role": null,
+      "action": "GET /",
+      "decision": "denied",
+      "summary": "Recorded mTLS handshake denied for penguin-test-client on GET /.",
+      "evidence": {
+        "event": "mtls_handshake_denied",
+        "peer": "127.0.0.1:60760",
+        "cn": "penguin-test-client",
+        "role": null,
+        "scopes": [],
+        "path": "/",
+        "method": "GET",
+        "predates_policy_bundle_v2": true,
+        "log_note": "Handshake log entry only. It does not include the per-request action signature, nonce or body hash, so it attests to the gateway's recorded handshake decision — not an independently verifiable action signature.",
+        "temporal_caveat": "Timestamp 2026-12-21T22:24:57.307972+00:00 predates signed policy bundle v2 (issued 2026-12-24T00:42:11Z); evaluate current authorization against the current bundle."
+      },
+      "trust_anchor": false
+    },
+    {
+      "id": "depin-mysterium-latest",
+      "ts": "2026-12-19T19:48:36Z",
+      "source": "Mysterium / DePIN node monitor → ledger + Pub/Sub",
+      "type": "depin_node_status",
+      "actor": "penguin",
+      "role": "depin-node",
+      "action": "DEPIN_MYSTERIUM_STATUS",
+      "decision": "warning",
+      "summary": "DePIN node monitor recorded overall_status=DEGRADED across 6 checks; TequilAPI reachable=False, mysterium service active=False.",
+      "evidence": {
+        "overall_status": "DEGRADED",
+        "occurrences_in_ledger": 6,
+        "host": "penguin",
+        "mysterium_service": {
+          "service": "mysterium-node.service",
+          "is_active": false,
+          "active_raw": "inactive",
+          "result": "success",
+          "execmainstatus": "0",
+          "activestate": "inactive",
+          "substate": "dead"
+        },
+        "myst_cli": {
+          "available": false,
+          "identities": []
+        },
+        "tequilapi": {
+          "checked": true,
+          "ok": false,
+          "error": "curl: (7) Failed to connect to 127.0.0.1 port 4050 after 0 ms: Could not connect to server"
+        },
+        "schema": "pakeeza.depin.mysterium.v1",
+        "note": "Node health signal; not an authorization event and not a signed per-action proof."
+      },
+      "trust_anchor": false
+    },
+    {
+      "id": "mtls-02",
+      "ts": "2026-12-19T03:30:08.998904+00:00",
+      "source": "mTLS gateway log",
+      "type": "mtls_handshake",
+      "actor": "saddar-device-01",
+      "role": "edge-sensor",
+      "action": "GET /health",
+      "decision": "verified",
+      "summary": "Recorded mTLS handshake verified for saddar-device-01 on GET /health.",
+      "evidence": {
+        "event": "mtls_handshake_verified",
+        "peer": "127.0.0.1:54368",
+        "cn": "saddar-device-01",
+        "role": "edge-sensor",
+        "scopes": [
+          "health:read",
+          "telemetry:write"
+        ],
+        "path": "/health",
+        "method": "GET",
+        "predates_policy_bundle_v2": true,
+        "log_note": "Handshake log entry only. It does not include the per-request action signature, nonce or body hash, so it attests to the gateway's recorded handshake decision — not an independently verifiable action signature.",
+        "temporal_caveat": "Timestamp 2026-12-19T03:30:08.998904+00:00 predates signed policy bundle v2 (issued 2026-12-24T00:42:11Z); evaluate current authorization against the current bundle."
+      },
+      "trust_anchor": false
+    },
+    {
+      "id": "mtls-01",
+      "ts": "2026-12-19T03:26:19.464654+00:00",
+      "source": "mTLS gateway log",
+      "type": "mtls_handshake",
+      "actor": "saddar-device-01",
+      "role": "edge-sensor",
+      "action": "GET /health",
+      "decision": "verified",
+      "summary": "Recorded mTLS handshake verified for saddar-device-01 on GET /health.",
+      "evidence": {
+        "event": "mtls_handshake_verified",
+        "peer": "127.0.0.1:38656",
+        "cn": "saddar-device-01",
+        "role": "edge-sensor",
+        "scopes": [
+          "health:read",
+          "telemetry:write"
+        ],
+        "path": "/health",
+        "method": "GET",
+        "predates_policy_bundle_v2": true,
+        "log_note": "Handshake log entry only. It does not include the per-request action signature, nonce or body hash, so it attests to the gateway's recorded handshake decision — not an independently verifiable action signature.",
+        "temporal_caveat": "Timestamp 2026-12-19T03:26:19.464654+00:00 predates signed policy bundle v2 (issued 2026-12-24T00:42:11Z); evaluate current authorization against the current bundle."
+      },
+      "trust_anchor": false
+    },
+    {
+      "id": "ghostlane-67a88992eb1e4ff2",
+      "ts": "2026-12-19T03:26:04Z",
+      "source": "GhostLane gateway ledger + GCP Pub/Sub",
+      "type": "ghostlane_broadcast",
+      "actor": "the-lord-sea",
+      "role": "ghostlane-gateway",
+      "action": "GHOST_LANE_TEST",
+      "decision": "verified",
+      "summary": "GhostLane broadcast GHOST_LANE_TEST block 67a88992eb1e4ff2: Ed25519 hardware proof verified over canonical data; 2 cloud event log record(s).",
+      "evidence": {
+        "block_id": "67a88992eb1e4ff2",
+        "project": "the-lord-sea",
+        "ghost_lane_ip": "127.0.0.1",
+        "data": {
+          "source": "pipeline-test",
+          "ok": true
+        },
+        "hardware_proof": {
+          "algorithm": "Ed25519+HMAC-SHA512",
+          "hardware_type": "HARDWARE_ENCLAVE",
+          "public_key": "095eea23a14728872d986bb223dc869b0221ae6e76501adc771a0b384cb212f5",
+          "signature_prefix": "5ad716d4303d8b8f0deb47bed4691c8c",
+          "signature_valid_over_canonical_data": true,
+          "hmac_present": true,
+          "note": "hardware_type is the local signer's self-reported label; the security receipt explicitly does not claim TPM/HSM-backed key custody."
+        },
+        "cloud_events": [
+          {
+            "ts": "2026-12-19T03:26:04Z",
+            "topic": "sovereign-mesh-events",
+            "schema": "pakeeza.ghostlane.event.v1",
+            "event": "GHOST_LANE_TEST"
+          },
+          {
+            "ts": "2026-12-19T03:26:07Z",
+            "topic": "logging-topic",
+            "schema": "pakeeza.ghostlane.audit.v1",
+            "event": "GHOST_LANE_TEST"
+          }
+        ]
+      },
+      "trust_anchor": true
+    },
+    {
+      "id": "chrome-bad-navigation",
+      "ts": "2026-12-19T03:15:03Z",
+      "source": "Chrome Reporting (Admin console → Pub/Sub Id_topic-sub)",
+      "type": "network_signal",
+      "actor": "5CD227324Z",
+      "role": "unmanaged-chromeos-device",
+      "action": "browser.bad_navigation",
+      "decision": "warning",
+      "summary": "3 badNavigationEvent records to https://127.0.0.1:8001/ with SSL_ERROR (local mTLS gateway; self-signed cert not trusted by browser) — results: EVENT_RESULT_WARNED, EVENT_RESULT_WARNED, EVENT_RESULT_BYPASSED.",
+      "evidence": {
+        "events": [
+          {
+            "time": "2026-12-19T03:14:47Z",
+            "url": "https://127.0.0.1:8001/",
+            "reason": "SSL_ERROR",
+            "result": "EVENT_RESULT_WARNED",
+            "remoteIp": "151.123.254.17"
+          },
+          {
+            "time": "2026-12-19T03:14:34Z",
+            "url": "https://127.0.0.1:8001/",
+            "reason": "SSL_ERROR",
+            "result": "EVENT_RESULT_WARNED",
+            "remoteIp": "151.123.254.17"
+          },
+          {
+            "time": "2026-12-19T03:15:03Z",
+            "url": "https://127.0.0.1:8001/",
+            "reason": "SSL_ERROR",
+            "result": "EVENT_RESULT_BYPASSED",
+            "remoteIp": "151.123.254.17"
+          }
+        ],
+        "deviceName": "5CD227324Z",
+        "remoteIps": [
+          "151.123.254.17",
+          "151.123.247.124",
+          "151.123.247.7"
+        ],
+        "trust_anchor": false,
+        "note": "Chrome Reporting telemetry from an unmanaged device; not an authorization event."
+      },
+      "trust_anchor": false
+    },
+    {
+      "id": "mtls-00",
+      "ts": "2026-12-19T03:13:28.677697+00:00",
+      "source": "mTLS gateway log",
+      "type": "mtls_handshake",
+      "actor": "saddar-device-01",
+      "role": "edge-sensor",
+      "action": "GET /health",
+      "decision": "verified",
+      "summary": "Recorded mTLS handshake verified for saddar-device-01 on GET /health.",
+      "evidence": {
+        "event": "mtls_handshake_verified",
+        "peer": "127.0.0.1:34644",
+        "cn": "saddar-device-01",
+        "role": "edge-sensor",
+        "scopes": [
+          "health:read",
+          "telemetry:write"
+        ],
+        "path": "/health",
+        "method": "GET",
+        "predates_policy_bundle_v2": true,
+        "log_note": "Handshake log entry only. It does not include the per-request action signature, nonce or body hash, so it attests to the gateway's recorded handshake decision — not an independently verifiable action signature.",
+        "temporal_caveat": "Timestamp 2026-12-19T03:13:28.677697+00:00 predates signed policy bundle v2 (issued 2026-12-24T00:42:11Z); evaluate current authorization against the current bundle."
+      },
+      "trust_anchor": false
+    }
+  ],
+  "context": {
+    "chrome_reporting_snapshot": {
+      "deviceName": "5CD227324Z",
+      "deviceUser": "info@fancythreadshouse.com",
+      "directoryDeviceId": "",
+      "osPlatform": "ChromeOS",
+      "osVersion": "16868.39.0",
+      "browserVersion": "158.0.8127.135",
+      "remoteIps": [
+        "151.123.247.7",
+        "151.123.247.124",
+        "151.123.254.0",
+        "151.123.254.17"
+      ],
+      "hostLanIp": "192.168.100.30",
+      "crostiniContainerIp": "100.115.92.26"
+    },
+    "ghostlane": {
+      "ghost_lane_ip": "10.0.0.100",
+      "interface": "dummy0",
+      "cidr": "10.0.0.100/32",
+      "project": "the-lord-sea"
+    }
+  },
+  "honesty": {
+    "what_is_real": [
+      "Signed policy bundle verification and hash-chained local policy ledger (verified by tools/build_dataset.py).",
+      "Per-action signature verification on the recorded gateway receipt (identity.status).",
+      "Ed25519 hardware-proof verification over GhostLane broadcast data.",
+      "mTLS client certificates issued by the local Pakeeza CA, one-time onboarding tokens, fingerprint revocation support.",
+      "Chrome Reporting events received through Pub/Sub topic Id_topic."
+    ],
+    "what_is_not_claimed": [
+      "ChromeOS / Chrome enterprise enrollment or MDM management as a trust anchor",
+      "TPM, HSM, KMS or hardware-backed key custody (receipts explicitly set hardware_backed_claim=false)",
+      "A mainnet or on-chain transaction/anchor",
+      "That legacy mTLS handshake log lines include per-request action signatures"
+    ],
+    "note": "Verification booleans in this dataset were computed from local files at build time (2026-12-24T16:03:30Z). Do not present inferred or illustrative content as a verified receipt."
+  },
+  "metrics": {
+    "events_total": 20,
+    "verified": 16,
+    "denied": 1,
+    "warnings": 3,
+    "devices": 4,
+    "policy_sequence": 2,
+    "ledger_entries": 2,
+    "sources": [
+      "Chrome Reporting (Admin console → Pub/Sub Id_topic-sub)",
+      "GhostLane gateway ledger + GCP Pub/Sub",
+      "Mysterium / DePIN node monitor → ledger + Pub/Sub",
+      "Policy ledger (hash-chained)",
+      "Signed device policy bundle",
+      "Sovereign device status receipt",
+      "mTLS gateway log",
+      "mTLS gateway receipt"
+    ]
+  }
+}
