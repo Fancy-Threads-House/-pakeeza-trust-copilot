@@ -300,6 +300,10 @@ def main() -> None:
                 f"Timestamp {ts} predates signed policy bundle v{verified_policy.sequence} "
                 f"(issued {verified_policy.issued_at}); evaluate current authorization against the current bundle."
             )
+        # Newer gateway log lines also carry cert/policy metadata; preserve it when present.
+        for key in ("cert_fingerprint_sha256", "auth_method", "action", "policy_sequence", "policy_hash"):
+            if row.get(key) not in (None, ""):
+                item["evidence"][key] = row[key]
         # Flag the legacy /fleet/summary entry that conflicts with current scopes
         if verified and cn == "saddar-device-01" and path == "/fleet/summary":
             item["evidence"]["scope_conflict_under_current_policy"] = (
@@ -396,8 +400,8 @@ def main() -> None:
             "action": "DEPIN_MYSTERIUM_STATUS",
             "decision": "warning",
             "summary": (
-                f"DePIN node monitor recorded overall_status={latest.get('overall_status')} "
-                f"across {len(depin_rows)} checks; TequilAPI reachable={latest.get('tequilapi', {}).get('ok')}, "
+                f"DePIN node monitor recorded overall_status={latest.get('overall_status')} in the latest of "
+                f"{len(depin_rows)} ledger status records; TequilAPI reachable={latest.get('tequilapi', {}).get('ok')}, "
                 f"mysterium service active={latest.get('mysterium_service', {}).get('is_active')}."
             ),
             "evidence": {
@@ -446,6 +450,11 @@ def main() -> None:
             })
 
     if ext_installs:
+        ext_installs.sort(key=lambda e: e["time"])
+        ext_actions = ", ".join(
+            f"{e.get('extensionName')} {str(e.get('extensionAction') or '').lower()}".strip()
+            for e in ext_installs
+        )
         events.append({
             "id": "chrome-extensions",
             "ts": max(e["time"] for e in ext_installs),
@@ -457,7 +466,7 @@ def main() -> None:
             "decision": "warning",
             "summary": (
                 f"{len(ext_installs)} browser extension events observed on ChromeOS device 5CD227324Z "
-                f"(user info@fancythreadshouse.com): MetaMask install and VeePN update — context signal only, "
+                f"(user info@fancythreadshouse.com): {ext_actions} — context signal only, "
                 "not a trust anchor."
             ),
             "evidence": {
@@ -475,6 +484,7 @@ def main() -> None:
             "trust_anchor": False,
         })
     if bad_nav:
+        bad_nav.sort(key=lambda e: e["time"])
         events.append({
             "id": "chrome-bad-navigation",
             "ts": max(e["time"] for e in bad_nav),
@@ -513,7 +523,7 @@ def main() -> None:
     # ---- Honesty block --------------------------------------------------------
     honesty = {
         "what_is_real": [
-            "Signed policy bundle verification and hash-chained local policy ledger (verified by tools/build_dataset.py).",
+            "Signed policy bundle verification and hash-chained local policy ledger (verified by data/build_dataset.py).",
             "Per-action signature verification on the recorded gateway receipt (identity.status).",
             "Ed25519 hardware-proof verification over GhostLane broadcast data.",
             "mTLS client certificates issued by the local Pakeeza CA, one-time onboarding tokens, fingerprint revocation support.",

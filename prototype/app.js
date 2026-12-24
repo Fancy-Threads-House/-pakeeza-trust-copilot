@@ -364,7 +364,7 @@
       lines.push(`- Mirrored to Pub/Sub as ${(evd.cloud_events || []).map((c) => `\`${c.topic}\` (${c.event}, ${fmtTs(c.ts)})`).join(" and ") || "no recorded cloud events"}.`);
     } else if (ev.type === "depin_node_status" && has("degraded", "what", "proof", "authoriz", "explain")) {
       detailed = true;
-      lines.push(`- Node monitor recorded \`overall_status=${evd.overall_status}\` across ${evd.occurrences_in_ledger} checks: TequilAPI reachable \`${boolText(evd.tequilapi?.ok)}\`, Mysterium service active \`${boolText(evd.mysterium_service?.is_active)}\`, myst CLI available \`${boolText(evd.myst_cli?.available)}\`.`);
+      lines.push(`- Node monitor recorded \`overall_status=${evd.overall_status}\` in the latest of ${evd.occurrences_in_ledger} ledger status records: TequilAPI reachable \`${boolText(evd.tequilapi?.ok)}\`, Mysterium service active \`${boolText(evd.mysterium_service?.is_active)}\`, myst CLI available \`${boolText(evd.myst_cli?.available)}\`.`);
       lines.push("- This is a **node health signal**, not an authorization event and not a signed per-action proof. DEGRADED means the monitor's health checks were not all passing, not that any device authorization failed.");
     } else if (ev.type === "network_signal" && has("chrome", "context", "why", "device", "say", "trust", "affect", "explain")) {
       detailed = true;
@@ -395,7 +395,11 @@
     }
 
     if (!ev.trust_anchor) {
-      lines.push("- Context label: this item is **not a trust anchor** — it is logged telemetry/observation, not a cryptographic authorization proof.");
+      if (ev.type === "mtls_handshake") {
+        lines.push("- Trust label: this item is **not a trust anchor** — it is a recorded gateway handshake log, not an independently verifiable per-action signature.");
+      } else {
+        lines.push("- Context label: this item is **not a trust anchor** — it is telemetry/observation, not a cryptographic authorization proof.");
+      }
     }
     lines.push(`Note: Offline local analyst fallback (no Gemini server key detected). Event id: ${ev.id}.`);
     return lines.join("\n");
@@ -604,7 +608,7 @@
                 <span class="ev-action">${esc(e.action)}</span>
                 <span class="badge ${e.decision}">${esc(DECISION_LABEL[e.decision] || e.decision)}</span>
                 ${e.type === "policy_anchor" ? '<span class="badge info">ledger</span>' : ""}
-                ${e.trust_anchor === false ? '<span class="badge warning" title="Not a cryptographic trust anchor">context</span>' : ""}
+                ${e.type === "mtls_handshake" ? '<span class="badge info" title="Recorded gateway handshake log — not an independently verified action signature">recorded</span>' : e.trust_anchor === false ? '<span class="badge warning" title="Telemetry/observation only — not a cryptographic trust anchor">context</span>' : ""}
               </span>
               <span class="ev-meta">
                 <span class="actor">${esc(e.actor)}</span>

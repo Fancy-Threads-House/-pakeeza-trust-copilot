@@ -70,7 +70,7 @@ Verification results computed at build time (`2026-12-24T16:03:30Z`):
 - **Signed policy bundle:** sequence **2**, `Ed25519`, key id `666e26ee19ce69a9`, policy hash `9e9a95ec4e…f5ed6d`; `verify_bundle` succeeded.
 - **Hash-chained policy ledger:** **2** entries; `verify_ledger` succeeded; bundle anchor present at entry **2** (`2816af97dcad969b…`).
 - **Devices in bundle:** 4 (`penguin-sovereign-01`, `saddar-device-01`, `clifton-gateway-02`, `nginx-proxy-01`), 0 revocations; only `penguin-sovereign-01` has a certificate record in the local registry.
-- **Events:** 20 total — **16 verified**, **1 denied**, **3 warnings** (2 Chrome Reporting context signals + 1 DePIN node-status warning).
+- **Events:** 20 total — **16 verified**, **1 denied**, **3 warnings** (2 Chrome Reporting context signals + 1 DePIN node-status warning). Of the 16 "verified" decisions, **7 are cryptographic trust-anchor events** (2 GhostLane broadcasts, policy bundle v2, 2 policy-ledger anchors, gateway receipt, device status) and **9 are recorded mTLS handshake logs** (`trust_anchor: false` — the gateway's logged handshake decision, not an independently verified action signature).
 - **GhostLane broadcasts:** 2 blocks (`GHOST_LANE_TEST`, `GHOST_IP_SYNC` block `a08ce4f2f1ec91f8`) with Ed25519 hardware-proof signatures verified over canonical JSON (`json.dumps(data, sort_keys=True)`), mirrored to `sovereign-mesh-events` and `logging-topic`.
 - **mTLS handshake logs:** 10 recorded entries (9 verified, 1 denied). These are **recorded logs only** — they do not include the per-request action signature, nonce or body hash.
 

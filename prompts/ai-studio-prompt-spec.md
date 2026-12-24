@@ -72,9 +72,11 @@ Two-column workbench:
    (mtls_handshake), Context signals (network_signal + depin_node_status).
    Scrollable list of event cards. Each card: colored decision icon/dot
    (✓ / ✕ / ! / i), action, decision badge, `ledger` badge for policy_anchor,
-   `context` badge when `trust_anchor === false`, actor in mono, short source
-   name, compact UTC timestamp, and 2-line summary. Selected card highlighted
-   in emerald.
+   `recorded` badge (sky) for mtls_handshake logs (logged handshake only — not
+   an independently verified action signature), `context` badge (amber) for
+   other `trust_anchor === false` telemetry events (`network_signal`,
+   `depin_node_status`), actor in mono, short source name, compact UTC
+   timestamp, and 2-line summary. Selected card highlighted in emerald.
 
 **Right column (sticky on desktop) — selected event detail panel**
 - Header: action title, decision badge, type label, actor code chip, role,

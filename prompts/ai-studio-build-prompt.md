@@ -72,9 +72,11 @@ Two-column workbench:
    (mtls_handshake), Context signals (network_signal + depin_node_status).
    Scrollable list of event cards. Each card: colored decision icon/dot
    (✓ / ✕ / ! / i), action, decision badge, `ledger` badge for policy_anchor,
-   `context` badge when `trust_anchor === false`, actor in mono, short source
-   name, compact UTC timestamp, and 2-line summary. Selected card highlighted
-   in emerald.
+   `recorded` badge (sky) for mtls_handshake logs (logged handshake only — not
+   an independently verified action signature), `context` badge (amber) for
+   other `trust_anchor === false` telemetry events (`network_signal`,
+   `depin_node_status`), actor in mono, short source name, compact UTC
+   timestamp, and 2-line summary. Selected card highlighted in emerald.
 
 **Right column (sticky on desktop) — selected event detail panel**
 - Header: action title, decision badge, type label, actor code chip, role,
@@ -309,7 +311,7 @@ cryptographically authorized device actions.
 ```json
 {
   "schema": "pakeeza.trust-copilot.dataset.v1",
-  "generated_at": "2026-12-24T16:03:30Z",
+  "generated_at": "2026-12-24T21:39:06Z",
   "project": "the-lord-sea",
   "title": "Pakeeza Trust Copilot — evidence pack",
   "provenance": {
@@ -677,7 +679,12 @@ cryptographically authorized device actions.
         "path": "/identity/status",
         "method": "GET",
         "predates_policy_bundle_v2": false,
-        "log_note": "Handshake log entry only. It does not include the per-request action signature, nonce or body hash, so it attests to the gateway's recorded handshake decision — not an independently verifiable action signature."
+        "log_note": "Handshake log entry only. It does not include the per-request action signature, nonce or body hash, so it attests to the gateway's recorded handshake decision — not an independently verifiable action signature.",
+        "cert_fingerprint_sha256": "60bbf417bbf23d3d13cdda7ed7eb2b8a48215085d9021d9905f26abe2f8868a7",
+        "auth_method": "mtls_client_certificate",
+        "action": "identity.status",
+        "policy_sequence": 2,
+        "policy_hash": "9e9a95ec4eeba998964dc45aa5219cc344bbe1083413dad4b4804dffddf5ed6d"
       },
       "trust_anchor": false
     },
@@ -706,7 +713,12 @@ cryptographically authorized device actions.
         "path": "/health",
         "method": "GET",
         "predates_policy_bundle_v2": false,
-        "log_note": "Handshake log entry only. It does not include the per-request action signature, nonce or body hash, so it attests to the gateway's recorded handshake decision — not an independently verifiable action signature."
+        "log_note": "Handshake log entry only. It does not include the per-request action signature, nonce or body hash, so it attests to the gateway's recorded handshake decision — not an independently verifiable action signature.",
+        "cert_fingerprint_sha256": "60bbf417bbf23d3d13cdda7ed7eb2b8a48215085d9021d9905f26abe2f8868a7",
+        "auth_method": "mtls_client_certificate",
+        "action": "health.read",
+        "policy_sequence": 2,
+        "policy_hash": "9e9a95ec4eeba998964dc45aa5219cc344bbe1083413dad4b4804dffddf5ed6d"
       },
       "trust_anchor": false
     },
@@ -806,7 +818,7 @@ cryptographically authorized device actions.
       "role": "unmanaged-chromeos-device",
       "action": "browser.extension.install/update",
       "decision": "warning",
-      "summary": "3 browser extension events observed on ChromeOS device 5CD227324Z (user info@fancythreadshouse.com): MetaMask install and VeePN update — context signal only, not a trust anchor.",
+      "summary": "3 browser extension events observed on ChromeOS device 5CD227324Z (user info@fancythreadshouse.com): Free VPN for Chrome - VPN Proxy VeePN update, MetaMask install, Google Keep Chrome Extension install — context signal only, not a trust anchor.",
       "evidence": {
         "deviceName": "5CD227324Z",
         "deviceId": "5346c4a4-8172-4e7b-81a6-a3332273c11f",
@@ -816,17 +828,6 @@ cryptographically authorized device actions.
         "osVersion": "16868.39.0",
         "browserVersion": "158.0.8127.135",
         "extensions": [
-          {
-            "time": "2026-12-22T16:06:35Z",
-            "extensionName": "Google Keep Chrome Extension",
-            "extensionVersion": "4.26501.600.1",
-            "extensionAction": "INSTALL",
-            "extensionSource": "CHROME_WEBSTORE",
-            "extensionId": "lpcaedmchfhocbbapmcbpinfpgnhiddi",
-            "deviceName": "5CD227324Z",
-            "deviceUser": "info@fancythreadshouse.com",
-            "remoteIp": "151.123.247.7"
-          },
           {
             "time": "2026-12-18T12:41:40Z",
             "extensionName": "Free VPN for Chrome - VPN Proxy VeePN",
@@ -848,6 +849,17 @@ cryptographically authorized device actions.
             "deviceName": "5CD227324Z",
             "deviceUser": "info@fancythreadshouse.com",
             "remoteIp": "151.123.247.124"
+          },
+          {
+            "time": "2026-12-22T16:06:35Z",
+            "extensionName": "Google Keep Chrome Extension",
+            "extensionVersion": "4.26501.600.1",
+            "extensionAction": "INSTALL",
+            "extensionSource": "CHROME_WEBSTORE",
+            "extensionId": "lpcaedmchfhocbbapmcbpinfpgnhiddi",
+            "deviceName": "5CD227324Z",
+            "deviceUser": "info@fancythreadshouse.com",
+            "remoteIp": "151.123.247.7"
           }
         ],
         "trust_anchor": false,
@@ -997,7 +1009,7 @@ cryptographically authorized device actions.
       "role": "depin-node",
       "action": "DEPIN_MYSTERIUM_STATUS",
       "decision": "warning",
-      "summary": "DePIN node monitor recorded overall_status=DEGRADED across 6 checks; TequilAPI reachable=False, mysterium service active=False.",
+      "summary": "DePIN node monitor recorded overall_status=DEGRADED in the latest of 6 ledger status records; TequilAPI reachable=False, mysterium service active=False.",
       "evidence": {
         "overall_status": "DEGRADED",
         "occurrences_in_ledger": 6,
@@ -1136,14 +1148,14 @@ cryptographically authorized device actions.
       "evidence": {
         "events": [
           {
-            "time": "2026-12-19T03:14:47Z",
+            "time": "2026-12-19T03:14:34Z",
             "url": "https://127.0.0.1:8001/",
             "reason": "SSL_ERROR",
             "result": "EVENT_RESULT_WARNED",
             "remoteIp": "151.123.254.17"
           },
           {
-            "time": "2026-12-19T03:14:34Z",
+            "time": "2026-12-19T03:14:47Z",
             "url": "https://127.0.0.1:8001/",
             "reason": "SSL_ERROR",
             "result": "EVENT_RESULT_WARNED",
@@ -1222,7 +1234,7 @@ cryptographically authorized device actions.
   },
   "honesty": {
     "what_is_real": [
-      "Signed policy bundle verification and hash-chained local policy ledger (verified by tools/build_dataset.py).",
+      "Signed policy bundle verification and hash-chained local policy ledger (verified by data/build_dataset.py).",
       "Per-action signature verification on the recorded gateway receipt (identity.status).",
       "Ed25519 hardware-proof verification over GhostLane broadcast data.",
       "mTLS client certificates issued by the local Pakeeza CA, one-time onboarding tokens, fingerprint revocation support.",
@@ -1234,7 +1246,7 @@ cryptographically authorized device actions.
       "A mainnet or on-chain transaction/anchor",
       "That legacy mTLS handshake log lines include per-request action signatures"
     ],
-    "note": "Verification booleans in this dataset were computed from local files at build time (2026-12-24T16:03:30Z). Do not present inferred or illustrative content as a verified receipt."
+    "note": "Verification booleans in this dataset were computed from local files at build time (2026-12-24T21:39:06Z). Do not present inferred or illustrative content as a verified receipt."
   },
   "metrics": {
     "events_total": 20,
