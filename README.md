@@ -6,6 +6,8 @@ Pakeeza Trust Copilot is a Gemini-powered explainer and deterministic access sim
 
 Built for **Cloud DevFest 2026 – Buildathon (Islamabad)** as a solo entry.
 
+**Public repo:** <https://github.com/Fancy-Threads-House/-pakeeza-trust-copilot>
+
 > **Status (25 Dec 2026):** the verified evidence pack, local prototype, Gemini server route, AI Studio build prompt and submission docs are ready in this repo. The **AI Studio Build step and official submission still need the participant's own Google login/browser** because the event credits link opens Fri 25 Dec, 6:00 PM and the app must be created/shared from Google AI Studio. See [`docs/submission.md`](docs/submission.md).
 
 ---

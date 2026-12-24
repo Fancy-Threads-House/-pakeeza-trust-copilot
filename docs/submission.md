@@ -77,66 +77,43 @@ If the form has a separate "technology" field: `Google AI Studio Build, Gemini A
 
 ## Public repo publication
 
-The repo is initialized locally with a clean commit and `origin` set to
-`git@github.com:faysaljahangeer/pakeeza-trust-copilot.git` (SSH). The GitHub
-account/repository still needs to be created, and your SSH public key added to
-GitHub, before the first push.
+The public repository is live and has been verified unauthenticated (HTTP 200):
 
-GitHub no longer accepts account passwords for `git push`. Use the SSH key
-generated for this machine:
+**https://github.com/Fancy-Threads-House/-pakeeza-trust-copilot**
 
-```bash
-cat ~/.ssh/id_ed25519_github.pub   # copy this public key (never share the private key)
-```
+- Owner/org: `Fancy-Threads-House`; visibility: **Public**; default branch: `main`.
+- Latest commit: `18ec22d560b8eebd28464b8ad6541983016aa444289eed8b6b6915adb6dca9d4`.
+- This machine pushes via SSH as `faysaljahangeer` with the `buildathon` key
+  (`~/.ssh/id_ed25519_github`); commits use the GitHub noreply address
+  `201453305+faysaljahangeer@users.noreply.github.com` so GitHub email privacy
+  protection accepts the push.
+- The repository was created with the **SHA-256** object format, so the local
+  repo was reinitialized with `git init --object-format=sha256` (the previous
+  SHA-1 `.git` backup is at `/tmp/opencode/trust-copilot-git-sha1-backup`).
 
-Add it at GitHub → **Settings → SSH and GPG keys → New SSH key**, then verify:
+> **Name note:** the repo URL contains a leading hyphen (`-pakeeza-trust-copilot`).
+> If you rename it in **Settings → General → Repository name** to
+> `pakeeza-trust-copilot`, GitHub redirects the old URL, but update the remote:
+>
+> ```bash
+> git remote set-url origin git@github.com:Fancy-Threads-House/pakeeza-trust-copilot.git
+> ```
+>
+> and replace the repo URL in `README.md` and this file.
 
-```bash
-ssh -T git@github.com              # expect: Hi <username>! You've successfully authenticated...
-```
-
-Create an empty **PUBLIC** repo named `pakeeza-trust-copilot` on GitHub (no
-README/license), then push:
+Remote setup and push commands (already completed):
 
 ```bash
 cd ~/projects/pakeeza-trust-copilot
-git remote -v                      # origin git@github.com:faysaljahangeer/pakeeza-trust-copilot.git
-git branch -M main
+git remote -v   # origin git@github.com:Fancy-Threads-House/-pakeeza-trust-copilot.git
 git push -u origin main
 ```
 
-If `origin` is ever missing, add it with:
+Before sharing widely:
 
-```bash
-git remote add origin git@github.com:faysaljahangeer/pakeeza-trust-copilot.git
-```
-
-<details>
-<summary>Alternative: HTTPS with a Personal Access Token (PAT)</summary>
-
-Create a fine-grained PAT with **Contents: Read and write** access to this repo
-(never use your account password, and never paste the token into chat or files):
-
-```bash
-git remote set-url origin https://github.com/faysaljahangeer/pakeeza-trust-copilot.git
-git push -u origin main
-# Username: faysaljahangeer
-# Password: <paste the PAT>
-```
-
-</details>
-
-If `gh` is available/installed and authenticated, this also works:
-
-```bash
-gh repo create pakeeza-trust-copilot --public --source=. --remote=origin --push
-```
-
-Before pushing publicly:
-
-- [ ] Review [`README.md`](../README.md#privacy-and-public-release-notes). `data/trust-events.json` contains real logs including a user email, IPs and public keys/fingerprints. If you do not want those public, redact them in `data/build_dataset.py`, rebuild the dataset and prompt, and re-commit.
+- [ ] Review [`README.md`](../README.md#privacy-and-public-release-notes). `data/trust-events.json` contains real logs including a user email, IPs and public keys/fingerprints. The repo is already public; if you want those redacted, edit `data/build_dataset.py`, rebuild the dataset and prompt, commit and push, and note the redaction.
 - [ ] Confirm no `.env`, API keys, private keys or CNIC are tracked: `git ls-files | grep -Ei 'env|key|pem|cnic'` should show only docs/expected files.
-- [ ] Add the final public AI Studio link and repo link to the README once known, and commit/push that update.
+- [ ] Add the final public AI Studio link to the README once known, and commit/push that update.
 
 ## Final pre-submit check (5 minutes before submitting)
 
