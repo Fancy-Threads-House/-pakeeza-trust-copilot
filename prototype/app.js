@@ -1069,6 +1069,12 @@
               ${kv("Host LAN IP", d.context.chrome_reporting_snapshot.hostLanIp, true)}
               ${kv("Crostini container IP", d.context.chrome_reporting_snapshot.crostiniContainerIp, true)}
               ${kv("GhostLane IP", `${d.context.ghostlane.ghost_lane_ip} on ${d.context.ghostlane.interface}`, true)}
+              ${kv("Reporting connector", `${d.context.chrome_reporting_connector?.provider || "Google Cloud Pub/Sub"} · ${d.context.chrome_reporting_connector?.organization || "—"}`, true)}
+              ${kvWide("Topic / ingest subscription", `${d.context.chrome_reporting_connector?.topic_full_path || "—"} → ${d.context.chrome_reporting_connector?.subscription_used_for_ingest || "—"}`, true)}
+              ${kv("Connector config ID", d.context.chrome_reporting_connector?.configuration_id || "—", true)}
+              ${kv("Connected org units", String(d.context.chrome_reporting_connector?.connected_org_units ?? "—"))}
+              ${kvWide("Org unit path", (d.context.chrome_reporting_connector?.organizational_units || []).join(" → ") || "—", true)}
+              ${kvWide("Other connector", d.context.chrome_reporting_connector?.other_connector || "—")}
             </div>
             <div class="note-box warn" style="margin-top:10px"><strong>Not a trust anchor.</strong> Chrome Reporting events (extensions, bad navigations) and DePIN node status are context only. Pakeeza authorization uses mTLS identity, signed policy, and per-action signatures — not MDM enrollment.</div>
           </div>

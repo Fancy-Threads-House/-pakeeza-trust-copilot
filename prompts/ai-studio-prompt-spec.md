@@ -226,9 +226,13 @@ A 2-column responsive grid of cards:
 7. **Context signals (not trust anchors)** — Chrome Reporting snapshot
    (deviceName, deviceUser, empty directoryDeviceId labeled "unmanaged",
    OS/browser, remote IPs, host LAN IP, Crostini IP, GhostLane IP 10.0.0.100 on
-   dummy0) and an amber box: Chrome Reporting extensions/bad navigations and
-   DePIN status are context only; Pakeeza uses mTLS identity, signed policy and
-   per-action signatures — not MDM enrollment.
+   dummy0), plus `context.chrome_reporting_connector` when present (provider,
+   organization, topic_full_path, subscription_used_for_ingest,
+   configuration_id, connected_org_units, organizational_units,
+   other_connector), and an amber box: Chrome Reporting extensions/bad
+   navigations, DePIN status and connector metadata are context only; Pakeeza
+   uses mTLS identity, signed policy and per-action signatures — not MDM
+   enrollment and not these connectors as trust anchors.
 8. **How Trust Copilot works** (full width) — 3 cards: 1 Real evidence pack
    (`data/build_dataset.py` recomputes signatures/hashes), 2 Deterministic
    access logic (no model guessing), 3 Gemini explanation layer with strict

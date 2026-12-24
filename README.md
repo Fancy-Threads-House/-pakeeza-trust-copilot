@@ -80,7 +80,7 @@ Verification results computed at build time (`2026-12-24T16:03:30Z`):
 - Per-action signature verification on the recorded `identity.status` gateway receipt.
 - Ed25519 verification of GhostLane broadcast hardware proofs.
 - Pakeeza-CA mTLS client certificates, one-time onboarding tokens, fingerprint revocation support.
-- Chrome Reporting events received through Pub/Sub topic `Id_topic`.
+- Chrome Reporting events received through Pub/Sub topic `Id_topic` — Admin console → Browser Management → Connectors reports the **Google Cloud Pub/Sub reporting connector** (config ID `D7D80D3A-4AA4-46BF-8A48-B7B1B703EFCD`, topic `projects/the-lord-sea/topics/Id_topic`, connected to 1 org unit, local ingest subscription `Id_topic-sub`) and a **Google Certificate Authority** connector. Both are context/source metadata only, not Pakeeza authorization trust anchors.
 
 ### What is NOT claimed
 
