@@ -115,7 +115,15 @@ pakeeza-trust-copilot/
 │   ├── ai-studio-prompt-spec.md  # build spec template with placeholders
 │   └── ai-studio-build-prompt.md # generated, copy-paste-ready AI Studio Build prompt
 ├── tools/
-│   └── build_prompt.py           # injects system prompt + dataset into the spec
+│   ├── build_prompt.py           # injects system prompt + dataset into the spec
+│   ├── build_hosting.py          # assembles private-app/hosting/ for Firebase Hosting
+│   └── write_assetlinks.py       # writes Digital Asset Links fingerprints
+├── private-app/
+│   ├── README.md                 # Play private app runbook (signing, TWA, hosting, Admin)
+│   ├── assetlinks.json           # Digital Asset Links (upload key fingerprint live)
+│   ├── ads.txt                   # preserved existing site ads.txt
+│   └── twa/                      # Android TWA project (package com.fancythreadshouse.pakeezatrustcopilot)
+├── firebase.json / .firebaserc   # Firebase Hosting config for site the-lord-sea
 ├── docs/
 │   ├── demo-script.md            # ~3 minute video/shooting script and checklist
 │   ├── submission.md             # official steps, form copy, public repo checklist
@@ -124,6 +132,19 @@ pakeeza-trust-copilot/
 ├── .gitignore
 └── README.md
 ```
+
+### Hosted PWA + Android private app
+
+The prototype is also deployed as an installable PWA at
+**<https://the-lord-sea.web.app/prototype/>** (Firebase Hosting, project `the-lord-sea`),
+with the evidence pack at `/data/trust-events.json` and TWA Digital Asset Links at
+`/.well-known/assetlinks.json`. Hosting serves the static UI and deterministic local
+analyst fallback; live Gemini answers still need the local Node proxy or the AI Studio app.
+
+An Android Trusted Web Activity wrapper for **Google Play private apps** (Managed Google
+Play) lives in [`private-app/`](private-app/README.md). Upload, Play App Signing
+fingerprint, and Admin-console device assignment steps require organization Google and
+browser access and are listed there as a checklist.
 
 This local prototype is for development, recording and judge transparency. **The hackathon entry itself must be built and shared in Google AI Studio** per official rules — use [`prompts/ai-studio-build-prompt.md`](prompts/ai-studio-build-prompt.md) for that. (AI Studio Build creates its own full-stack React/Node project and configures `GEMINI_API_KEY` server-side.)
 

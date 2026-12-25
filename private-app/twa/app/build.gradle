@@ -1,0 +1,55 @@
+plugins {
+    id 'com.android.application'
+}
+
+def keystoreFile = System.getenv("PAKEEZA_KEYSTORE_FILE")
+
+android {
+    namespace 'com.fancythreadshouse.pakeezatrustcopilot'
+    compileSdk 35
+    buildToolsVersion '35.0.0'
+
+    defaultConfig {
+        applicationId "com.fancythreadshouse.pakeezatrustcopilot"
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName "1.0.0"
+    }
+
+    signingConfigs {
+        release {
+            if (keystoreFile) {
+                storeFile file(keystoreFile)
+                storePassword System.getenv("PAKEEZA_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("PAKEEZA_KEY_ALIAS")
+                keyPassword System.getenv("PAKEEZA_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            if (keystoreFile) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+    }
+}
+
+dependencies {
+    // 1.7.0 is the latest Java-only Browser release (1.8.0 pulls Kotlin stdlib via
+    // annotation-experimental). It still provides TrustedWebActivityIntentBuilder.
+    implementation 'androidx.browser:browser:1.7.0'
+}

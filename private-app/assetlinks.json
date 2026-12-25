@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.fancythreadshouse.pakeezatrustcopilot",
+      "sha256_cert_fingerprints": [
+        "F9:76:E6:9D:84:82:BE:66:E3:B2:99:BE:DA:DD:53:3E:72:0A:53:C7:5C:15:84:57:50:DA:B6:5F:F7:F5:D3:36"
+      ]
+    }
+  }
+]

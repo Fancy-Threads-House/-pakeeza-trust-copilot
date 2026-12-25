@@ -25,3 +25,18 @@ Thumbs.db
 # Local runtime
 *.log
 tmp/
+
+# Android / private app build artifacts and signing material
+private-app/hosting/
+private-app/build/
+private-app/twa/app/build/
+private-app/twa/build/
+private-app/twa/.gradle/
+private-app/twa/local.properties
+*.jks
+*.keystore
+*.p12
+*.aab
+*.apk
+keystore-pass.txt
+.firebase/

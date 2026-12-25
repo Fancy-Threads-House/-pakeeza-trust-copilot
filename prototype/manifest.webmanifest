@@ -1,0 +1,34 @@
+{
+  "id": "/prototype/",
+  "name": "Pakeeza Trust Copilot",
+  "short_name": "Pakeeza Trust",
+  "description": "Gemini-powered explainer for cryptographically authorized device actions, built on real signed evidence.",
+  "start_url": "/prototype/",
+  "scope": "/prototype/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "categories": ["productivity", "utilities", "security"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
