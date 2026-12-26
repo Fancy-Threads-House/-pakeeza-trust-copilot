@@ -469,6 +469,13 @@ details.evidence-raw[open] summary::before { transform: rotate(90deg); }
   display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
   color: var(--dim); font-size: 11.5px;
 }
+.footer-right { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.orcid-link {
+  display: inline-flex; align-items: center; gap: 4px;
+  color: var(--dim); text-decoration: none;
+}
+.orcid-link:hover, .orcid-link:focus-visible { color: var(--ink); text-decoration: underline; }
+.orcid-link img { width: 16px; height: 16px; }
 .toast {
   position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(12px);
   background: #102036; border: 1px solid var(--line-strong); color: var(--text);

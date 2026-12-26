@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you cite or reference Pakeeza Trust Copilot, please use this metadata."
+title: "Pakeeza Trust Copilot"
+abstract: "Gemini-powered explainer and deterministic access simulator for cryptographically signed device-authorization evidence, with an offline evidence verifier, SHA-256 evidence chain, AI federation and Firebase Hosting PWA."
+type: software
+authors:
+  - family-names: Jahangir
+    given-names: Faysal
+    orcid: "https://orcid.org/0009-0006-8709-635X"
+repository-code: "https://github.com/Fancy-Threads-House/-pakeeza-trust-copilot"
+url: "https://the-lord-sea.web.app/"
+date-released: 2026-12-27
+keywords:
+  - cryptographic evidence
+  - device authorization
+  - evidence chain
+  - Gemini
+  - Firebase

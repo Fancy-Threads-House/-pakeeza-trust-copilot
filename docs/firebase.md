@@ -38,7 +38,7 @@ verification flags, dataset SHA-256, chain tip).
 
 - **Hosting** deployed to `the-lord-sea` with the static bundle from
   `tools/build_hosting.py` (now includes `firebase-config.js` and service
-  worker cache `pakeeza-trust-copilot-v4`).
+  worker cache `pakeeza-trust-copilot-v5`).
 - **Firestore rules** deployed with
   `firebase deploy --only firestore:rules --project the-lord-sea`.
 - **App Check web provider**: `recaptchaEnterpriseConfig` on web app

@@ -6,6 +6,8 @@ Pakeeza Trust Copilot is a Gemini-powered explainer and deterministic access sim
 
 Built for **Cloud DevFest 2026 – Buildathon (Islamabad)** as a solo entry.
 
+**Author:** Faysal Jahangir · <a href="https://orcid.org/0009-0006-8709-635X" target="_blank" rel="me noopener noreferrer"><img src="https://orcid.org/sites/default/files/images/orcid_16x16.png" width="16" height="16" alt="ORCID iD icon" style="vertical-align: text-bottom;" /> ORCID 0009-0006-8709-635X</a>
+
 **Public repo:** <https://github.com/Fancy-Threads-House/-pakeeza-trust-copilot>
 
 > **Status (27 Dec 2026):** the live app at <https://the-lord-sea.web.app/> (root path, no prototype prefix) serves the scaled **10,000-event** pack (20 real evidence events + 9,980 clearly-labelled synthetic load-test events) with pagination, scope filters, search, the evidence-chain panel, deterministic local analyst and **Firebase integration**: browser Gemini via **Firebase AI Logic + App Check** (reCAPTCHA Enterprise, one-time tokens, no Gemini API key in the client) plus a read-only **Firestore** status snapshot (`pakeeza_copilot/public_status`) published from `gcloud` admin. The repo adds a provider-agnostic **AI federation** (`Gemini → OpenAI-compatible → deterministic offline`, with timeout/retry/circuit breaker), an **offline evidence verifier** and SHA-256 **evidence chain** over the 20 real events, an MCP evidence server, and GitHub AI workflows. The **AI Studio Build step (public app), Play private-app upload and official submission still need the participant's own Google login/browser** — see [`docs/submission.md`](docs/submission.md), [`docs/firebase.md`](docs/firebase.md), [`docs/ai-tools.md`](docs/ai-tools.md) and [`docs/architecture.md`](docs/architecture.md).
