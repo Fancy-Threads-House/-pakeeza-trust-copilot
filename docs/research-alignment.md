@@ -1,16 +1,22 @@
 # Research alignment — Pakeeza Trust Copilot in the agentic-systems literature
 
-Snapshot date: **27 Dec 2026**. Source: the public
-[`tmgthb/Autonomous-Agents`](https://github.com/tmgthb/Autonomous-Agents)
-README (`README.md`), which listed **456 papers** dated 16–23 June 2026 at the
-time of extraction.
+Snapshot date: **27 Dec 2026**. Sources:
 
-This page is a **curated extract of 15 papers** whose themes match the current
-Pakeeza Trust Copilot state. Titles, links and source summaries are taken from
-that README list and lightly paraphrased; the papers themselves were not
-independently validated or read in full here. External papers are **context and
-possible future work — not dependencies, endorsements, or claims that Pakeeza
-implements them.**
+1. The public [`tmgthb/Autonomous-Agents`](https://github.com/tmgthb/Autonomous-Agents)
+   README (`README.md`), which listed **456 papers** dated 16–23 June 2026 at the
+   time of extraction.
+2. The **OpenAIRE publication record** for DOI
+   [`10.47363/JMCA/2024(3)204`](https://explore.openaire.eu/search/publication?pid=10.47363%2Fjmca%2F2024(3)204),
+   synced on 27 Dec 2026. OpenAIRE's explore page and API endpoints did not
+   return automated responses from the build environment, so its metadata was
+   cross-checked against the DOI landing page, Crossref and OpenAlex.
+
+This page is a **curated extract of 15 papers from the list plus one synced
+OpenAIRE/DOI publication** whose themes match the current Pakeeza Trust Copilot
+state. Titles, links and source summaries are taken from those sources and
+lightly paraphrased; the works themselves were not independently validated or
+read in full here. External papers are **context and possible future work — not
+dependencies, endorsements, or claims that Pakeeza implements them.**
 
 ## What the current state actually is
 
@@ -119,6 +125,20 @@ implements them.**
 - **Source summary:** observes that in-context safety constraints can be erased by context compaction and proposes constraint pinning to re-inject them.
 - **Pakeeza mapping:** the AI prompt keeps policy facts and not-claimed limits in the system prompt, while `/api/explain` caps context to the focus event plus a bounded set of relevant events rather than truncating arbitrarily.
 - **Boundary:** Pakeeza is single-turn Q&A, not a long-horizon agent susceptible to the studied compaction loop; no ConstraintRot benchmark was run.
+
+## Synced OpenAIRE publication (identity, ledger and security hardening)
+
+### Metaverse Security: Decentralized Identity with DIDComm and Hyperledger Indy for Asset Tokenization
+- **Author / venue:** Sandhya Guduru · *Journal of Mathematical & Computer Applications*, Vol. 3, No. 6 (2024), pp. 1–5
+- **Published / DOI:** 25 Nov 2024 · [10.47363/JMCA/2024(3)204](https://doi.org/10.47363/JMCA/2024(3)204)
+- **OpenAIRE record:** <https://explore.openaire.eu/search/publication?pid=10.47363%2Fjmca%2F2024(3)204>
+- **Source summary (from the abstract):** examines decentralized identity (DID) protocols, particularly Hyperledger Indy and Aries, for verifiable avatar identity; explores ERC-1155 asset tokenization and associated vulnerabilities; and addresses WebGL/Unity SDK cross-site scripting (XSS) gaps while calling for standardized identity protocols and consistent security practices.
+- **Pakeeza mapping:**
+  - **Verifiable identity:** Pakeeza anchors device identity in mTLS client-certificate fingerprints and an Ed25519-signed policy bundle v2. It does **not** implement DID, DIDComm, Hyperledger Indy/Aries, avatars or user wallets.
+  - **Anchored records:** Pakeeza's `data/evidence-chain.json` is a local SHA-256 tamper-evidence chain over 20 real events, rooted in the signed policy hash and policy-ledger tip. It is **not** a distributed ledger, consensus network or tokenization platform; Hyperledger Indy in this paper is an independent design reference only.
+  - **Security surface:** Pakeeza's static PWA escapes rendered HTML and serves `nosniff`, frame-deny, referrer and permissions security headers. It has no WebGL or Unity SDK surface, so this paper's XSS findings do not map to tested Pakeeza code.
+  - **Asset tokenization:** not applicable — Pakeeza holds no assets, wallets or ERC-1155 contracts.
+- **Boundary:** this is an applied metaverse identity/tokenization security paper, not an agentic-AI or access-policy verification paper. It does not validate Pakeeza's evidence chain as a blockchain or mainnet anchor.
 
 ## Extracted takeaways for the current repo state
 

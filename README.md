@@ -150,7 +150,7 @@ pakeeza-trust-copilot/
 ├── firebase.json / .firebaserc   # Firebase Hosting config for site the-lord-sea
 ├── docs/
 │   ├── architecture.md           # faceless utility, AI federation, mathematical evidence chain + limits
-│   ├── research-alignment.md     # curated agentic-systems papers mapped to current state + boundaries
+│   ├── research-alignment.md     # curated agentic-systems papers + synced OpenAIRE/DOI paper mapped to current state
 │   ├── ai-tools.md               # MCP, CLI, federation, verifier, Actions, Copilot
 │   ├── demo-script.md            # ~3 minute video/shooting script and checklist
 │   ├── submission.md             # official steps, form copy, public repo checklist
@@ -211,8 +211,9 @@ The public web app is the reference implementation for development, recording an
 judge transparency — see [`docs/architecture.md`](docs/architecture.md) for the
 utility/federation/chain design and its limits, and
 [`docs/research-alignment.md`](docs/research-alignment.md) for a curated extract
-from the `Autonomous-Agents` literature list mapped to this repo's current state
-(external context, not dependencies or claims of implementation). **The hackathon entry itself must be
+from the `Autonomous-Agents` literature list plus a synced OpenAIRE/DOI
+publication mapped to this repo's current state (external context, not
+dependencies or claims of implementation). **The hackathon entry itself must be
 built and shared in Google AI Studio** per official rules — use
 [`prompts/ai-studio-build-prompt.md`](prompts/ai-studio-build-prompt.md) for that.
 (AI Studio Build creates its own full-stack React/Node project and configures
