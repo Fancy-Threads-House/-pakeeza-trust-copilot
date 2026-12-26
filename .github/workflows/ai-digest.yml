@@ -1,0 +1,45 @@
+name: Weekly evidence digest (AI)
+
+# Optional scheduled AI summary of the evidence pack. Uses GEMINI_API_KEY or
+# OPENAI_API_KEY repo secret; without a secret it falls back to the offline
+# deterministic analyst so the workflow always produces a digest artifact.
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Generate digest
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          AI_BASE_URL: ${{ vars.AI_BASE_URL }}
+          AI_MODEL: ${{ vars.AI_MODEL }}
+        run: |
+          mkdir -p out
+          node tools/ai/ask.mjs --json \
+            "Summarize the Pakeeza evidence pack: real vs synthetic counts, policy verification, trust anchors, the saddar /fleet/summary scope conflict, and what is NOT claimed." \
+            > out/weekly-evidence-digest.json
+          jq -r '.answer' out/weekly-evidence-digest.json
+
+      - name: Upload digest artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-evidence-digest
+          path: out/weekly-evidence-digest.json
+          retention-days: 14

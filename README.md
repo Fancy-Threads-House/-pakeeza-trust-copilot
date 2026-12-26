@@ -8,7 +8,7 @@ Built for **Cloud DevFest 2026 – Buildathon (Islamabad)** as a solo entry.
 
 **Public repo:** <https://github.com/Fancy-Threads-House/-pakeeza-trust-copilot>
 
-> **Status (25 Dec 2026):** the verified evidence pack, local prototype, Gemini server route, AI Studio build prompt and submission docs are ready in this repo. The **AI Studio Build step and official submission still need the participant's own Google login/browser** because the event credits link opens Fri 25 Dec, 6:00 PM and the app must be created/shared from Google AI Studio. See [`docs/submission.md`](docs/submission.md).
+> **Status (26 Dec 2026):** the live app at <https://the-lord-sea.web.app/> (root path, no prototype prefix) serves the scaled **10,000-event** pack (20 real evidence events + 9,980 clearly-labelled synthetic load-test events) with pagination, scope filters, search, the evidence-chain panel and offline analyst. The repo adds a provider-agnostic **AI federation** (`Gemini → OpenAI-compatible → deterministic offline`, with timeout/retry/circuit breaker), an **offline evidence verifier** and SHA-256 **evidence chain** over the 20 real events, an MCP evidence server, and GitHub AI workflows. The **AI Studio Build step (public app), Play private-app upload and official submission still need the participant's own Google login/browser** — see [`docs/submission.md`](docs/submission.md), [`docs/ai-tools.md`](docs/ai-tools.md) and [`docs/architecture.md`](docs/architecture.md).
 
 ---
 
@@ -16,9 +16,9 @@ Built for **Cloud DevFest 2026 – Buildathon (Islamabad)** as a solo entry.
 
 | Tab | What a judge can do |
 |---|---|
-| **Trust Timeline** | Browse all 20 real evidence events with decision badges (verified / denied / warning) and filters. Inspect per-type evidence fields, raw JSON, honesty notes and scope conflicts. Ask Trust Copilot about any event in English or Urdu. |
+| **Trust Timeline** | Browse the 10,000-event pack with scope chips (**All events 10,000 · Real evidence 20 · Synthetic scale test 9,980**), decision/type filters, live search and 50-per-page pagination. Inspect per-type evidence fields, raw JSON, honesty notes and scope conflicts. Synthetic events are visibly badged and explained as load-test data only. Ask Trust Copilot about any event in English or Urdu. |
 | **Access Check** | Deterministically simulate an authorization check from the signed policy bundle v2 + the gateway route dependency map: device + route → `ALLOWED` / `DENIED` with the exact missing scope. Flags historical logs that conflict with current policy. Ask Copilot to explain the verdict. |
-| **Evidence & Limits** | See the devices, certificate fingerprints, Ed25519 policy verification, hash-chained ledger anchors, provenance, what is **real**, what is **NOT claimed**, and context signals that are not trust anchors. |
+| **Evidence & Limits** | See the devices, certificate fingerprints, Ed25519 policy verification, hash-chained ledger anchors, the mathematical evidence-chain panel (root/tip/dataset SHA-256 over the 20 real events), provenance, what is **real**, what is **NOT claimed**, and context signals that are not trust anchors. |
 
 ### Three demo moments
 
@@ -28,14 +28,14 @@ Built for **Cloud DevFest 2026 – Buildathon (Islamabad)** as a solo entry.
 
 ---
 
-## Quick start (local prototype)
+## Quick start (local app)
 
 Requirements: Node.js 18+ (tested on Node 22). No `npm install` is needed — the server uses only Node built-ins.
 
 ```bash
 cd ~/projects/pakeeza-trust-copilot
 node server.mjs
-# open http://localhost:8080/prototype/
+# open http://localhost:8080/
 ```
 
 With a Gemini key (server-side only; never sent to the browser):
@@ -43,21 +43,29 @@ With a Gemini key (server-side only; never sent to the browser):
 ```bash
 GEMINI_API_KEY='your-key' node server.mjs
 # optional: PORT=8080 GEMINI_MODEL=gemini-2.5-flash
+# optional fallback provider: OPENAI_API_KEY + AI_BASE_URL + AI_MODEL
 ```
 
-- **With `GEMINI_API_KEY`:** `POST /api/explain` calls the Gemini API (`gemini-2.5-flash` by default) with the strict system prompt in [`prompts/system-prompt.md`](prompts/system-prompt.md) and only the selected event/access context.
-- **Without a key:** the UI automatically falls back to a deterministic local analyst built from the evidence pack. The header shows `Local analyst fallback`.
-- `GET /api/health` reports `{ ok, mode: "gemini" | "local-fallback", model }`.
+- **AI federation:** `POST /api/explain` tries configured live providers in order (Gemini, then any OpenAI-compatible endpoint) with per-call timeout, bounded retries and a circuit breaker. With `GEMINI_API_KEY` it calls Gemini (`gemini-2.5-flash` by default) with the strict system prompt in [`prompts/system-prompt.md`](prompts/system-prompt.md) and only the selected event/access context. If no provider is configured or all fail, it falls back to the deterministic local analyst and labels the route honestly.
+- **Health:** `GET /api/health` reports `{ ok, mode: "federation" | "local-fallback", model, federation }` without secrets.
+- **Offline verifier:** `GET /api/verify` recomputes the policy-ledger chain, policy-to-ledger binding and derived real-evidence chain; returns HTTP 500 if any check fails.
+- **Static hosting:** the same `app/` loads on Firebase Hosting at `/` with the offline analyst and `data/evidence-chain.json`; `/api/*` is only available from the Node server or an AI Studio backend.
 
 Useful checks / rebuilds:
 
 ```bash
-node --check server.mjs && node --check prototype/app.js
-python3 tools/build_prompt.py          # regenerate prompts/ai-studio-build-prompt.md
-~/projects/pakeeza-recovery/.venv/bin/python data/build_dataset.py   # re-verify source artifacts → data/trust-events.json
+npm run check                          # node --check on server, PWA, MCP, AI federation, verifier
+npm run validate                       # schema + real/synthetic metric consistency
+npm run verify                         # policy ledger + derived evidence chain verification
+npm run chain:check                    # data/evidence-chain.json is in sync
+npm run prompt                         # regenerate prompts/ai-studio-build-prompt.md
+npm run build:hosting                  # assemble private-app/hosting/
+
+# Re-verify real artifacts and generate the 10,000-event pack (owner machine only):
+~/projects/pakeeza-recovery/.venv/bin/python data/build_dataset.py --scale-total 10000
 ```
 
-> If you rebuild the dataset, also re-run `python3 tools/build_prompt.py` so the embedded dataset in the AI Studio prompt matches.
+> After rebuilding the dataset, re-run `node tools/build_chain.mjs` (commits the new chain manifest), `python3 tools/build_prompt.py` (the AI Studio prompt embeds only the 20 real events + `scale_test` metadata so it stays pasteable) and `python3 tools/build_hosting.py` before deploying.
 
 ---
 
@@ -65,12 +73,14 @@ python3 tools/build_prompt.py          # regenerate prompts/ai-studio-build-prom
 
 `data/trust-events.json` (`pakeeza.trust-copilot.dataset.v1`) is generated by `data/build_dataset.py` directly from local artifacts of the real Pakeeza stack and `the-lord-sea` ops outputs. No private keys are read or copied — only public keys, signatures, hashes, certificates, receipts and logs.
 
-Verification results computed at build time (`2026-12-24T16:03:30Z`):
+Verification results computed at build time (`data/trust-events.json` generated 26 Dec 2026):
 
 - **Signed policy bundle:** sequence **2**, `Ed25519`, key id `666e26ee19ce69a9`, policy hash `9e9a95ec4e…f5ed6d`; `verify_bundle` succeeded.
 - **Hash-chained policy ledger:** **2** entries; `verify_ledger` succeeded; bundle anchor present at entry **2** (`2816af97dcad969b…`).
 - **Devices in bundle:** 4 (`penguin-sovereign-01`, `saddar-device-01`, `clifton-gateway-02`, `nginx-proxy-01`), 0 revocations; only `penguin-sovereign-01` has a certificate record in the local registry.
-- **Events:** 20 total — **16 verified**, **1 denied**, **3 warnings** (2 Chrome Reporting context signals + 1 DePIN node-status warning). Of the 16 "verified" decisions, **7 are cryptographic trust-anchor events** (2 GhostLane broadcasts, policy bundle v2, 2 policy-ledger anchors, gateway receipt, device status) and **9 are recorded mTLS handshake logs** (`trust_anchor: false` — the gateway's logged handshake decision, not an independently verified action signature).
+- **Real evidence events:** **20** — **16 verified**, **1 denied**, **3 warnings** (2 Chrome Reporting context signals + 1 DePIN node-status warning), all tagged `evidence_class: "real_evidence"`, `synthetic: false`. Of the 16 "verified" decisions, **7 are cryptographic trust-anchor events** (2 GhostLane broadcasts, policy bundle v2, 2 policy-ledger anchors, gateway receipt, device status) and **9 are recorded mTLS handshake logs** (`trust_anchor: false` — the gateway's logged handshake decision, not an independently verified action signature).
+- **Synthetic scale-test events:** **9,980** generated deterministically by `data/scale_events.py` (seed `20261226`) from the real policy devices + gateway access matrix: **6,178** simulated verified, **3,802** simulated denied, **0** warnings. Every one carries `synthetic: true`, `evidence_class: "synthetic_scale_test"`, `trust_anchor: false` and a clear `evidence.note`; they are **load-test data only**, never real evidence, and have timestamps older than all real events so the 20 real events stay at the top of the timeline.
+- **Total pack:** **10,000 events** (20 real + 9,980 synthetic), 4 devices, policy bundle v2, 2 ledger entries, zero private keys copied.
 - **GhostLane broadcasts:** 2 blocks (`GHOST_LANE_TEST`, `GHOST_IP_SYNC` block `a08ce4f2f1ec91f8`) with Ed25519 hardware-proof signatures verified over canonical JSON (`json.dumps(data, sort_keys=True)`), mirrored to `sovereign-mesh-events` and `logging-topic`.
 - **mTLS handshake logs:** 10 recorded entries (9 verified, 1 denied). These are **recorded logs only** — they do not include the per-request action signature, nonce or body hash.
 
@@ -88,6 +98,7 @@ Verification results computed at build time (`2026-12-24T16:03:30Z`):
 - **No** TPM, HSM, KMS or hardware-backed key custody (`hardware_backed_claim: false`). GhostLane's `hardware_type: HARDWARE_ENCLAVE` is a self-reported local signer label.
 - **No** mainnet / on-chain transaction or anchor (`mainnet_anchor_claimed: false`). The policy ledger is a local hash chain.
 - **No** claim that legacy mTLS handshake log lines contain per-request action signatures.
+- **No** claim that synthetic scale-test events are recorded gateway logs, verified handshakes or cryptographic proof. They are generated load-test data only; scope filters and stats keep the 20 real events separate.
 - Chrome Reporting extension/navigation events and DePIN node status are **context only**, not trust anchors and not authorization proofs.
 
 ### Caveats surfaced in the UI
@@ -104,20 +115,32 @@ Verification results computed at build time (`2026-12-24T16:03:30Z`):
 pakeeza-trust-copilot/
 ├── data/
 │   ├── build_dataset.py          # verifies real artifacts → generated dataset
-│   └── trust-events.json         # generated evidence pack (20 events, 4 devices)
-├── prototype/
-│   ├── index.html                # standalone local prototype
+│   ├── scale_events.py           # deterministic synthetic scale-test generator (9,980 events)
+│   ├── trust-events.json         # generated evidence pack (10,000 events: 20 real + 9,980 synthetic, 4 devices)
+│   └── evidence-chain.json       # derived SHA-256 chain over the 20 real events, linked to ledger tip
+├── app/
+│   ├── index.html                # installable PWA shell at /
 │   ├── styles.css
-│   └── app.js                    # timeline, access simulator, local analyst fallback
-├── server.mjs                    # zero-dependency static server + /api/explain (Gemini)
+│   ├── app.js                    # timeline (scope chips, search, 50/page), access simulator, local analyst, chain panel
+│   ├── sw.js / manifest.webmanifest / icons/
+├── server.mjs                    # zero-dependency static server + /api/explain (AI federation) + /api/verify
 ├── prompts/
 │   ├── system-prompt.md          # strict grounded system instruction for Gemini
-│   ├── ai-studio-prompt-spec.md  # build spec template with placeholders
+│   ├── ai-studio-prompt-spec.md  # build spec template (includes client-side scale generator)
 │   └── ai-studio-build-prompt.md # generated, copy-paste-ready AI Studio Build prompt
+├── mcp/server.mjs                # MCP stdio evidence server (stats, search, get, access check, verify)
 ├── tools/
-│   ├── build_prompt.py           # injects system prompt + dataset into the spec
+│   ├── evidence_chain.mjs        # canonical JSON, SHA-256 ledger/policy/chain verification (zero deps)
+│   ├── build_chain.mjs           # build/check data/evidence-chain.json
+│   ├── verify.mjs                # offline verifier utility (exit 0/1, --json)
+│   ├── build_prompt.py           # embeds 20 real events + scale metadata into the spec
 │   ├── build_hosting.py          # assembles private-app/hosting/ for Firebase Hosting
-│   └── write_assetlinks.py       # writes Digital Asset Links fingerprints
+│   ├── validate_dataset.py       # schema + real/synthetic metric validation (CI)
+│   ├── write_assetlinks.py       # writes Digital Asset Links fingerprints
+│   └── ai/                       # evidence.mjs, federation.mjs (provider router), ask.mjs CLI, github-assist.mjs
+├── .github/workflows/            # ci.yml, ai-triage.yml, ai-digest.yml, copilot-setup-steps.yml
+├── .mcp.json / .cursor/mcp.json / .vscode/mcp.json / .gemini/settings.json
+├── AGENTS.md / GEMINI.md / CLAUDE.md / .github/copilot-instructions.md
 ├── private-app/
 │   ├── README.md                 # Play private app runbook (signing, TWA, hosting, Admin)
 │   ├── assetlinks.json           # Digital Asset Links (upload key fingerprint live)
@@ -125,9 +148,11 @@ pakeeza-trust-copilot/
 │   └── twa/                      # Android TWA project (package com.fancythreadshouse.pakeezatrustcopilot)
 ├── firebase.json / .firebaserc   # Firebase Hosting config for site the-lord-sea
 ├── docs/
+│   ├── architecture.md           # faceless utility, AI federation, mathematical evidence chain + limits
+│   ├── ai-tools.md               # MCP, CLI, federation, verifier, Actions, Copilot
 │   ├── demo-script.md            # ~3 minute video/shooting script and checklist
 │   ├── submission.md             # official steps, form copy, public repo checklist
-│   └── screenshots/              # local prototype captures (replace/add AI Studio ones)
+│   └── screenshots/              # web-app captures (replace/add AI Studio ones)
 ├── package.json
 ├── .gitignore
 └── README.md
@@ -135,18 +160,58 @@ pakeeza-trust-copilot/
 
 ### Hosted PWA + Android private app
 
-The prototype is also deployed as an installable PWA at
-**<https://the-lord-sea.web.app/prototype/>** (Firebase Hosting, project `the-lord-sea`),
-with the evidence pack at `/data/trust-events.json` and TWA Digital Asset Links at
-`/.well-known/assetlinks.json`. Hosting serves the static UI and deterministic local
-analyst fallback; live Gemini answers still need the local Node proxy or the AI Studio app.
+The app is deployed as an installable PWA at **<https://the-lord-sea.web.app/>**
+(Firebase Hosting, project `the-lord-sea`), with the 10,000-event evidence pack at
+`/data/trust-events.json`, the derived chain at `/data/evidence-chain.json`, and TWA
+Digital Asset Links at `/.well-known/assetlinks.json`. Legacy `/prototype` and
+`/prototype/**` URLs permanently redirect to `/`. Hosting serves the static UI with the
+scaled timeline (scope chips, filters, search, 50/page pagination), the chain manifest
+panel and deterministic local analyst fallback. Live federated AI answers and
+`/api/verify` need the local Node server or the AI Studio app (the `the-lord-sea`
+project has no billing, so Cloud Functions/Cloud Run are unavailable).
 
 An Android Trusted Web Activity wrapper for **Google Play private apps** (Managed Google
 Play) lives in [`private-app/`](private-app/README.md). Upload, Play App Signing
 fingerprint, and Admin-console device assignment steps require organization Google and
 browser access and are listed there as a checklist.
 
-This local prototype is for development, recording and judge transparency. **The hackathon entry itself must be built and shared in Google AI Studio** per official rules — use [`prompts/ai-studio-build-prompt.md`](prompts/ai-studio-build-prompt.md) for that. (AI Studio Build creates its own full-stack React/Node project and configures `GEMINI_API_KEY` server-side.)
+## AI tools connected to this repo
+
+See [`docs/ai-tools.md`](docs/ai-tools.md) for setup and verification details.
+
+- **MCP evidence server** (`mcp/server.mjs`, zero dependencies, stdio JSON-RPC): tools
+  `pakeeza_dataset_stats`, `pakeeza_search_events`, `pakeeza_get_event`,
+  `pakeeza_check_access`, `pakeeza_verify_evidence`. Configured for Claude Code (`.mcp.json`),
+  Cursor (`.cursor/mcp.json`), VS Code / Copilot agent mode (`.vscode/mcp.json`) and
+  Gemini CLI (`.gemini/settings.json`).
+- **Grounded CLI + AI federation** (`tools/ai/ask.mjs`, `tools/ai/federation.mjs`):
+  provider-agnostic router tries Gemini (`GEMINI_API_KEY`) then any OpenAI-compatible
+  endpoint (`OPENAI_API_KEY`/`AI_API_KEY` + `AI_BASE_URL`) with timeouts, retries and
+  a circuit breaker, then a deterministic offline analyst over the evidence pack.
+- **Offline verifier + evidence chain** (`tools/verify.mjs`, `tools/build_chain.mjs`,
+  `tools/evidence_chain.mjs`): recomputes the SHA-256 policy-ledger chain, policy
+  binding and derived chain over the 20 real events (`data/evidence-chain.json`);
+  synthetic events are excluded. Also exposed as `GET /api/verify` and MCP
+  `pakeeza_verify_evidence`.
+- **GitHub Actions AI workflows**: `.github/workflows/ai-triage.yml` posts an
+  evidence-grounded triage/PR advisory comment via `tools/ai/github-assist.mjs` (runs with
+  a repo secret `GEMINI_API_KEY` or `OPENAI_API_KEY`; skips cleanly if unset),
+  `ai-digest.yml` produces a weekly digest artifact, and `ci.yml` validates syntax,
+  dataset consistency, prompt sync, hosting build and MCP/CLI smoke tests.
+- **GitHub Copilot coding agent**: `.github/workflows/copilot-setup-steps.yml` +
+  `.github/copilot-instructions.md`; agent guidance in `AGENTS.md`, `GEMINI.md`,
+  `CLAUDE.md`.
+- **App AI layers**: local `server.mjs` `/api/explain` proxy over the AI federation,
+  plus the AI Studio Build prompt with the grounded system prompt and offline local
+  analyst in the PWA.
+
+The public web app is the reference implementation for development, recording and
+judge transparency — see [`docs/architecture.md`](docs/architecture.md) for the
+utility/federation/chain design and its limits. **The hackathon entry itself must be
+built and shared in Google AI Studio** per official rules — use
+[`prompts/ai-studio-build-prompt.md`](prompts/ai-studio-build-prompt.md) for that.
+(AI Studio Build creates its own full-stack React/Node project and configures
+`GEMINI_API_KEY` server-side.)
 
 ---
 
@@ -170,7 +235,7 @@ Full checklist, copy-paste description text and public GitHub instructions: [`do
 ## Privacy and public-release notes
 
 - No private keys, `.env` files, API tokens or passwords are stored in this repo.
-- The evidence pack includes real local artifacts: public keys, certificate fingerprints, hashes, device CNs and logs. In particular, the Chrome Reporting context event contains a device name, user email (`info@fancythreadshouse.com`) and public remote IPs, and DePIN status is real local telemetry. Decide whether you are comfortable making those public before pushing a public repo; if not, redact them in `data/build_dataset.py`, rebuild the dataset and prompt, and note the redaction.
+- The evidence pack includes real local artifacts: public keys, certificate fingerprints, hashes, device CNs and logs. In particular, the Chrome Reporting context event contains a device name, user email (`info@fancythreadshouse.com`) and public remote IPs, and DePIN status is real local telemetry. The repo is already public; if you want those redacted, edit `data/build_dataset.py`, rebuild the dataset (`--scale-total 10000`), regenerate the prompt, commit and note the redaction. Synthetic scale-test events use only the policy device CNs/roles/scopes and gateway routes (no new personal data).
 - The local registry/onboarding artifacts and `~/.pakeeza/hardware_ed25519.key` are outside this repo and must stay private.
 - Rotate any credentials/tokens previously pasted into chats or logs (for example old API/IPinfo tokens) — do not commit them.
 
@@ -178,6 +243,14 @@ Full checklist, copy-paste description text and public GitHub instructions: [`do
 
 ## Verification summary
 
-- `node --check server.mjs` and `node --check prototype/app.js` pass.
-- Local prototype exercised in headless Chrome across all 20 events, all suggestion chips and offline fallback answers, access checks (`penguin-sovereign-01 → GET /fleet/summary` ALLOWED; `saddar-device-01 → GET /fleet/summary` DENIED with `fleet:read` missing + historical conflict; `nginx-proxy-01 → GET /health` DENIED with `health:read` missing), and the Evidence & Limits tab — no console errors.
-- `data/build_dataset.py` recomputes signature/hash-chain verifications from source artifacts on every run.
+- `npm run check` (Node syntax for server, PWA, service worker, MCP and AI scripts) passes.
+- `python3 tools/validate_dataset.py` passes: 10,000 events = 20 real (16 verified, 1 denied, 3 warnings) + 9,980 synthetic (6,178 simulated verified, 3,802 simulated denied), all metrics and honesty tags consistent.
+- MCP smoke test passes for all 4 tools; `pakeeza_check_access` returns `saddar-device-01 → GET /fleet/summary` = DENIED with 1 real historical conflict, `penguin-sovereign-01 → GET /fleet/summary` = ALLOWED (synthetic events excluded from conflicts).
+- `node tools/ai/ask.mjs --offline "..."` returns grounded answers; `github-assist.mjs` exits cleanly with a notice when no AI secret is configured.
+- `node tools/verify.mjs` passes: 2-entry SHA-256 policy ledger, policy-to-ledger binding and derived chain over 20 real events (9,980 synthetic excluded) all recompute; `node tools/build_chain.mjs --check` confirms the manifest is in sync.
+- MCP now exposes 5 tools including `pakeeza_verify_evidence`; `pakeeza_check_access` returns `saddar-device-01 → GET /fleet/summary` = DENIED with 1 real historical conflict.
+- `/api/health` reports `local-fallback` without keys and the local Node server serves the app at `/`; `/api/verify` returns the verifier report; old `/prototype/` requests 301 to `/`.
+- The public web app at `/` was exercised via the Node VM harness (24 checks: boot, 10,000-event / 50-per-page pagination, scope chips, synthetic detail, search, filters, chain panel, Access Check with 1 real legacy conflict, `/api/explain` fallback answer) — 24/24 pass.
+- Hosted live checks on `https://the-lord-sea.web.app/`: `/`, `/app.js`, `/styles.css`, `/sw.js`, `/manifest.webmanifest`, `/data/evidence-chain.json`, `/.well-known/assetlinks.json`, `/ads.txt` SHA-256 match local files; `/data/trust-events.json` downloads to the exact local SHA-256 (`d954d10a…`) with 10,000 events; `/prototype`, `/prototype/`, `/prototype/app.js` return `301 → /`; root manifest is `id=/`, `start_url=/`, `scope=/`; security headers present.
+- AI federation fallback test with an unreachable OpenAI-compatible endpoint: returns `local-fallback` offline answer after 1 failed attempt and never prints the test API key; `node tools/verify.mjs --json` reports `ok: true` with 24 checks.
+- `data/build_dataset.py` recomputes signature/hash-chain verifications from source artifacts on every run; the 20 real events are unchanged by the scale generator.

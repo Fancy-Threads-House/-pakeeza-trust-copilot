@@ -1,0 +1,39 @@
+name: "Copilot Setup Steps"
+
+# Environment setup for the GitHub Copilot coding agent.
+# Docs: customizing the development environment for Copilot coding agent.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+
+permissions:
+  contents: read
+
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate evidence dataset and syntax
+        run: |
+          node --check server.mjs
+          node --check app/app.js
+          node --check mcp/server.mjs
+          node --check tools/ai/evidence.mjs
+          node --check tools/ai/ask.mjs
+          node --check tools/ai/github-assist.mjs
+          python3 -m py_compile data/*.py tools/*.py
+          python3 tools/validate_dataset.py

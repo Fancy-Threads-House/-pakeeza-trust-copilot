@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: JavaScript syntax check
+        run: |
+          node --check server.mjs
+          node --check app/app.js
+          node --check app/sw.js
+          node --check mcp/server.mjs
+          node --check tools/ai/evidence.mjs
+          node --check tools/ai/federation.mjs
+          node --check tools/ai/ask.mjs
+          node --check tools/ai/github-assist.mjs
+          node --check tools/evidence_chain.mjs
+          node --check tools/build_chain.mjs
+          node --check tools/verify.mjs
+
+      - name: Python syntax check
+        run: python3 -m py_compile data/*.py tools/*.py
+
+      - name: Validate evidence dataset
+        run: python3 tools/validate_dataset.py
+
+      - name: Validate prompt is in sync with dataset + spec
+        run: |
+          python3 tools/build_prompt.py
+          git diff --exit-code -- prompts/ai-studio-build-prompt.md
+
+      - name: Validate evidence chain manifest is in sync
+        run: |
+          node tools/build_chain.mjs --check
+          node tools/verify.mjs --json > /tmp/verify-report.json
+          python3 - <<'PY'
+          import json
+          report = json.load(open('/tmp/verify-report.json'))
+          assert report['ok'] is True, report
+          s = report['summary']
+          assert s['real_events'] == 20 and s['synthetic_events'] == 9980, s
+          assert s['total_events'] == 10000 and s['ledger_entries'] == 2, s
+          print('Evidence verifier OK:', s['chain_tip'])
+          PY
+
+      - name: Build Firebase Hosting bundle
+        run: python3 tools/build_hosting.py
+
+      - name: Smoke-test MCP server + offline CLI
+        run: |
+          node tools/ai/ask.mjs --offline "Summarize the evidence pack" > /dev/null
+          printf '%s\n' \
+            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"1.0"}}}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
+            '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"pakeeza_check_access","arguments":{"device":"penguin-sovereign-01","route":"GET /fleet/summary"}}}' \
+            '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"pakeeza_verify_evidence","arguments":{}}}' \
+            | node mcp/server.mjs > /tmp/mcp-out.jsonl 2>/tmp/mcp-err.log
+          python3 - <<'PY'
+          import json
+          lines = [json.loads(l) for l in open('/tmp/mcp-out.jsonl') if l.strip()]
+          assert len(lines) == 4, lines
+          assert lines[0]['result']['protocolVersion'] == '2025-06-18'
+          tools = [t['name'] for t in lines[1]['result']['tools']]
+          assert 'pakeeza_check_access' in tools and 'pakeeza_search_events' in tools, tools
+          assert 'pakeeza_verify_evidence' in tools and len(tools) == 5, tools
+          result = lines[2]['result']
+          assert result['isError'] is False, result
+          assert result['structuredContent']['deterministic_verdict'] == 'ALLOWED', result
+          verify = lines[3]['result']
+          assert verify['isError'] is False and verify['structuredContent']['ok'] is True, verify
+          print('MCP smoke test OK:', tools)
+          PY

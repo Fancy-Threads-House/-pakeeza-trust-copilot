@@ -1,22 +1,41 @@
 #!/usr/bin/env node
 /**
- * Pakeeza Trust Copilot — local / deployable Node server.
- * Serves the static prototype and proxies explanation requests to Gemini
- * using a server-side GEMINI_API_KEY (never exposed to the browser).
+ * Pakeeza Trust Copilot — app server (static + AI federation + verifier).
+ *
+ * Serves:
+ *   /                       the app (app/index.html, app.js, styles.css, sw.js, manifest, icons)
+ *   /data/trust-events.json the 10,000-event evidence pack
+ *   /api/explain            POST {question, context} -> federated AI answer (Gemini -> OpenAI-compatible -> offline analyst)
+ *   /api/verify             GET -> offline evidence-chain + policy-ledger verification report
+ *   /api/health             GET -> live federation/fallback status (no secrets)
  *
  * Run:
  *   GEMINI_API_KEY=... node server.mjs
  *   PORT=8080 node server.mjs
+ *
+ * No API key ever reaches the browser. Live providers are tried server-side in
+ * order with timeout/retry/circuit-breaker; otherwise the deterministic offline
+ * analyst grounded in data/trust-events.json answers.
  */
 import http from "node:http";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { createFederation } from "./tools/ai/federation.mjs";
+import { loadDataset } from "./tools/ai/evidence.mjs";
+import { verifyPack } from "./tools/evidence_chain.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const APP_DIR = path.join(__dirname, "app");
 const PORT = Number(process.env.PORT || 8080);
-const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-const API_KEY = process.env.GEMINI_API_KEY || "";
+const federation = createFederation({ env: process.env });
+
+const SECURITY_HEADERS = {
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "X-Frame-Options": "DENY",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+};
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -24,29 +43,38 @@ const MIME = {
   ".mjs": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".webmanifest": "application/manifest+json",
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".md": "text/markdown; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
 };
 
-const systemPromptCache = { text: null };
-async function getSystemPrompt() {
-  if (systemPromptCache.text) return systemPromptCache.text;
-  try {
-    systemPromptCache.text = await readFile(
-      path.join(__dirname, "prompts", "system-prompt.md"),
-      "utf8"
-    );
-  } catch {
-    systemPromptCache.text =
-      "You are Trust Copilot. Answer only from the supplied evidence JSON. Never invent facts; distinguish verified cryptographic checks from logs and telemetry.";
-  }
-  return systemPromptCache.text;
+// Root URL -> source file on disk. Old /prototype paths redirect to root.
+const ROUTES = new Map([
+  ["/", path.join(APP_DIR, "index.html")],
+  ["/index.html", path.join(APP_DIR, "index.html")],
+  ["/app.js", path.join(APP_DIR, "app.js")],
+  ["/styles.css", path.join(APP_DIR, "styles.css")],
+  ["/sw.js", path.join(APP_DIR, "sw.js")],
+  ["/manifest.webmanifest", path.join(APP_DIR, "manifest.webmanifest")],
+  ["/data/trust-events.json", path.join(__dirname, "data", "trust-events.json")],
+  ["/data/evidence-chain.json", path.join(__dirname, "data", "evidence-chain.json")],
+  ["/.well-known/assetlinks.json", path.join(__dirname, "private-app", "assetlinks.json")],
+  ["/ads.txt", path.join(__dirname, "private-app", "ads.txt")],
+]);
+const APP_ICON_PREFIX = "/icons/";
+
+let datasetPromise = null;
+function getDataset() {
+  if (!datasetPromise) datasetPromise = loadDataset();
+  return datasetPromise;
 }
 
 function sendJson(res, status, obj) {
   const body = JSON.stringify(obj);
   res.writeHead(status, {
+    ...SECURITY_HEADERS,
     "Content-Type": "application/json; charset=utf-8",
     "Content-Length": Buffer.byteLength(body),
     "Cache-Control": "no-store",
@@ -65,54 +93,34 @@ async function readBody(req, limit = 1_000_000) {
   return Buffer.concat(chunks).toString("utf8");
 }
 
-async function callGemini(question, context) {
-  if (!API_KEY) {
-    throw Object.assign(new Error("GEMINI_API_KEY is not set on the server"), {
-      code: "NO_KEY",
-    });
+function resolveStatic(pathname) {
+  if (ROUTES.has(pathname)) return ROUTES.get(pathname);
+  if (pathname.startsWith(APP_ICON_PREFIX)) {
+    const icon = path.basename(pathname);
+    if (!/^[a-z0-9._-]+\.png$/i.test(icon)) return null;
+    return path.join(APP_DIR, "icons", icon);
   }
-  const system = await getSystemPrompt();
-  const userText = [
-    "You are given an evidence pack (JSON) and a question.",
-    "EVIDENCE PACK:",
-    "```json",
-    JSON.stringify(context),
-    "```",
-    "",
-    "QUESTION:",
-    question,
-  ].join("\n");
-
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-    MODEL
-  )}:generateContent`;
-  const resp = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-goog-api-key": API_KEY,
-    },
-    body: JSON.stringify({
-      system_instruction: { parts: [{ text: system }] },
-      contents: [{ role: "user", parts: [{ text: userText }] }],
-      generationConfig: { temperature: 0.2, maxOutputTokens: 900 },
-    }),
-  });
-  const data = await resp.json().catch(() => ({}));
-  if (!resp.ok) {
-    const message =
-      data?.error?.message || `Gemini request failed with HTTP ${resp.status}`;
-    throw Object.assign(new Error(message), { code: "UPSTREAM" });
-  }
-  const parts = data?.candidates?.[0]?.content?.parts || [];
-  const text = parts.map((p) => p.text || "").join("").trim();
-  if (!text) throw Object.assign(new Error("Gemini returned an empty answer"), { code: "UPSTREAM" });
-  return text;
+  return null;
 }
 
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
+
+    if (req.method === "GET" && (url.pathname === "/healthz" || url.pathname === "/api/health")) {
+      const status = federation.status();
+      return sendJson(res, 200, {
+        ok: true,
+        mode: status.live ? "federation" : "local-fallback",
+        model: "pakeeza-ai-federation",
+        federation: status,
+      });
+    }
+
+    if (req.method === "GET" && url.pathname === "/api/verify") {
+      const report = await verifyPack();
+      return sendJson(res, report.ok ? 200 : 500, report);
+    }
 
     if (req.method === "POST" && url.pathname === "/api/explain") {
       const raw = await readBody(req);
@@ -125,52 +133,60 @@ const server = http.createServer(async (req, res) => {
       const question = String(parsed.question || "").slice(0, 4000);
       if (!question.trim()) return sendJson(res, 400, { error: "question is required" });
       try {
-        const answer = await callGemini(question, parsed.context ?? {});
-        return sendJson(res, 200, { answer, model: MODEL, mode: "gemini" });
-      } catch (err) {
-        return sendJson(res, err.code === "NO_KEY" ? 503 : 502, {
-          error: err.message || "Gemini call failed",
-          mode: "unavailable",
+        const dataset = await getDataset();
+        const result = await federation.answer({
+          question,
+          context: parsed.context ?? {},
+          dataset,
+          allowOffline: true,
         });
+        return sendJson(res, 200, {
+          answer: result.answer,
+          model: result.model,
+          mode: result.mode,
+          route: result.route,
+        });
+      } catch (err) {
+        return sendJson(res, 502, { error: err?.message || "AI federation call failed" });
       }
     }
 
-    if (req.method === "GET" && url.pathname === "/api/health") {
-      return sendJson(res, 200, {
-        ok: true,
-        mode: API_KEY ? "gemini" : "local-fallback",
-        model: MODEL,
-      });
-    }
-
-    // Static files (repo root)
     if (req.method !== "GET" && req.method !== "HEAD") {
       return sendJson(res, 405, { error: "method not allowed" });
     }
-    let rel = decodeURIComponent(url.pathname);
-    if (rel === "/") rel = "/prototype/index.html";
-    else if (rel.endsWith("/")) rel += "index.html";
-    const filePath = path.normalize(path.join(__dirname, rel));
-    if (!filePath.startsWith(__dirname)) return sendJson(res, 403, { error: "forbidden" });
+
+    if (url.pathname === "/prototype" || url.pathname.startsWith("/prototype/")) {
+      res.writeHead(301, { ...SECURITY_HEADERS, Location: "/", "Cache-Control": "no-cache" });
+      return res.end();
+    }
+
+    const filePath = resolveStatic(url.pathname);
+    if (!filePath) return sendJson(res, 404, { error: "not found" });
+
     let data;
     try {
       data = await readFile(filePath);
     } catch {
       return sendJson(res, 404, { error: "not found" });
     }
+    const ext = path.extname(filePath);
+    const isNoCache = ["/sw.js", "/manifest.webmanifest", "/", "/index.html"].includes(url.pathname);
     res.writeHead(200, {
-      "Content-Type": MIME[path.extname(filePath)] || "application/octet-stream",
+      ...SECURITY_HEADERS,
+      "Content-Type": MIME[ext] || (ext === ".webmanifest" ? "application/manifest+json" : "application/octet-stream"),
       "Content-Length": data.length,
-      "Cache-Control": "no-cache",
+      "Cache-Control": isNoCache ? "no-cache" : "public, max-age=60",
     });
-    res.end(data);
+    res.end(req.method === "HEAD" ? undefined : data);
   } catch (err) {
     sendJson(res, 500, { error: err?.message || "internal error" });
   }
 });
 
 server.listen(PORT, "0.0.0.0", () => {
+  const status = federation.status();
+  const providers = status.providers.map((p) => `${p.id}:${p.model}`).join(" -> ") || "none";
   console.log(
-    `Pakeeza Trust Copilot on http://localhost:${PORT}/prototype/ (${API_KEY ? `Gemini: ${MODEL}` : "local fallback: GEMINI_API_KEY not set"})`
+    `Pakeeza Trust Copilot on http://localhost:${PORT}/ (AI federation: ${providers}; offline analyst fallback ready)`
   );
 });

@@ -1,19 +1,19 @@
 /* Pakeeza Trust Copilot — offline app-shell service worker.
- * Scope: /prototype/ (script URL is /prototype/sw.js).
- * The evidence pack lives one level up at /data/trust-events.json; that URL is
- * precached explicitly and served from cache when offline.
+ * Scope: / (script URL is /sw.js).
+ * App shell assets are precached; the evidence pack at /data/trust-events.json
+ * is cached at runtime on first fetch so install is never blocked by a large
+ * JSON download.
  */
-const CACHE_NAME = "pakeeza-trust-copilot-v1";
+const CACHE_NAME = "pakeeza-trust-copilot-v3";
 const SHELL = [
-  "./",
-  "./index.html",
-  "./app.js",
-  "./styles.css",
-  "./manifest.webmanifest",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/icon-maskable-512.png",
-  "../data/trust-events.json",
+  "/",
+  "/index.html",
+  "/app.js",
+  "/styles.css",
+  "/manifest.webmanifest",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png",
+  "/icons/icon-maskable-512.png",
 ];
 
 self.addEventListener("install", (event) => {
@@ -50,8 +50,8 @@ self.addEventListener("fetch", (event) => {
       fetch(request).catch(async () => {
         const cache = await caches.open(CACHE_NAME);
         return (
-          (await cache.match("./index.html")) ||
-          (await cache.match("./")) ||
+          (await cache.match("/index.html")) ||
+          (await cache.match("/")) ||
           Response.error()
         );
       })

@@ -1,0 +1,142 @@
+# Architecture — faceless trust utility
+
+Pakeeza Trust Copilot is packaged as a **single public utility** at
+<https://the-lord-sea.web.app/> (root path, no `/prototype` prefix, no account
+or login) with a provider-agnostic AI layer and a recomputable evidence chain.
+This page separates what each layer actually does from what it does **not**
+claim.
+
+## 1. Faceless public utility over the cloud
+
+| Layer | Implementation | What it gives you |
+| --- | --- | --- |
+| Hosted app | `app/` → Firebase Hosting `the-lord-sea` at `/` | Installable PWA, 10,000-event timeline, deterministic Access Check, Evidence & Limits, chain manifest panel; works without an account |
+| Local/cloud-agnostic Node server | `server.mjs` (Node built-ins only) | Same app plus `POST /api/explain`, `GET /api/verify`, `GET /api/health`; can run on any VM/container/cloud with Node 18+ |
+| Static artifacts | `data/trust-events.json`, `data/evidence-chain.json`, `private-app/assetlinks.json`, `private-app/ads.txt` | Evidence pack, chain manifest, TWA Digital Asset Links, preserved ads.txt |
+| Legacy compatibility | `firebase.json` redirects + `server.mjs` 301 | `/prototype` and `/prototype/**` permanently redirect to `/`; the app itself no longer carries the prototype tag |
+| Security posture | No API keys in browser; no secrets in repo; server-side keys redacted from errors; `nosniff` / frame-deny / referrer / permissions headers on Node + Hosting; path allow-list in `server.mjs`; request caps (1 MB body, 4000-char question); only Node built-ins | Small attack surface, zero npm dependency tree |
+
+The `the-lord-sea` Firebase project has no billing enabled, so Cloud
+Functions/Cloud Run are not deployed there. The app is static on Firebase
+Hosting; the AI federation and verifier API run wherever `server.mjs` is
+started (locally now, or any container/VM later). The Android TWA in
+`private-app/twa/` launches the root URL.
+
+## 2. Invisible AI federation
+
+`tools/ai/federation.mjs` is the one inference surface used by `server.mjs` and
+`tools/ai/ask.mjs`. Callers ask a question and receive
+`{answer, mode, model, route, provider_model}`; they do not choose a vendor.
+
+```text
+question + grounded evidence context
+        │
+        ▼
+┌─────────────────────────────┐
+│  tools/ai/federation.mjs    │
+│  provider-agnostic router   │
+└─────────────┬───────────────┘
+              │ try configured live providers in order
+              ├─► Gemini (GEMINI_API_KEY, default gemini-2.5-flash)
+              │     per-call timeout, 2 attempts, circuit breaker (3 failures → 60s open)
+              ├─► OpenAI-compatible (OPENAI_API_KEY / AI_API_KEY + AI_BASE_URL + AI_MODEL)
+              │     same timeout/retry/breaker
+              └─► deterministic offline analyst (always available, clearly labelled)
+```
+
+- **Invisible to the client:** the browser posts to `/api/explain`; MCP/CLI
+  call the same federation. API keys never leave the server process.
+- **Reliable:** timeouts are enforced with `AbortController`; failures retry
+  with bounded backoff; a provider that fails three times opens a circuit for
+  60 s so the next provider or offline analyst answers immediately.
+- **Honest:** responses label `mode: "federation"` with the actual provider
+  route, or `mode: "local-fallback"` with `pakeeza-offline-analyst`. The UI
+  shows one status pill (`AI federation · live` or `Local analyst fallback`).
+- **Grounded:** every live prompt includes the strict
+  `prompts/system-prompt.md` contract and evidence context capped at ~40 events
+  plus `event_index_total`, never all 10,000 events.
+
+Tunables: `AI_TIMEOUT_MS` (default 20000), `AI_MAX_ATTEMPTS` (default 2),
+`AI_COOLDOWN_MS` (default 60000), plus the provider key/model variables in
+[`docs/ai-tools.md`](ai-tools.md).
+
+## 3. Mathematically connected evidence chain
+
+The policy ledger is the existing real SHA-256 hash chain (2 entries). The new
+derived chain connects it to the 20 real evidence events without claiming a
+blockchain:
+
+```text
+signed policy bundle v2 (policy_hash 9e9a95ec…)
+        │ anchored at ledger entry 2
+        ▼
+policy ledger: entry 1 ──prev_hash──► entry 2 (tip 2816af97…)
+        │
+        ▼  root = sha256("pakeeza.evidence-chain.v1|anchor|" + policy_hash + "|" + ledger_tip)
+     root ──link₁──► link₂ ──► … ──► link₂₀ (real events oldest-first by ts,id)
+        │                                │
+        │ leafᵢ = sha256(canonical_json(eventᵢ))
+        │ linkᵢ = sha256(domain | "link" | linkᵢ₋₁ | eventᵢ.id | leafᵢ)
+        ▼
+      tip = sha256(domain | "tip" | link₂₀ | 20)
+```
+
+`data/evidence-chain.json` stores the root, tip, anchors, each leaf/link and
+`dataset_sha256` of the exact dataset bytes. The 9,980 synthetic load-test
+events are excluded and counted separately (`synthetic_excluded`).
+
+| Surface | Command |
+| --- | --- |
+| Build/update manifest | `node tools/build_chain.mjs` (`npm run chain`) |
+| CI sync check | `node tools/build_chain.mjs --check` (`npm run chain:check`) |
+| Offline verifier (human) | `node tools/verify.mjs` (`npm run verify`) |
+| Offline verifier (JSON) | `node tools/verify.mjs --json` |
+| Local server API | `GET /api/verify` |
+| MCP tool | `pakeeza_verify_evidence` |
+
+What the verifier recomputes from tracked files:
+
+1. Every policy-ledger entry hash equals
+   `sha256(canonical_json(entry without entry_hash))`; `prev_hash` links each
+   entry to the previous one; sequence is contiguous from genesis `00…00`.
+2. The signed policy metadata (`policy_hash`, `key_id`, `sequence`,
+   `ledger_anchor.entry_hash`, `entry_sequence`, `prev_hash`, `anchored_at`)
+   matches ledger entry 2, and the anchor is present in the ledger.
+3. The derived chain (`root`, all 20 `leaf`/`link` values, `tip`,
+   `event_count`, `synthetic_excluded`, `anchors`, `dataset_sha256`) recomputes
+   exactly from `data/trust-events.json`.
+4. Synthetic events remain tagged `synthetic: true`,
+   `evidence_class: "synthetic_scale_test"`, `trust_anchor: false`, and counts
+   match `metrics`.
+
+### Limits — what this chain is not
+
+- **Not a blockchain, consensus system, or mainnet anchor.** No on-chain
+  transaction exists, and none is claimed.
+- **Not a replacement for Ed25519 receipts.** Original bundle/receipt signature
+  verification happens at dataset build time from `pakeeza-recovery` artifacts
+  and is recorded as provenance; the original public key/bundle bytes are not
+  all embedded in the pack, so the offline verifier does not re-run Ed25519
+  signature checks.
+- **Tamper-evidence, not tamper-proofing.** Anyone who can rewrite
+  `data/trust-events.json` can recompute a matching manifest; the value comes
+  from publishing the manifest (repo, hosting, CI) so a mismatch is detectable.
+- **No MDM, TPM/HSM/KMS hardware custody, or synthetic data as proof.**
+
+## 4. How the layers connect
+
+```text
+pakeeza-recovery artifacts ──► data/build_dataset.py ──► data/trust-events.json
+                                                 │
+                                                 ├──► data/scale_events.py (9,980 synthetic, excluded from chain)
+                                                 ├──► node tools/build_chain.mjs ──► data/evidence-chain.json
+                                                 ├──► python3 tools/build_prompt.py ──► AI Studio prompt
+                                                 └──► python3 tools/build_hosting.py ──► Firebase Hosting (static)
+app/ (PWA) ◄── /api/explain ── server.mjs ──► tools/ai/federation.mjs ──► Gemini / compatible / offline
+     │                              └── /api/verify ──► tools/evidence_chain.mjs
+     └── /data/evidence-chain.json (static panel)
+
+mcp/server.mjs ──► evidence.mjs + evidence_chain.mjs   (5 tools, stdio)
+tools/ai/ask.mjs ──► federation.mjs                    (CLI)
+GitHub Actions ──► validation, chain check, build, MCP/CLI smoke tests, optional AI triage/digest
+```

@@ -8,16 +8,16 @@ Managed Google Play.
 |---|---|
 | App name | Pakeeza Trust Copilot |
 | Application ID | `com.fancythreadshouse.pakeezatrustcopilot` |
-| Hosted PWA | <https://the-lord-sea.web.app/prototype/> |
+| Hosted PWA | <https://the-lord-sea.web.app/> |
 | Firebase / GCP project | `the-lord-sea` (canonical; avoids the duplicate `com.pakeeza.app` Firebase registrations) |
 | Version | `1.0.0` (versionCode `1`) |
 | Min / target SDK | 23 / 35 |
 | TWA launcher | `private-app/twa/app/src/main/java/com/fancythreadshouse/pakeezatrustcopilot/MainActivity.java` |
 | Release output | `private-app/twa/app/build/outputs/bundle/release/app-release.aab` |
 | Debug/sideload APK | `private-app/twa/app/build/outputs/apk/release/app-release.apk` |
-| Saved build artifacts | `~/.pakeeza/private-app/artifacts/pakeeza-trust-copilot-1.0.0-release.{aab,apk}` + `SHA256SUMS.txt` |
+| Saved build artifacts | `~/.pakeeza/private-app/artifacts/pakeeza-trust-copilot-1.0.0-release.{aab,apk}` + `SHA256SUMS.txt` (pre-root-migration 1.0.0 builds; rebuild if you need the TWA to start directly at `/`) |
 | Upload key SHA-256 | `F9:76:E6:9D:84:82:BE:66:E3:B2:99:BE:DA:DD:53:3E:72:0A:53:C7:5C:15:84:57:50:DA:B6:5F:F7:F5:D3:36` |
-| Hosted status (25 Dec 2026) | Deployed to Firebase Hosting `the-lord-sea`; `/prototype/`, `/data/trust-events.json`, `/.well-known/assetlinks.json`, `/ads.txt` all verified HTTP 200 |
+| Hosted status (26 Dec 2026) | Redeployed to Firebase Hosting `the-lord-sea` at root `/`: scaled PWA (scope filters, search, 50/page pagination), `/data/trust-events.json` 10,000-event pack (20 real + 9,980 synthetic, 9,994,839 bytes), `/data/evidence-chain.json`; legacy `/prototype/*` 301-redirects to `/`; `/.well-known/assetlinks.json` and `/ads.txt` preserved |
 | Build status (25 Dec 2026) | `bundleRelease assembleRelease` succeeded; AAB (`412K`) `jar verified`; APK (`439K`) verifies with `apksigner` (v1 + v2); both signed by the upload key above |
 
 ## What gets deployed
@@ -25,18 +25,23 @@ Managed Google Play.
 `python3 tools/build_hosting.py` assembles the git-ignored `private-app/hosting/`
 bundle from tracked sources:
 
-- `prototype/` → `/prototype/` (PWA shell, manifest, service worker, icons)
-- `data/trust-events.json` → `/data/trust-events.json`
+- `app/` → `/` (PWA shell, manifest, service worker, icons; scaled UI with scope chips + pagination)
+- `data/trust-events.json` → `/data/trust-events.json` (10,000 events = 20 real evidence + 9,980 labelled synthetic scale-test)
+- `data/evidence-chain.json` → `/data/evidence-chain.json` (derived SHA-256 chain over the 20 real events)
 - `private-app/assetlinks.json` → `/.well-known/assetlinks.json` (Digital Asset Links for TWA)
 - `private-app/ads.txt` → `/ads.txt` (preserves the existing AdSense/ads.txt content on the site)
-- `/` → small redirect to `/prototype/`
+- `firebase.json` 301-redirects the legacy `/prototype` and `/prototype/**` paths to `/`
 
 Deploy with `firebase deploy --only hosting --project the-lord-sea`.
 
-> **Gemini note:** Firebase Hosting serves the static PWA and its deterministic local
-> analyst fallback. `/api/explain` is not hosted there, so live Gemini answers require
-> either the local Node server or the shared Google AI Studio app. See the root README
-> for the AI Studio build/submission step.
+> **AI federation note:** Firebase Hosting serves the static PWA, the committed
+> chain manifest and its deterministic local analyst fallback. `/api/explain` and
+> `/api/verify` are not hosted there, so live federated AI answers require either
+> the local Node server or the shared Google AI Studio app. The MCP evidence
+> server (`mcp/server.mjs`), verifier utility (`tools/verify.mjs`), grounded CLI
+> and GitHub Actions AI workflows run from the repository and are not part of the
+> static hosting bundle. See `docs/ai-tools.md`, `docs/architecture.md` and the
+> root README for the AI Studio build/submission step.
 
 ## 1. Signing key
 
@@ -99,7 +104,7 @@ Verify:
 
 ```bash
 curl -s https://the-lord-sea.web.app/.well-known/assetlinks.json | python3 -m json.tool
-curl -s https://the-lord-sea.web.app/prototype/manifest.webmanifest | python3 -m json.tool
+curl -s https://the-lord-sea.web.app/manifest.webmanifest | python3 -m json.tool
 ```
 
 TWA verification is evaluated per app-signing certificate. Until the Play app signing
@@ -144,8 +149,9 @@ access; they cannot be performed from the shell.
 ## 4. Verification checklist
 
 - [x] `assetlinks.json` served as `application/json` from `/.well-known/assetlinks.json` (upload key fingerprint live)
-- [x] `/prototype/` loads the Pakeeza Trust Copilot UI; service worker registers
-- [x] `/data/trust-events.json` returns the 20-event evidence pack
+- [x] `/` loads the Pakeeza Trust Copilot UI at root (scaled 10,000-event timeline, scope chips, 50/page pagination); service worker v3 registers at `/sw.js`
+- [x] `/data/trust-events.json` returns the 10,000-event pack (20 real evidence + 9,980 synthetic scale-test) and is tagged honestly
+- [x] `/data/evidence-chain.json` returns the derived real-evidence chain; `node tools/verify.mjs` passes
 - [x] `/ads.txt` still returns the existing 1190-byte ads.txt
 - [x] `app-release.aab` exists and is signed (`jarsigner -verify` → `jar verified`); `app-release.apk` verifies with `apksigner` (v1 + v2)
 - [ ] Upload `app-release.aab` to Play Console (organization account) and accept Play App Signing

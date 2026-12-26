@@ -150,7 +150,7 @@ a:hover { text-decoration: underline; }
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 18px;
 }
@@ -215,6 +215,13 @@ a:hover { text-decoration: underline; }
 
 .timeline-panel { overflow: hidden; }
 .timeline-controls { padding: 12px 14px 10px; display: flex; flex-direction: column; gap: 9px; border-bottom: 1px solid var(--line); }
+.scope-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.scope-btn { border-color: rgba(56, 189, 248, 0.28); }
+.scope-btn.active { color: var(--text); background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.42); }
+.result-count { font-size: 11px; color: var(--dim); }
+.pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px 10px; border-top: 1px solid var(--line); }
+.pager .filter-btn[disabled] { opacity: .35; cursor: not-allowed; }
+.pager-info { font-size: 11px; color: var(--muted); font-family: var(--mono); }
 .search-row { display: flex; gap: 8px; }
 .search-input {
   flex: 1;

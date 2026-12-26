@@ -1,0 +1,214 @@
+#!/usr/bin/env node
+/**
+ * Pakeeza Trust Copilot — evidence MCP server (stdio, JSON-RPC 2.0, zero deps).
+ *
+ * Exposes the local verified evidence pack (data/trust-events.json) to any MCP
+ * client (Claude Code, Gemini CLI, VS Code Copilot, Cursor, ...).
+ *
+ * Transport: newline-delimited JSON-RPC over stdin/stdout (MCP 2025-06-18 stdio).
+ * Tools:
+ *   - pakeeza_dataset_stats
+ *   - pakeeza_search_events
+ *   - pakeeza_get_event
+ *   - pakeeza_check_access
+ *   - pakeeza_verify_evidence
+ *
+ * Synthetic scale-test events are readable (scope="synthetic") but clearly
+ * tagged and never treated as real evidence; the default search scope is real.
+ */
+import readline from "node:readline";
+import {
+  DATASET_PATH,
+  datasetStats,
+  evaluateAccess,
+  isSynthetic,
+  loadDataset,
+  searchEvents,
+} from "../tools/ai/evidence.mjs";
+import { verifyPack } from "../tools/evidence_chain.mjs";
+
+const SERVER_INFO = { name: "pakeeza-evidence", version: "1.0.0" };
+const SUPPORTED_PROTOCOLS = ["2025-06-18", "2025-03-26", "2024-11-05"];
+const dataset = await loadDataset();
+let datasetMtime = null;
+
+const TOOLS = [
+  {
+    name: "pakeeza_dataset_stats",
+    title: "Pakeeza evidence pack stats",
+    description:
+      "Return real vs synthetic event counts, policy bundle verification, ledger, devices, access matrix, honesty notes and provenance for the Pakeeza Trust Copilot evidence pack. Synthetic events are clearly separated from real evidence.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+  },
+  {
+    name: "pakeeza_search_events",
+    title: "Search Pakeeza evidence events",
+    description:
+      "Search the Pakeeza evidence pack across 10,000 events. Default scope is 'real' (20 real events); scope='all' includes synthetic load-test events; scope='synthetic' returns only generated scale-test events (never proof). Returns compact event summaries with id, ts, type, actor, action, decision, summary and trust_anchor.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string", description: "Case-insensitive substring search across action, actor, role, source, summary, id, timestamp, decision and type." },
+        scope: { type: "string", enum: ["real", "all", "synthetic"], default: "real", description: "Evidence scope. Default 'real'; synthetic events are load-test data only." },
+        decision: { type: "string", enum: ["verified", "denied", "warning", "info"], description: "Optional decision filter." },
+        type: { type: "string", description: "Optional event type, e.g. mtls_handshake, gateway_receipt, ghostlane_broadcast, policy_anchor, network_signal." },
+        actor: { type: "string", description: "Optional exact device CN / actor." },
+        limit: { type: "integer", minimum: 1, maximum: 100, default: 10 },
+        offset: { type: "integer", minimum: 0, default: 0 },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "pakeeza_get_event",
+    title: "Get one Pakeeza evidence event",
+    description:
+      "Fetch the full stored event record (including evidence JSON) by exact id, e.g. 'gateway-receipt-20261224', 'policy-bundle-seq-2', 'mtls-09', or a synthetic id like 'synthetic-mtls-000001'. Synthetic events are labelled synthetic=true and are not real evidence.",
+    inputSchema: {
+      type: "object",
+      properties: { id: { type: "string", description: "Exact event id." } },
+      required: ["id"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "pakeeza_check_access",
+    title: "Deterministic Pakeeza access check",
+    description:
+      "Deterministically evaluate whether a device CN is allowed to call a gateway route using the signed policy bundle's scopes and the gateway access matrix. Also reports verified REAL legacy mTLS logs that conflict with the current verdict (synthetic events are excluded). This checks scopes, not a live TLS handshake.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        device: { type: "string", description: "Device CN from the signed policy bundle, e.g. penguin-sovereign-01." },
+        route: { type: "string", description: "Route from the access matrix, e.g. 'GET /fleet/summary'." },
+      },
+      required: ["device", "route"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "pakeeza_verify_evidence",
+    title: "Verify Pakeeza evidence chain and policy ledger",
+    description:
+      "Recompute the SHA-256 hash-chained policy ledger, verify the policy bundle metadata binding to its ledger anchor, and verify the derived real-evidence chain manifest (data/evidence-chain.json) over the 20 real events. Synthetic load-test events are excluded. This is a local tamper-evidence chain, not a blockchain or mainnet anchor; Ed25519 signatures are checked at dataset build time.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+  },
+];
+
+function send(message) {
+  process.stdout.write(JSON.stringify(message) + "\n");
+}
+
+function ok(id, result) {
+  send({ jsonrpc: "2.0", id, result });
+}
+
+function fail(id, code, message, data) {
+  send({ jsonrpc: "2.0", id, error: { code, message, ...(data ? { data } : {}) } });
+}
+
+function toolResult(payload, isError = false) {
+  const text = typeof payload === "string" ? payload : JSON.stringify(payload, null, 2);
+  return {
+    content: [{ type: "text", text }],
+    ...(typeof payload === "string" ? {} : { structuredContent: payload }),
+    isError,
+  };
+}
+
+function runTool(name, args = {}) {
+  switch (name) {
+    case "pakeeza_dataset_stats":
+      return toolResult(datasetStats(dataset));
+    case "pakeeza_search_events":
+      return toolResult(searchEvents(dataset, args));
+    case "pakeeza_get_event": {
+      const id = String(args.id || "").trim();
+      if (!id) return toolResult({ error: "id is required" }, true);
+      const event = (dataset.events || []).find((e) => e.id === id);
+      if (!event) return toolResult({ error: `event not found: ${id}` }, true);
+      return toolResult({
+        event,
+        synthetic: isSynthetic(event),
+        note: isSynthetic(event)
+          ? "SYNTHETIC LOAD-TEST EVENT — not real evidence, not a gateway log, not cryptographic proof."
+          : "Real evidence event from the Pakeeza evidence pack.",
+      });
+    }
+    case "pakeeza_check_access": {
+      const device = String(args.device || "").trim();
+      const route = String(args.route || "").trim();
+      if (!device || !route) return toolResult({ error: "device and route are required" }, true);
+      return toolResult(evaluateAccess(dataset, device, route));
+    }
+    case "pakeeza_verify_evidence":
+      return verifyPack().then((report) => toolResult(report, !report.ok));
+    default:
+      return null;
+  }
+}
+
+async function handleRequest(msg) {
+  const { id, method, params } = msg;
+  if (method === "initialize") {
+    const requested = params?.protocolVersion;
+    const protocolVersion = SUPPORTED_PROTOCOLS.includes(requested) ? requested : SUPPORTED_PROTOCOLS[0];
+    return ok(id, {
+      protocolVersion,
+      capabilities: { tools: { listChanged: false } },
+      serverInfo: SERVER_INFO,
+      instructions:
+        "Pakeeza Trust Copilot evidence server. The pack has 20 real evidence events plus synthetic scale-test events (synthetic=true, load-test only). Use scope='real' (default) for grounded answers; never cite synthetic events as proof. Never claim MDM enrollment, TPM/HSM custody or mainnet anchoring. Access checks are deterministic scope checks, not live TLS handshakes.",
+    });
+  }
+  if (method === "ping") return ok(id, {});
+  if (method === "tools/list") return ok(id, { tools: TOOLS });
+  if (method === "tools/call") {
+    const name = params?.name;
+    if (!TOOLS.some((t) => t.name === name)) {
+      return fail(id, -32602, `unknown tool: ${name}`);
+    }
+    try {
+      return ok(id, await runTool(name, params?.arguments || {}));
+    } catch (err) {
+      return ok(id, toolResult({ error: err?.message || String(err) }, true));
+    }
+  }
+  if (method === "resources/list") return ok(id, { resources: [] });
+  if (method === "prompts/list") return ok(id, { prompts: [] });
+  return fail(id, -32601, `method not found: ${method}`);
+}
+
+const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
+let pending = 0;
+let closed = false;
+function exitWhenDrained() {
+  if (closed && pending === 0) process.exit(0);
+}
+rl.on("line", (line) => {
+  const trimmed = line.trim();
+  if (!trimmed) return;
+  let msg;
+  try {
+    msg = JSON.parse(trimmed);
+  } catch {
+    return fail(null, -32700, "parse error");
+  }
+  // Notifications (no id) get no response.
+  if (msg.id === undefined || msg.id === null) return;
+  pending++;
+  Promise.resolve(handleRequest(msg))
+    .catch((err) => fail(msg.id, -32603, err?.message || "internal error"))
+    .finally(() => {
+      pending--;
+      exitWhenDrained();
+    });
+});
+rl.on("close", () => {
+  closed = true;
+  exitWhenDrained();
+});
+
+process.stderr.write(
+  `[pakeeza-mcp] evidence server ready (${dataset.events?.length || 0} events from ${DATASET_PATH})\n`
+);

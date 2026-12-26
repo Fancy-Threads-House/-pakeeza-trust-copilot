@@ -1,13 +1,19 @@
-/* Pakeeza Trust Copilot — local prototype (vanilla JS, no build step) */
+/* Pakeeza Trust Copilot — app shell (vanilla JS, no build step) */
 (() => {
   "use strict";
 
   const state = {
     dataset: null,
+    chain: null,
     tab: "timeline",
+    scope: "all",
     filter: "all",
     query: "",
+    page: 1,
+    pageSize: 50,
     selectedId: null,
+    byId: new Map(),
+    searchText: new Map(),
     chats: {},
     pending: {},
     access: { device: "penguin-sovereign-01", route: "GET /fleet/summary" },
@@ -72,6 +78,7 @@
     "GhostLane gateway ledger + GCP Pub/Sub": "GhostLane + Pub/Sub",
     "Mysterium / DePIN node monitor → ledger + Pub/Sub": "DePIN monitor",
     "Chrome Reporting (Admin console → Pub/Sub Id_topic-sub)": "Chrome Reporting",
+    "Synthetic scale-test replay (not real gateway data)": "Synthetic replay",
   };
 
   function toast(msg) {
@@ -118,8 +125,16 @@
 
   // ---------- data queries ----------
   const ds = () => state.dataset;
-  const findEvent = (id) => ds().events.find((e) => e.id === id);
+  const isSynthetic = (e) => !!(e && (e.synthetic === true || e.evidence_class === "synthetic_scale_test"));
+  const isReal = (e) => !isSynthetic(e);
+  const findEvent = (id) => state.byId.get(id);
+  const fmtInt = (n) => Number(n || 0).toLocaleString("en-US");
 
+  function matchScope(e) {
+    if (state.scope === "real") return isReal(e);
+    if (state.scope === "synthetic") return isSynthetic(e);
+    return true;
+  }
   function matchFilter(e) {
     switch (state.filter) {
       case "all": return true;
@@ -135,14 +150,26 @@
   }
   function filteredEvents() {
     const q = state.query.trim().toLowerCase();
-    return ds().events.filter((e) => {
-      if (!matchFilter(e)) return false;
-      if (!q) return true;
-      return [e.action, e.actor, e.role, e.source, e.summary, e.id, e.ts, TYPE_LABEL[e.type]]
-        .join(" ")
-        .toLowerCase()
-        .includes(q);
-    });
+    const out = [];
+    for (const e of ds().events) {
+      if (!matchScope(e) || !matchFilter(e)) continue;
+      if (q && !(state.searchText.get(e.id) || "").includes(q)) continue;
+      out.push(e);
+    }
+    return out;
+  }
+  function buildIndex() {
+    state.byId = new Map();
+    state.searchText = new Map();
+    for (const e of ds().events) {
+      state.byId.set(e.id, e);
+      state.searchText.set(
+        e.id,
+        [e.action, e.actor, e.role, e.source, e.summary, e.id, e.ts, TYPE_LABEL[e.type]]
+          .join(" ")
+          .toLowerCase()
+      );
+    }
   }
 
   // ---------- access check (deterministic) ----------
@@ -204,8 +231,9 @@
       }
     }
     const allowed = reasons.length > 0 && reasons.every((r) => r.ok);
+    // Synthetic scale-test events must never create a historical-log conflict.
     const legacyLogs = dev
-      ? ds().events.filter((e) => e.type === "mtls_handshake" && e.actor === cn && e.action === route && e.decision === "verified")
+      ? ds().events.filter((e) => isReal(e) && e.type === "mtls_handshake" && e.actor === cn && e.action === route && e.decision === "verified")
       : [];
     const legacyConflict = legacyLogs.length > 0 && !allowed;
     return { device: dev, cn, route, routeInfo, reasons, allowed, legacyLogs, legacyConflict };
@@ -216,10 +244,28 @@
     return {
       id: e.id, ts: e.ts, source: e.source, type: e.type, actor: e.actor, role: e.role,
       action: e.action, decision: e.decision, summary: e.summary, trust_anchor: e.trust_anchor,
+      synthetic: isSynthetic(e),
+      evidence_class: isSynthetic(e) ? "synthetic_scale_test" : "real_evidence",
     };
   }
   function buildEventContext(event) {
     const d = ds();
+    // Never send a 10,000-item index to Gemini. Include a capped, relevant slice:
+    // real peer events + most recent events, then note the full total.
+    const picked = [];
+    const seen = new Set([event.id]);
+    const add = (e) => {
+      if (!e || seen.has(e.id) || picked.length >= 40) return;
+      seen.add(e.id);
+      picked.push(e);
+    };
+    for (const e of d.events) {
+      if (isReal(e) && e.type === event.type) add(e);
+    }
+    for (const e of d.events) {
+      if (isReal(e) && e.actor === event.actor) add(e);
+    }
+    for (const e of d.events) add(e);
     return {
       kind: "event_explanation",
       generated_at: d.generated_at,
@@ -231,7 +277,9 @@
       ledger: d.ledger,
       context: d.context,
       honesty: d.honesty,
-      event_index: d.events.map(summarizeEvent),
+      event_index: picked.map(summarizeEvent),
+      event_index_total: d.events.length,
+      event_index_note: "Capped context: at most 40 related/recent events shown; full pack has event_index_total events. Synthetic events (synthetic=true) are load-test data only, never real evidence.",
       metrics: d.metrics,
     };
   }
@@ -280,6 +328,26 @@
     const dev = data.devices.find((d) => d.cn === ev.actor) || null;
     const lines = [];
     const has = (...words) => words.some((w) => q.includes(w));
+
+    if (isSynthetic(ev)) {
+      const isAllowed = ev.decision === "verified";
+      if (wantsUrdu(question)) {
+        return [
+          `**مصنوعی لوڈ ٹیسٹ واقعہ — حقیقی ثبوت نہیں۔** \`${ev.actor}\` → \`${ev.action}\` کا نتیجہ \`${ev.decision}\` ہے۔`,
+          "- یہ واقعہ پالیسی اسکوپ کے اصول سے پیدا کیا گیا ہے؛ یہ نہ گیٹ وے لاگ ہے نہ کرپٹوگرافک تصدیق۔",
+          "- اصل ثبوت دیکھنے کے لیے 'Real evidence' فلٹر استعمال کریں۔",
+          `نوٹ: آف لائن تجزیہ کار۔ Event id: ${ev.id}۔`,
+        ].join("\n");
+      }
+      lines.push(`**SYNTHETIC LOAD-TEST EVENT — not real evidence.** Simulated \`${ev.actor}\` → \`${ev.action}\` is \`${ev.decision}\`.`);
+      lines.push(`- The verdict is a deterministic scope-rule replay from signed policy bundle v${data.policy.sequence}: device scopes ${(evd.scopes || []).map((s) => `\`${s}\``).join(", ") || "none"}; ${evd.required_scope ? `required scope \`${evd.required_scope}\` is ${evd.scope_satisfied ? "present" : "missing"}.` : "the route has no scope requirement."}`);
+      lines.push(`- Generator \`${evd.generator || "data/scale_events.py"}\`, seed \`${evd.seed ?? "—"}\`. It carries \`synthetic: true\`, \`evidence_class: synthetic_scale_test\`, \`trust_anchor: false\` — it is not a recorded gateway log, not a handshake, and not cryptographic proof.`);
+      if (has("real", "recorded", "proof", "prove", "trust", "meaning")) {
+        lines.push("- Synthetic events exist only to exercise pagination, search and filters at scale. Exclude them from any audit conclusion; the 20 genuine events are under the **Real evidence** scope filter.");
+      }
+      lines.push(`Note: Offline local analyst fallback (no Gemini server key detected). Event id: ${ev.id}.`);
+      return lines.join("\n");
+    }
 
     if (wantsUrdu(question)) {
       const urduVerdict = evd.scope_conflict_under_current_policy
@@ -391,7 +459,11 @@
 
     if (q.includes("summar")) {
       const pv = data.policy.verification;
-      lines.push(`- Evidence pack: ${data.metrics.events_total} events — ${data.metrics.verified} verified, ${data.metrics.denied} denied, ${data.metrics.warnings} warnings; policy bundle v${data.metrics.policy_sequence} signature \`${boolText(pv.bundle_signature_valid)}\`; ledger ${data.ledger.length} entries, hash chain \`${boolText(pv.ledger_chain_valid)}\`.`);
+      const m = data.metrics;
+      lines.push(`- Real evidence: ${m.real_events ?? m.events_total} events — ${m.real_verified ?? m.verified} verified, ${m.real_denied ?? m.denied} denied, ${m.real_warnings ?? m.warnings} warnings; policy bundle v${m.policy_sequence} signature \`${boolText(pv.bundle_signature_valid)}\`; ledger ${data.ledger.length} entries, hash chain \`${boolText(pv.ledger_chain_valid)}\`.`);
+      if (m.synthetic_events) {
+        lines.push(`- Scale test: ${fmtInt(m.synthetic_events)} synthetic events (${fmtInt(m.synthetic_verified)} simulated verified, ${fmtInt(m.synthetic_denied)} simulated denied) — load-test data only, total ${fmtInt(m.events_total)} events.`);
+      }
     }
 
     if (!ev.trust_anchor) {
@@ -477,8 +549,11 @@
         const j = await res.json();
         if (j && j.answer) {
           answer = j.answer;
-          meta = `Gemini · ${j.model || "server"}`;
-          state.serverMode = "gemini";
+          const live = j.mode === "federation" || j.mode === "gemini";
+          meta = live
+            ? `AI federation · ${j.model || "live"}`
+            : `Server analyst fallback · ${j.model || "offline"}`;
+          state.serverMode = live ? "gemini" : "local-fallback";
         }
       }
     } catch (_) { /* fall through to local */ }
@@ -494,6 +569,8 @@
 
   // ---------- suggestions ----------
   function suggestionsForEvent(ev) {
+    if (isSynthetic(ev))
+      return ["Is this a real recorded event?", "What decided this simulated verdict?", "What does synthetic load-test data mean?"];
     if (ev.type === "gateway_receipt")
       return ["Explain this receipt in plain English", "What was verified — and what is NOT claimed?", "Translate the verdict to Urdu"];
     if (ev.type === "device_status")
@@ -532,25 +609,27 @@
 
     const d = ds();
     const p = d.policy;
-    const modeLabel = state.serverMode === "gemini" ? "Gemini · server key" : "Local analyst fallback";
+    const modeLabel = state.serverMode === "gemini" ? "AI federation · live" : "Local analyst fallback";
     $("#topMeta").innerHTML = `
       <span class="pill ok" title="Ed25519 signature + hash-chained ledger verified at dataset build time">✓ Policy v${p.sequence} · chain ${p.verification.ledger_entries}/${p.verification.ledger_entries}</span>
       <span class="pill violet" title="Project">the-lord-sea</span>
       <span class="pill ${state.serverMode === "gemini" ? "info" : "warn"}" title="Answer mode">✦ ${esc(modeLabel)}</span>
     `;
-    $("#footerMeta").textContent = `evidence pack built ${d.generated_at} · ${d.metrics.events_total} events · schema ${d.schema}`;
+    $("#footerMeta").textContent = `evidence pack built ${d.generated_at} · ${fmtInt(d.metrics.events_total)} events (${fmtInt(d.metrics.real_events ?? d.metrics.events_total)} real + ${fmtInt(d.metrics.synthetic_events || 0)} synthetic scale-test) · schema ${d.schema}`;
   }
 
   function heroHtml() {
     const m = ds().metrics;
+    const realVerified = m.real_verified ?? m.verified;
     return `
       <section class="hero">
         <div>
           <h1>Ask your audit trail <em>what happened — and why.</em></h1>
-          <p>Pakeeza Trust Copilot turns signed receipts, a hash-chained policy ledger, mTLS handshake logs and GhostLane broadcasts into plain-language answers — grounded in the real evidence pack, with an honest line between proof and telemetry.</p>
+          <p>Pakeeza Trust Copilot turns signed receipts, a hash-chained policy ledger, mTLS handshake logs and GhostLane broadcasts into plain-language answers — grounded in the real evidence pack, with an honest line between proof and telemetry. A clearly-labelled synthetic scale test shows the same timeline working at ${fmtInt(m.events_total)} events.</p>
         </div>
         <div class="hero-chips">
-          <span class="pill ok">● ${m.verified} verified events</span>
+          <span class="pill ok">● ${realVerified} verified real events</span>
+          <span class="pill info">${fmtInt(m.events_total)} events · ${fmtInt(m.synthetic_events || 0)} synthetic</span>
           <span class="pill violet">Ed25519 + mTLS</span>
           <span class="pill info">Built for Google AI Studio</span>
         </div>
@@ -559,12 +638,17 @@
 
   function statsHtml() {
     const m = ds().metrics;
+    const realTotal = m.real_events ?? m.events_total;
+    const realVerified = m.real_verified ?? m.verified;
+    const realDenied = m.real_denied ?? m.denied;
+    const realWarnings = m.real_warnings ?? m.warnings;
     return `
       <section class="stats" aria-label="Evidence pack metrics">
-        <div class="stat"><div class="num">${m.events_total}</div><div class="lbl">Events</div></div>
-        <div class="stat ok"><div class="num">${m.verified}</div><div class="lbl">Verified</div></div>
-        <div class="stat deny"><div class="num">${m.denied}</div><div class="lbl">Denied</div></div>
-        <div class="stat warn"><div class="num">${m.warnings}</div><div class="lbl">Warnings</div></div>
+        <div class="stat"><div class="num">${fmtInt(m.events_total)}</div><div class="lbl">Total events</div></div>
+        <div class="stat ok"><div class="num">${fmtInt(realTotal)}</div><div class="lbl">Real evidence · ${realVerified} verified</div></div>
+        <div class="stat deny"><div class="num">${realDenied}</div><div class="lbl">Real denied</div></div>
+        <div class="stat warn"><div class="num">${realWarnings}</div><div class="lbl">Real warnings</div></div>
+        <div class="stat info"><div class="num">${fmtInt(m.synthetic_events || 0)}</div><div class="lbl">Synthetic load-test</div></div>
         <div class="stat violet"><div class="num">v${m.policy_sequence}</div><div class="lbl">Policy seq</div></div>
         <div class="stat info"><div class="num">${m.devices}</div><div class="lbl">Devices</div></div>
       </section>`;
@@ -592,14 +676,34 @@
       </div>`;
   }
 
-  function eventListHtml() {
+  function timelinePage() {
     const items = filteredEvents();
+    const pages = Math.max(1, Math.ceil(items.length / state.pageSize));
+    if (state.page > pages) state.page = pages;
+    if (state.page < 1) state.page = 1;
+    return { items, pages, page: state.page };
+  }
+
+  function eventListHtml(items, page) {
     if (!items.length) {
       return `<div class="chat-empty" style="margin:8px">No events match this filter/search.</div>`;
     }
-    return items
+    const start = (page - 1) * state.pageSize;
+    const slice = items.slice(start, start + state.pageSize);
+    return slice
       .map((e) => {
         const active = e.id === state.selectedId ? "active" : "";
+        const synthetic = isSynthetic(e);
+        let badge = "";
+        if (synthetic) {
+          badge = '<span class="badge warning" title="Synthetic scale-test event — generated load-test data, not real evidence">synthetic</span>';
+        } else if (e.type === "policy_anchor") {
+          badge = '<span class="badge info">ledger</span>';
+        } else if (e.type === "mtls_handshake") {
+          badge = '<span class="badge info" title="Recorded gateway handshake log — not an independently verified action signature">recorded</span>';
+        } else if (e.trust_anchor === false) {
+          badge = '<span class="badge warning" title="Telemetry/observation only — not a cryptographic trust anchor">context</span>';
+        }
         return `
           <button class="event-card ${active}" data-select-event="${esc(e.id)}">
             <span class="ev-dot ${e.decision}" aria-hidden="true">${DECISION_ICON[e.decision] || "•"}</span>
@@ -607,8 +711,7 @@
               <span class="ev-top">
                 <span class="ev-action">${esc(e.action)}</span>
                 <span class="badge ${e.decision}">${esc(DECISION_LABEL[e.decision] || e.decision)}</span>
-                ${e.type === "policy_anchor" ? '<span class="badge info">ledger</span>' : ""}
-                ${e.type === "mtls_handshake" ? '<span class="badge info" title="Recorded gateway handshake log — not an independently verified action signature">recorded</span>' : e.trust_anchor === false ? '<span class="badge warning" title="Telemetry/observation only — not a cryptographic trust anchor">context</span>' : ""}
+                ${badge}
               </span>
               <span class="ev-meta">
                 <span class="actor">${esc(e.actor)}</span>
@@ -622,27 +725,61 @@
       .join("");
   }
 
+  function pagerHtml(items, page, pages) {
+    const total = items.length;
+    const from = total ? (page - 1) * state.pageSize + 1 : 0;
+    const to = Math.min(page * state.pageSize, total);
+    return `<div class="pager">
+      <button class="filter-btn" data-page="prev" ${page <= 1 ? "disabled" : ""}>← Prev</button>
+      <span class="pager-info">${total ? `${fmtInt(from)}–${fmtInt(to)} of ${fmtInt(total)}` : "0 events"} · page ${page}/${pages}</span>
+      <button class="filter-btn" data-page="next" ${page >= pages ? "disabled" : ""}>Next →</button>
+    </div>`;
+  }
+
+  function resultCountHtml(items) {
+    return `${fmtInt(items.length)} event${items.length === 1 ? "" : "s"}`;
+  }
+
   function refreshEventList() {
+    const { items, page, pages } = timelinePage();
     const el = $("#eventList");
-    if (el) el.innerHTML = eventListHtml();
+    if (el) el.innerHTML = eventListHtml(items, page);
+    const pg = $("#pager");
+    if (pg) pg.innerHTML = pagerHtml(items, page, pages);
+    const rc = $("#resultCount");
+    if (rc) rc.textContent = resultCountHtml(items);
+  }
+
+  function scopeHtml() {
+    const m = ds().metrics;
+    const defs = [
+      ["all", "All events", m.events_total],
+      ["real", "Real evidence", m.real_events ?? m.events_total],
+      ["synthetic", "Synthetic scale test", m.synthetic_events || 0],
+    ];
+    return defs
+      .map(([id, label, count]) => `<button class="filter-btn scope-btn ${state.scope === id ? "active" : ""}" data-scope="${id}">${label}<span class="count">${fmtInt(count)}</span></button>`)
+      .join("");
   }
 
   function filtersHtml() {
-    const counts = {
-      all: ds().events.length,
-      verified: ds().events.filter((e) => e.decision === "verified").length,
-      denied: ds().events.filter((e) => e.decision === "denied").length,
-      warning: ds().events.filter((e) => e.decision === "warning").length,
-      policy: ds().events.filter((e) => e.type === "policy_change" || e.type === "policy_anchor").length,
-      mtls: ds().events.filter((e) => e.type === "mtls_handshake").length,
-      signals: ds().events.filter((e) => e.type === "network_signal" || e.type === "depin_node_status").length,
-    };
+    const counts = { all: 0, verified: 0, denied: 0, warning: 0, policy: 0, mtls: 0, signals: 0 };
+    for (const e of ds().events) {
+      if (!matchScope(e)) continue;
+      counts.all += 1;
+      if (e.decision === "verified") counts.verified += 1;
+      if (e.decision === "denied") counts.denied += 1;
+      if (e.decision === "warning") counts.warning += 1;
+      if (e.type === "policy_change" || e.type === "policy_anchor") counts.policy += 1;
+      if (e.type === "mtls_handshake") counts.mtls += 1;
+      if (e.type === "network_signal" || e.type === "depin_node_status") counts.signals += 1;
+    }
     const defs = [
       ["all", "All"], ["verified", "Verified"], ["denied", "Denied"], ["warning", "Warnings"],
       ["policy", "Policy"], ["mtls", "mTLS"], ["signals", "Context signals"],
     ];
     return defs
-      .map(([id, label]) => `<button class="filter-btn ${state.filter === id ? "active" : ""}" data-filter="${id}">${label}<span class="count">${counts[id] ?? 0}</span></button>`)
+      .map(([id, label]) => `<button class="filter-btn ${state.filter === id ? "active" : ""}" data-filter="${id}">${label}<span class="count">${fmtInt(counts[id] ?? 0)}</span></button>`)
       .join("");
   }
 
@@ -724,6 +861,18 @@
       blocks.push(kvWide("Entry hash", ev.entry_hash || "—", true));
       blocks.push(kvWide("Previous hash", ev.prev_hash || "—", true));
       blocks.push(kvWide("Policy hash", ev.policy_hash || "—", true));
+    } else if (e.type === "mtls_handshake" && isSynthetic(e)) {
+      blocks.push(kv("Evidence class", "SYNTHETIC LOAD TEST — not real evidence", false, "warn"));
+      blocks.push(kv("Device CN", ev.cn || e.actor, true));
+      blocks.push(kv("Role", ev.role || "—"));
+      blocks.push(kv("Request", `${ev.method || ""} ${ev.path || ""}`.trim(), true));
+      blocks.push(kv("Simulated decision", e.decision === "verified" ? "scope check passed (not a handshake)" : "scope check failed (not a denial log)", false, e.decision === "verified" ? "ok" : "deny"));
+      blocks.push(kvWide("Scopes", (ev.scopes || []).join(", ") || "—"));
+      blocks.push(kv("Required scope", ev.required_scope || "— (no scope requirement)", true));
+      blocks.push(kv("Scope satisfied", boolText(ev.scope_satisfied), false, valueClass(ev.scope_satisfied)));
+      blocks.push(kv("Generator", ev.generator || "data/scale_events.py", true));
+      blocks.push(kv("Seed", String(ev.seed ?? "—")));
+      blocks.push(kv("Trust anchor", "NO — synthetic load-test data", false, "warn"));
     } else if (e.type === "mtls_handshake") {
       blocks.push(kv("Peer", ev.peer || "—", true));
       blocks.push(kv("Log event", ev.event || "—", true));
@@ -770,7 +919,9 @@
 
     // Notes
     const notes = [];
-    if (e.decision === "denied" && e.type === "mtls_handshake") {
+    if (isSynthetic(e)) {
+      notes.push(`<div class="note-box warn"><strong>Synthetic scale-test event.</strong> Generated deterministically by <code>${esc(ev.generator || "data/scale_events.py")}</code> (seed ${esc(ev.seed ?? "—")}) for pagination and filter load testing. It is <strong>not</strong> a recorded gateway handshake, has no signature or ledger proof, and must not be cited as audit evidence.</div>`);
+    } else if (e.decision === "denied" && e.type === "mtls_handshake") {
       notes.push(`<div class="note-box rose"><strong>Denied handshake.</strong> The log records <code>mtls_handshake_denied</code> for <code>${esc(e.actor)}</code>. The specific failure reason is not recorded in the log; the test client is not a device in signed policy bundle v${ds().policy.sequence}.</div>`);
     }
     if (ev.scope_conflict_under_current_policy) {
@@ -781,7 +932,7 @@
     if (honestyNote) {
       notes.push(`<div class="note-box warn"><strong>Honesty note.</strong> ${esc(honestyNote)}</div>`);
     }
-    if (ev.note) {
+    if (ev.note && !isSynthetic(e)) {
       notes.push(`<div class="note-box ${e.trust_anchor === false ? "warn" : ""}">${esc(ev.note)}</div>`);
     }
     if (ev.log_note && !ev.scope_conflict_under_current_policy && !ev.temporal_caveat) {
@@ -812,7 +963,7 @@
   function copilotHtml({ ctxKey, suggestions, placeholder }) {
     const chat = state.chats[ctxKey] || [];
     const pending = !!state.pending[ctxKey];
-    const mode = state.serverMode === "gemini" ? "Gemini server" : "local analyst";
+    const mode = state.serverMode === "gemini" ? "AI federation (live)" : "local analyst";
     return `
       <div class="copilot">
         <div class="copilot-head">
@@ -847,13 +998,14 @@
               <h2 class="detail-title">${esc(ev.action)}</h2>
               <div class="detail-sub">
                 <span class="badge ${ev.decision}">${esc(DECISION_LABEL[ev.decision] || ev.decision)}</span>
+                ${isSynthetic(ev) ? '<span class="badge warning" title="Synthetic load-test data — not real evidence">synthetic</span>' : ""}
                 <span>${esc(TYPE_LABEL[ev.type] || ev.type)}</span>
                 <code>${esc(ev.actor)}</code>
                 ${ev.role ? `<span>· ${esc(ev.role)}</span>` : ""}
               </div>
               <div class="detail-sub" style="margin-top:6px">
                 <span>${esc(fmtTs(ev.ts))}</span><span>·</span><span>${esc(ev.source)}</span>
-                ${ev.trust_anchor === false ? '<span class="pill warn" style="font-size:10px;padding:1px 7px">not a trust anchor</span>' : '<span class="pill ok" style="font-size:10px;padding:1px 7px">trust anchor</span>'}
+                ${isSynthetic(ev) ? '<span class="pill warn" style="font-size:10px;padding:1px 7px">synthetic load test — not evidence</span>' : ev.trust_anchor === false ? '<span class="pill warn" style="font-size:10px;padding:1px 7px">not a trust anchor</span>' : '<span class="pill ok" style="font-size:10px;padding:1px 7px">trust anchor</span>'}
               </div>
             </div>
             <button class="btn small" data-copy="${esc(ev.id)}" title="Copy event JSON">Copy JSON</button>
@@ -872,18 +1024,22 @@
   }
 
   function timelineHtml() {
+    const { items, page, pages } = timelinePage();
     return `
       <div class="workbench">
         <div class="left-col">
           ${policyCardHtml()}
           <div class="panel timeline-panel">
             <div class="timeline-controls">
+              <div class="scope-row" id="scopeRow" aria-label="Evidence scope">${scopeHtml()}</div>
               <div class="search-row">
-                <input id="eventSearch" class="search-input" type="search" placeholder="Search actions, devices, sources, hashes…" value="${esc(state.query)}" aria-label="Search events" />
+                <input id="eventSearch" class="search-input" type="search" placeholder="Search ${fmtInt(ds().events.length)} actions, devices, sources, hashes…" value="${esc(state.query)}" aria-label="Search events" />
               </div>
               <div class="filters" id="filters">${filtersHtml()}</div>
+              <div class="result-count" id="resultCount">${resultCountHtml(items)}</div>
             </div>
-            <div class="event-list" id="eventList">${eventListHtml()}</div>
+            <div class="event-list" id="eventList">${eventListHtml(items, page)}</div>
+            <div id="pager">${pagerHtml(items, page, pages)}</div>
           </div>
         </div>
         <div class="right-col">${eventDetailHtml()}</div>
@@ -1006,7 +1162,26 @@
         </div>`)
       .join("");
 
-    const completion = Math.round((d.metrics.verified / d.metrics.events_total) * 100);
+    const realTotal = d.metrics.real_events ?? d.metrics.events_total;
+    const realVerified = d.metrics.real_verified ?? d.metrics.verified;
+    const completion = realTotal ? Math.round((realVerified / realTotal) * 100) : 0;
+    const chain = state.chain;
+    const chainPanel = chain
+      ? `
+        <div class="panel span-2">
+          <div class="panel-head"><span class="panel-title">Mathematical evidence chain &amp; offline verifier</span><span class="pill ok">${fmtInt(chain.event_count)} real links · v1</span></div>
+          <div class="panel-body">
+            <div class="kv-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+              ${kv("Root anchor", shortHash(chain.root, 24), false)}
+              ${kv("Chain tip", shortHash(chain.tip, 24), false)}
+              ${kv("Policy sequence", String(chain.anchors?.policy_sequence ?? "—"))}
+              ${kv("Ledger tip anchor", shortHash(chain.anchors?.ledger_tip_entry_hash, 24), false)}
+              ${kv("Synthetic excluded", fmtInt(chain.synthetic_excluded), false)}
+              ${kv("Dataset SHA-256", shortHash(chain.dataset_sha256, 24), false)}
+            </div>
+            <div class="note-box" style="margin-top:10px"><strong>How it connects:</strong> verified policy v${p.sequence} → ledger tip anchor → root → ${fmtInt(chain.event_count)} real evidence links (oldest first) → tip. Recompute locally with <code>npm run verify</code>, <code>GET /api/verify</code> on the Node server, or MCP tool <code>pakeeza_verify_evidence</code>. This is a SHA-256 local tamper-evidence chain over the 20 real events; synthetic events are excluded. It is <strong>not</strong> a blockchain, consensus system or mainnet anchor, and it complements (does not replace) the original Ed25519 receipts.</div>
+          </div>
+        </div>` : "";
 
     return `
       <div class="evidence-grid">
@@ -1027,7 +1202,7 @@
         <div class="panel">
           <div class="panel-head"><span class="panel-title">Policy verification</span><span class="pill ok">Ed25519 valid</span></div>
           <div class="panel-body">
-            <div class="meter-row"><span style="min-width:112px">Verified events</span><div class="meter"><span style="width:${completion}%"></span></div><span>${d.metrics.verified}/${d.metrics.events_total}</span></div>
+            <div class="meter-row"><span style="min-width:112px">Real verified events</span><div class="meter"><span style="width:${completion}%"></span></div><span>${realVerified}/${realTotal} real</span></div>
             <div class="kv-grid">
               ${kv("Bundle signature", boolText(p.verification.bundle_signature_valid), false, valueClass(p.verification.bundle_signature_valid))}
               ${kv("Ledger chain", `${boolText(p.verification.ledger_chain_valid)} · ${p.verification.ledger_entries}/${p.verification.ledger_entries} entries`, false, valueClass(p.verification.ledger_chain_valid))}
@@ -1047,6 +1222,8 @@
           <div class="panel-head"><span class="panel-title">Hash-chained policy ledger</span><span class="pill ok">chain intact</span></div>
           <div class="panel-body">${anchorsHtml}</div>
         </div>
+
+        ${chainPanel}
 
         <div class="panel">
           <div class="panel-head"><span class="panel-title">Provenance — source artifacts</span><span class="pill info">no private keys copied</span></div>
@@ -1093,9 +1270,9 @@
           <div class="panel-head"><span class="panel-title">How Trust Copilot works</span><span class="pill info">Google AI Studio + Gemini</span></div>
           <div class="panel-body">
             <div class="kv-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
-              <div class="kv"><div class="k">1 · Real evidence pack</div><div class="v">Built by <code style="font-family:var(--mono)">data/build_dataset.py</code> from signed receipts, policy ledger, mTLS &amp; GhostLane logs. Signatures, hashes and counts are recomputed at build time.</div></div>
-              <div class="kv"><div class="k">2 · Deterministic access logic</div><div class="v">Access Check compares device scopes against gateway route dependencies, and flags legacy logs that predate policy v2 — no model guessing involved.</div></div>
-              <div class="kv"><div class="k">3 · Gemini explanation layer</div><div class="v">Gemini receives the structured evidence + a strict system prompt: evidence only, label inferences, never claim MDM/TPM/mainnet. Offline mode falls back to a local analyst.</div></div>
+              <div class="kv"><div class="k">1 · Real evidence pack + scale test</div><div class="v">Built by <code style="font-family:var(--mono)">data/build_dataset.py</code> from signed receipts, policy ledger, mTLS &amp; GhostLane logs. <code style="font-family:var(--mono)">data/scale_events.py</code> adds clearly-labelled synthetic load-test events (currently ${fmtInt(d.metrics.synthetic_events || 0)}) so the UI is exercised at ${fmtInt(d.metrics.events_total)} events; they are never counted as real proof.</div></div>
+              <div class="kv"><div class="k">2 · Deterministic access logic</div><div class="v">Access Check compares device scopes against gateway route dependencies, and flags legacy logs that predate policy v2 — no model guessing involved. Synthetic events are excluded from historical-log conflicts.</div></div>
+              <div class="kv"><div class="k">3 · Gemini explanation layer</div><div class="v">Gemini receives the structured evidence + a strict system prompt: evidence only, label inferences and synthetic data, never claim MDM/TPM/mainnet. Offline mode falls back to a local analyst.</div></div>
             </div>
           </div>
         </div>
@@ -1122,7 +1299,7 @@
 
   // ---------- events (delegated) ----------
   document.addEventListener("click", (evt) => {
-    const t = evt.target.closest("[data-tab],[data-filter],[data-select-event],[data-suggestion],[data-ask],[data-device],[data-copy]");
+    const t = evt.target.closest("[data-tab],[data-scope],[data-filter],[data-page],[data-select-event],[data-suggestion],[data-ask],[data-device],[data-copy]");
     if (!t) return;
 
     if (t.dataset.tab) {
@@ -1131,8 +1308,22 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
+    if (t.dataset.scope) {
+      state.scope = t.dataset.scope;
+      state.filter = "all";
+      state.page = 1;
+      render();
+      return;
+    }
     if (t.dataset.filter) {
       state.filter = t.dataset.filter;
+      state.page = 1;
+      render();
+      return;
+    }
+    if (t.dataset.page) {
+      if (t.dataset.page === "prev") state.page = Math.max(1, state.page - 1);
+      if (t.dataset.page === "next") state.page += 1;
       render();
       return;
     }
@@ -1177,6 +1368,7 @@
   document.addEventListener("input", (evt) => {
     if (evt.target && evt.target.id === "eventSearch") {
       state.query = evt.target.value;
+      state.page = 1;
       refreshEventList();
     }
   });
@@ -1207,19 +1399,24 @@
   // ---------- boot ----------
   async function boot() {
     try {
-      const res = await fetch("../data/trust-events.json", { cache: "no-store" });
+      const res = await fetch("/data/trust-events.json", { cache: "no-store" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       state.dataset = await res.json();
+      buildIndex();
       state.selectedId = state.dataset.events[0]?.id || null;
     } catch (err) {
-      $("#view").innerHTML = `<div class="panel"><div class="panel-body"><div class="note-box rose"><strong>Could not load evidence pack.</strong> Serve the repository root over HTTP (for example <code>node server.mjs</code> or <code>python3 -m http.server</code>) and open <code>/prototype/</code>. Details: ${esc(err.message)}</div></div></div>`;
+      $("#view").innerHTML = `<div class="panel"><div class="panel-body"><div class="note-box rose"><strong>Could not load evidence pack.</strong> Serve the app over HTTP (for example <code>node server.mjs</code>) and open <code>http://localhost:8080/</code>. Details: ${esc(err.message)}</div></div></div>`;
       return;
     }
+    try {
+      const r = await fetch("/data/evidence-chain.json", { cache: "no-store" });
+      if (r.ok) state.chain = await r.json();
+    } catch (_) { /* chain manifest is optional in the UI */ }
     try {
       const r = await fetch("/api/health");
       if (r.ok) {
         const j = await r.json();
-        state.serverMode = j.mode === "gemini" ? "gemini" : "local-fallback";
+        state.serverMode = j.mode === "gemini" || j.mode === "federation" ? "gemini" : "local-fallback";
       }
     } catch (_) { /* static hosting: local fallback */ }
     render();

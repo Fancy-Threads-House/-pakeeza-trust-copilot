@@ -8,9 +8,11 @@ Paste this entire prompt into **Google AI Studio → Build** after importing you
 Build a polished full-stack web app called **Pakeeza Trust Copilot**: a Gemini-powered
 explainer for cryptographically authorized device actions. It must be a finished,
 judge-ready demo — not a landing page. Use the embedded real evidence dataset
-(`trust-events.json`) as the only data source. No login, no database, no external
-images, no external API keys other than the Gemini API key that AI Studio injects
-server-side.
+(`trust-events.json`) as the only data source; it contains **20 real evidence events**
+plus `scale_test` metadata used to generate **9,980 clearly-labelled synthetic
+scale-test events** client-side so the timeline operates at **10,000 events**.
+No login, no database, no external images, no external API keys other than the
+Gemini API key that AI Studio injects server-side.
 
 ## 1. Problem & pitch (show this in the UI hero)
 Pakeeza authorizes device actions with mTLS certificates, signed device-policy
@@ -24,7 +26,8 @@ Hero headline: **"Ask your audit trail what happened — and why."**
 Subhead: explains it turns signed receipts, a hash-chained policy ledger, mTLS
 handshake logs and GhostLane broadcasts into plain-language answers grounded in
 the real evidence pack, with an honest line between proof and telemetry.
-Chips: `16 verified events`, `Ed25519 + mTLS`, `Built with Gemini`.
+Chips: `16 verified real events`, `10,000 events · 9,980 synthetic load-test`,
+`Ed25519 + mTLS`, `Built with Gemini`.
 
 ## 2. Visual design
 - Dark security-console aesthetic: background `#070d16` with subtle emerald/sky
@@ -38,25 +41,86 @@ Chips: `16 verified events`, `Ed25519 + mTLS`, `Built with Gemini`.
   3 pill tabs (**Trust Timeline**, **Access Check**, **Evidence & Limits**) +
   right-side pills `✓ Policy v2 · chain 2/2`, `the-lord-sea`, and model status
   pill (`Gemini · server key` or `Local analyst fallback`).
-- Below header on every tab: hero, then a 6-stat strip (Events 20, Verified 16,
-  Denied 1, Warnings 3, Policy seq v2, Devices 4).
+- Below header on every tab: hero, then a 7-stat strip (Total events 10,000;
+  Real evidence 20 · 16 verified; Real denied 1; Real warnings 3; Synthetic
+  load-test 9,980; Policy seq v2; Devices 4). The strip must be derived from
+  dataset `metrics` + generated scale count, never hard-coded.
 - Responsive: two-column workbench collapses to one column under ~1000px;
   mobile-friendly buttons and readable cards. Avoid horizontal overflow.
 
 ## 3. Data source
-Use the embedded dataset (`pakeeza.trust-copilot.dataset.v1`) verbatim. Do NOT
-hard-code totals when they can be derived from the dataset (events count,
-verified/denied/warning counts, devices, policy sequence, ledger entries).
-Key fields:
+Use the embedded dataset (`pakeeza.trust-copilot.dataset.v1`) verbatim. Its
+`events` array contains **only the 20 real evidence events**; `metrics` holds
+real-only counts (`events_total: 20`, `verified: 16`, `denied: 1`,
+`warnings: 3`, etc.) and `scale_test` holds:
+`{seed, synthetic_count, total_with_scale, source, start_ts, derived_from, sample_events}`.
+Do NOT hard-code totals when they can be derived from the dataset (events
+count, verified/denied/warning counts, devices, policy sequence, ledger
+entries). Key fields:
 - `policy`: `{sequence, issued_at, expires_at, policy_hash, key_id, ledger_anchor, revocations, verification}`
 - `ledger`: array of anchor entries (entry_sequence, entry_hash, prev_hash, policy_hash, anchored_at, ...)
 - `devices`: array of `{cn, role, scopes[], policy_known, in_device_registry, revoked, certificate}` (certificate may be null)
 - `access_matrix`: array of `{route, required_scope, required_action}`
-- `events`: array of `{id, ts, source, type, actor, role, action, decision, summary, evidence, trust_anchor}`
+- `events`: array of `{id, ts, source, type, actor, role, action, decision, summary, evidence, trust_anchor, evidence_class, synthetic}`
+- `scale_test`: metadata + 2 `sample_events` showing the exact synthetic event shape
 - `context`, `honesty`, `provenance`, `metrics`, `generated_at`, `project`
 Event types: `gateway_receipt`, `device_status`, `policy_change`, `policy_anchor`,
 `mtls_handshake`, `ghostlane_broadcast`, `depin_node_status`, `network_signal`.
 Decision values: `verified`, `denied`, `warning`, `info`.
+
+### 3b. Deterministic synthetic scale test (10,000-event timeline)
+At app startup, after loading the embedded dataset, generate
+`scale_test.synthetic_count` (9,980) synthetic load-test events in the browser
+using a seeded PRNG (`mulberry32(scale_test.seed)`) and the REAL `devices` +
+`access_matrix` from the dataset. Combine `events` (20 real) + generated
+(9,980 synthetic) and sort by `ts` descending (real events stay on top because
+their timestamps are newer). This mirrors the Python generator
+`data/scale_events.py` (the hosted reference implementation ships the full
+10,000-event JSON). Keep it fast: build once at load, index by id and a
+lowercased search string, and render only one page of 50 cards.
+
+Exact synthetic generation algorithm:
+```
+const rng = mulberry32(scale_test.seed);            // mulberry32 standard
+const allScopes = new Set(devices.flatMap(d => d.scopes));
+const weights = devices.map(d => (d.revoked ? 1 : 5) + d.scopes.length + (d.cn === "penguin-sovereign-01" ? 4 : 0));
+let t = Date.parse(scale_test.start_ts);            // 2026-12-18T23:59:59Z
+for (let i = 1; i <= scale_test.synthetic_count; i++) {
+  const dev = weightedPick(devices, weights, rng);
+  const routeInfo = access_matrix[Math.floor(rng() * access_matrix.length)];
+  const route = routeInfo.route;
+  const [method, ...rest] = route.split(" "); const path = rest.join(" ");
+  // Same deterministic rule as Access Check:
+  // if dev.revoked -> denied; else if required_scope -> dev.scopes.includes(required_scope);
+  // else if required_action && allScopes.has(required_action) -> dev.scopes.includes(required_action);
+  // else -> allowed (signed action header checked at request time).
+  const allowed = evaluateScopeRule(dev, routeInfo, allScopes);
+  const jitter = Math.floor(rng() * 25) - 12;
+  const ts = new Date(t).toISOString().replace(/\.\d{3}Z$/, "Z");
+  events.push({
+    id: `synthetic-mtls-${String(i).padStart(6, "0")}`,
+    ts,
+    source: "Synthetic scale-test replay (not real gateway data)",
+    type: "mtls_handshake",
+    actor: dev.cn, role: dev.role, action: route,
+    decision: allowed ? "verified" : "denied",
+    summary: `[SYNTHETIC LOAD TEST] Simulated mTLS handshake for ${dev.cn} on ${route}: ${allowed ? "verified" : "denied"} by deterministic policy-scope check. Not a recorded gateway event.`,
+    evidence: { event: "synthetic_handshake_simulation", synthetic: true, generator: "data/scale_events.py",
+      seed: scale_test.seed, cn: dev.cn, role: dev.role, method, path, scopes: dev.scopes,
+      required_scope: <gating scope or null>, scope_satisfied: allowed,
+      note: "Generated synthetic event for scale/load testing. Not a recorded gateway log and not cryptographic evidence." },
+    trust_anchor: false, evidence_class: "synthetic_scale_test", synthetic: true,
+  });
+  t -= (45 + jitter) * 1000;
+}
+```
+**Honesty rules for synthetic scale data:**
+- Synthetic events must ALWAYS carry `synthetic: true`, `evidence_class: "synthetic_scale_test"`, `trust_anchor: false`.
+- They are load-test data only: never label them as recorded gateway logs, cryptographic verification, trust anchors, or real evidence.
+- Stats/chips must show real evidence separately (`20 real · 16 verified`) and synthetic count separately (`9,980 synthetic`); total = `events.length` = 10,000.
+- Access Check historical-log conflict detection MUST filter to `!event.synthetic` so synthetic rows never create a conflict.
+- Local fallback answer for a synthetic event must state clearly it is a synthetic load-test event, not real evidence, and that its verdict is a deterministic scope-rule replay.
+- `/api/explain` context for an event must NOT send all 10,000 events: send `focus_event` + at most 40 relevant/recent events in `event_index` plus `event_index_total`, `metrics`, and a note that synthetic events are load-test data only.
 
 ## 4. Tab 1 — Trust Timeline (default)
 Two-column workbench:
@@ -66,17 +130,26 @@ Two-column workbench:
    clickable device chips for every device (`cn` + role) — clicking a chip
    switches to the Access Check tab with that device selected — and policy
    hash/key id in small mono text.
-2. Timeline panel: search input (filters events live by action, actor, source,
-   summary, timestamp, id, type label) + filter pills with counts: All,
-   Verified, Denied, Warnings, Policy (policy_change + policy_anchor), mTLS
-   (mtls_handshake), Context signals (network_signal + depin_node_status).
-   Scrollable list of event cards. Each card: colored decision icon/dot
-   (✓ / ✕ / ! / i), action, decision badge, `ledger` badge for policy_anchor,
-   `recorded` badge (sky) for mtls_handshake logs (logged handshake only — not
-   an independently verified action signature), `context` badge (amber) for
-   other `trust_anchor === false` telemetry events (`network_signal`,
-   `depin_node_status`), actor in mono, short source name, compact UTC
-   timestamp, and 2-line summary. Selected card highlighted in emerald.
+2. Timeline panel: generated scale events are merged before rendering.
+   - **Scope pills** (top row, derived counts): `All events 10,000`,
+     `Real evidence 20`, `Synthetic scale test 9,980` (default `All events`).
+   - Search input (filters live across all 10,000 events by action, actor,
+     source, summary, timestamp, id, type label; resets to page 1).
+   - Filter pills with counts **within the active scope**: All, Verified,
+     Denied, Warnings, Policy (policy_change + policy_anchor), mTLS
+     (mtls_handshake), Context signals (network_signal + depin_node_status).
+   - Result count line (`N events`) + scrollable event list **paginated at 50
+     per page** with Prev/Next buttons and `1–50 of 10,000 · page 1/200`
+     readout. Only render the current page's 50 cards — do not mount 10,000 DOM
+     nodes.
+   - Each card: colored decision icon/dot (✓ / ✕ / ! / i), action, decision
+     badge, `synthetic` badge (amber) for synthetic scale-test events,
+     `ledger` badge for policy_anchor, `recorded` badge (sky) for real
+     mtls_handshake logs (logged handshake only — not an independently verified
+     action signature), `context` badge (amber) for other `trust_anchor ===
+     false` telemetry events (`network_signal`, `depin_node_status`), actor in
+     mono, short source name (`Synthetic replay` for synthetic source), compact
+     UTC timestamp, and 2-line summary. Selected card highlighted in emerald.
 
 **Right column (sticky on desktop) — selected event detail panel**
 - Header: action title, decision badge, type label, actor code chip, role,
@@ -97,9 +170,14 @@ Two-column workbench:
     Revocations count, devices list, anchor entry hash.
   - `policy_anchor`: Entry sequence, Policy sequence, Anchored at, Chain valid,
     Entry hash, Previous hash, Policy hash.
-  - `mtls_handshake`: Peer, Log event, Device CN, Role, Request, Recorded
+  - `mtls_handshake` (real): Peer, Log event, Device CN, Role, Request, Recorded
     decision, Scopes in log, Predates policy v2 (yes/no), and
     `Independent action signature: not included in log`.
+  - `mtls_handshake` (synthetic): Evidence class `SYNTHETIC LOAD TEST — not real
+    evidence`, Device CN, Role, Request, Simulated decision, Scopes, Required
+    scope, Scope satisfied, Generator, Seed, `Trust anchor: NO — synthetic
+    load-test data`, plus an amber note box explaining it is generated load-test
+    data, not a recorded handshake, with no signature or ledger proof.
   - `ghostlane_broadcast`: Block id, Project, Ghost lane IP, Hardware proof
     verified, Algorithm, Signer label, Public key (short), Signature prefix,
     Broadcast data (JSON), Cloud topics list.
@@ -192,7 +270,8 @@ signed action headers (informational only). So:
 - `clifton-gateway-02` → `GET /fleet/summary` = ALLOWED
 - `nginx-proxy-01` → `GET /health` = DENIED (missing `health:read`)
 
-**Legacy conflict detection:** find events where `type === "mtls_handshake"`,
+**Legacy conflict detection:** find **real** events (`!event.synthetic` and
+`evidence_class !== "synthetic_scale_test"`) where `type === "mtls_handshake"`,
 `actor === cn`, `action === route`, `decision === "verified"`. If any exist and
 deterministic verdict is DENIED (or always, if allowed note it), show an amber
 box naming the count and earliest timestamp and explaining those logs predate
@@ -277,16 +356,21 @@ cryptographically authorized device actions.
      contain a per-request action signature).
    - CONTEXT SIGNAL: telemetry such as Chrome Reporting or DePIN node status;
      not a trust anchor.
+   - SYNTHETIC SCALE TEST: events with `synthetic: true` /
+     `evidence_class: "synthetic_scale_test"` are generated load-test data
+     from the real policy devices/access matrix. They are NOT recorded gateway
+     logs and NOT cryptographic evidence; say so if asked about one.
    - INFERRED: your own reasoning from the above; label it as inference.
 4. **Never claim** ChromeOS/Chrome enterprise enrollment or MDM as a trust
    anchor, TPM/HSM/KMS/hardware-backed key custody, or a mainnet/on-chain
    transaction. The receipts explicitly set `hardware_backed_claim: false`,
    `mdm_managed_claim: false`, `mainnet_anchor_claimed: false`.
-5. **Legacy caveat.** mTLS log entries dated before 2026-12-24T00:42:11Z predate
-   signed policy bundle v2. Flag them as historical and evaluate current
+5. **Legacy caveat.** Real mTLS log entries dated before 2026-12-24T00:42:11Z
+   predate signed policy bundle v2. Flag them as historical and evaluate current
    authorization against the current bundle. In particular, saddar-device-01's
    2026-12-21 `GET /fleet/summary` log line conflicts with its current scopes
-   (`health:read`, `telemetry:write` — missing `fleet:read`).
+   (`health:read`, `telemetry:write` — missing `fleet:read`). Synthetic
+   scale-test events are excluded from historical-log conflict checks.
 6. **Access checks.** Given a device + route, compare the device's `scopes` with
    the route's `required_scope` and its role/actions with `required_action`.
    State ALLOWED or DENIED first, then the exact missing scope if denied.
@@ -299,10 +383,20 @@ cryptographically authorized device actions.
 
 ## 9. Quality bar / acceptance tests
 - App builds and previews with zero console errors; works on mobile width.
-- Timeline shows all 20 events with correct counts; search and all 7 filters work.
+- Timeline total is **10,000 events** = 20 real + 9,980 synthetic; 7-stat strip
+  shows Total 10,000, Real evidence 20 · 16 verified, Real denied 1, Real
+  warnings 3, Synthetic load-test 9,980, Policy v2, Devices 4.
+- Scope pills work: `Real evidence` shows exactly 20 events; `Synthetic scale
+  test` shows 9,980; `All events` shows 10,000. Search and all 7 filters work
+  within the active scope; pagination is 50/page (`1–50 of 10,000 · page
+  1/200`) with working Prev/Next.
 - Selecting events (gateway receipt, denied handshake, saddar `/fleet/summary`
-  log, `GHOST_IP_SYNC`, a Chrome Reporting signal) shows the correct evidence
-  fields and contextual notes.
+  log, `GHOST_IP_SYNC`, a Chrome Reporting signal, and a synthetic event) shows
+  the correct evidence fields and contextual notes; synthetic detail clearly
+  says it is not real evidence.
+- Local fallback for a synthetic event says it is synthetic load-test data, not
+  a recorded gateway log or cryptographic proof; Access Check legacy conflict
+  still uses only the real 21 Dec log.
 - Access Check: penguin → `/fleet/summary` = ALLOWED; saddar →
   `/fleet/summary` = DENIED with missing `fleet:read` AND historical-log conflict
   box; nginx-proxy-01 → `/health` = DENIED.
@@ -322,11 +416,15 @@ cryptographically authorized device actions.
 ```json
 {
   "schema": "pakeeza.trust-copilot.dataset.v1",
-  "generated_at": "2026-12-24T23:04:09Z",
+  "generated_at": "2026-12-25T20:06:06Z",
   "project": "the-lord-sea",
   "title": "Pakeeza Trust Copilot — evidence pack",
   "provenance": {
     "note": "Derived from real local Pakeeza / the-lord-sea artifacts; no private keys copied.",
+    "evidence_classes": {
+      "real_evidence": "Recorded / cryptographically verified local artifacts (20 events).",
+      "synthetic_scale_test": "Deterministic generated mTLS simulations for scale/load testing only (synthetic=true, trust_anchor=false)."
+    },
     "sources": [
       "projects/pakeeza-recovery/policies/device-policy-bundle.json",
       "projects/pakeeza-recovery/.pakeeza/security/policy_ledger.jsonl",
@@ -520,7 +618,9 @@ cryptographically authorized device actions.
           }
         ]
       },
-      "trust_anchor": true
+      "trust_anchor": true,
+      "evidence_class": "real_evidence",
+      "synthetic": false
     },
     {
       "id": "device-status-20261224",
@@ -598,7 +698,9 @@ cryptographically authorized device actions.
           "note": "This receipt describes local cryptographic state only. It does not claim ChromeOS enterprise enrollment or an on-chain transaction."
         }
       },
-      "trust_anchor": true
+      "trust_anchor": true,
+      "evidence_class": "real_evidence",
+      "synthetic": false
     },
     {
       "id": "gateway-receipt-20261224",
@@ -663,7 +765,9 @@ cryptographically authorized device actions.
           "note": "This is a live gateway verification receipt. It does not claim ChromeOS enterprise enrollment or an on-chain transaction."
         }
       },
-      "trust_anchor": true
+      "trust_anchor": true,
+      "evidence_class": "real_evidence",
+      "synthetic": false
     },
     {
       "id": "mtls-09",
@@ -697,7 +801,9 @@ cryptographically authorized device actions.
         "policy_sequence": 2,
         "policy_hash": "9e9a95ec4eeba998964dc45aa5219cc344bbe1083413dad4b4804dffddf5ed6d"
       },
-      "trust_anchor": false
+      "trust_anchor": false,
+      "evidence_class": "real_evidence",
+      "synthetic": false
     },
     {
       "id": "mtls-08",
@@ -731,7 +837,9 @@ cryptographically authorized device actions.
         "policy_sequence": 2,
         "policy_hash": "9e9a95ec4eeba998964dc45aa5219cc344bbe1083413dad4b4804dffddf5ed6d"
       },
-      "trust_anchor": false
+      "trust_anchor": false,
+      "evidence_class": "real_evidence",
+      "synthetic": false
     },
     {
       "id": "policy-anchor-2",
@@ -755,7 +863,9 @@ cryptographically authorized device actions.
         "schema": "pakeeza.security-ledger.v1",
         "chain_valid": true
       },
-      "trust_anchor": true
+      "trust_anchor": true,
+      "evidence_class": "real_evidence",
+      "synthetic": false
     },
     {
       "id": "policy-bundle-seq-2",
@@ -794,7 +904,9 @@ cryptographically authorized device actions.
           "saddar-device-01"
         ]
       },
-      "trust_anchor": true
+      "trust_anchor": true,
+      "evidence_class": "real_evidence",
+      "synthetic": false
     },
     {
       "id": "policy-anchor-1",
@@ -818,7 +930,9 @@ cryptographically authorized device actions.
         "schema": "pakeeza.security-ledger.v1",
         "chain_valid": true
       },
-      "trust_anchor": true
+      "trust_anchor": true,
+      "evidence_class": "real_evidence",
+      "synthetic": false
     },
     {
       "id": "chrome-extensions",
@@ -876,7 +990,9 @@ cryptographically authorized device actions.
         "trust_anchor": false,
         "note": "Chrome Reporting telemetry from an unmanaged device; Pakeeza does not use MDM enrollment as a trust anchor."
       },
-      "trust_anchor": false
+      "trust_anchor": false,
+      "evidence_class": "real_evidence",
+      "synthetic": false
     },
     {
       "id": "mtls-07",
@@ -904,7 +1020,9 @@ cryptographically authorized device actions.
         "temporal_caveat": "Timestamp 2026-12-21T22:28:04.863152+00:00 predates signed policy bundle v2 (issued 2026-12-24T00:42:11Z); evaluate current authorization against the current bundle.",
         "scope_conflict_under_current_policy": "Current policy grants saddar-device-01 only ['health:read','telemetry:write']; it does not include the 'fleet:read' scope required by GET /fleet/summary."
       },
-      "trust_anchor": false
+      "trust_anchor": false,
+      "evidence_class": "real_evidence",
+      "synthetic": false
     },
     {
       "id": "mtls-06",
@@ -931,7 +1049,9 @@ cryptographically authorized device actions.
         "log_note": "Handshake log entry only. It does not include the per-request action signature, nonce or body hash, so it attests to the gateway's recorded handshake decision — not an independently verifiable action signature.",
         "temporal_caveat": "Timestamp 2026-12-21T22:27:50.585852+00:00 predates signed policy bundle v2 (issued 2026-12-24T00:42:11Z); evaluate current authorization against the current bundle."
       },
-      "trust_anchor": false
+      "trust_anchor": false,
+      "evidence_class": "real_evidence",
+      "synthetic": false
     },
     {
       "id": "mtls-05",
@@ -958,7 +1078,9 @@ cryptographically authorized device actions.
         "log_note": "Handshake log entry only. It does not include the per-request action signature, nonce or body hash, so it attests to the gateway's recorded handshake decision — not an independently verifiable action signature.",
         "temporal_caveat": "Timestamp 2026-12-21T22:26:57.345863+00:00 predates signed policy bundle v2 (issued 2026-12-24T00:42:11Z); evaluate current authorization against the current bundle."
       },
-      "trust_anchor": false
+      "trust_anchor": false,
+      "evidence_class": "real_evidence",
+      "synthetic": false
     },
     {
       "id": "mtls-04",
@@ -985,7 +1107,9 @@ cryptographically authorized device actions.
         "log_note": "Handshake log entry only. It does not include the per-request action signature, nonce or body hash, so it attests to the gateway's recorded handshake decision — not an independently verifiable action signature.",
         "temporal_caveat": "Timestamp 2026-12-21T22:26:32.824911+00:00 predates signed policy bundle v2 (issued 2026-12-24T00:42:11Z); evaluate current authorization against the current bundle."
       },
-      "trust_anchor": false
+      "trust_anchor": false,
+      "evidence_class": "real_evidence",
+      "synthetic": false
     },
     {
       "id": "mtls-03",
@@ -1009,7 +1133,9 @@ cryptographically authorized device actions.
         "log_note": "Handshake log entry only. It does not include the per-request action signature, nonce or body hash, so it attests to the gateway's recorded handshake decision — not an independently verifiable action signature.",
         "temporal_caveat": "Timestamp 2026-12-21T22:24:57.307972+00:00 predates signed policy bundle v2 (issued 2026-12-24T00:42:11Z); evaluate current authorization against the current bundle."
       },
-      "trust_anchor": false
+      "trust_anchor": false,
+      "evidence_class": "real_evidence",
+      "synthetic": false
     },
     {
       "id": "depin-mysterium-latest",
@@ -1046,7 +1172,9 @@ cryptographically authorized device actions.
         "schema": "pakeeza.depin.mysterium.v1",
         "note": "Node health signal; not an authorization event and not a signed per-action proof."
       },
-      "trust_anchor": false
+      "trust_anchor": false,
+      "evidence_class": "real_evidence",
+      "synthetic": false
     },
     {
       "id": "mtls-02",
@@ -1073,7 +1201,9 @@ cryptographically authorized device actions.
         "log_note": "Handshake log entry only. It does not include the per-request action signature, nonce or body hash, so it attests to the gateway's recorded handshake decision — not an independently verifiable action signature.",
         "temporal_caveat": "Timestamp 2026-12-19T03:30:08.998904+00:00 predates signed policy bundle v2 (issued 2026-12-24T00:42:11Z); evaluate current authorization against the current bundle."
       },
-      "trust_anchor": false
+      "trust_anchor": false,
+      "evidence_class": "real_evidence",
+      "synthetic": false
     },
     {
       "id": "mtls-01",
@@ -1100,7 +1230,9 @@ cryptographically authorized device actions.
         "log_note": "Handshake log entry only. It does not include the per-request action signature, nonce or body hash, so it attests to the gateway's recorded handshake decision — not an independently verifiable action signature.",
         "temporal_caveat": "Timestamp 2026-12-19T03:26:19.464654+00:00 predates signed policy bundle v2 (issued 2026-12-24T00:42:11Z); evaluate current authorization against the current bundle."
       },
-      "trust_anchor": false
+      "trust_anchor": false,
+      "evidence_class": "real_evidence",
+      "synthetic": false
     },
     {
       "id": "ghostlane-67a88992eb1e4ff2",
@@ -1144,7 +1276,9 @@ cryptographically authorized device actions.
           }
         ]
       },
-      "trust_anchor": true
+      "trust_anchor": true,
+      "evidence_class": "real_evidence",
+      "synthetic": false
     },
     {
       "id": "chrome-bad-navigation",
@@ -1189,7 +1323,9 @@ cryptographically authorized device actions.
         "trust_anchor": false,
         "note": "Chrome Reporting telemetry from an unmanaged device; not an authorization event."
       },
-      "trust_anchor": false
+      "trust_anchor": false,
+      "evidence_class": "real_evidence",
+      "synthetic": false
     },
     {
       "id": "mtls-00",
@@ -1216,7 +1352,9 @@ cryptographically authorized device actions.
         "log_note": "Handshake log entry only. It does not include the per-request action signature, nonce or body hash, so it attests to the gateway's recorded handshake decision — not an independently verifiable action signature.",
         "temporal_caveat": "Timestamp 2026-12-19T03:13:28.677697+00:00 predates signed policy bundle v2 (issued 2026-12-24T00:42:11Z); evaluate current authorization against the current bundle."
       },
-      "trust_anchor": false
+      "trust_anchor": false,
+      "evidence_class": "real_evidence",
+      "synthetic": false
     }
   ],
   "context": {
@@ -1324,9 +1462,10 @@ cryptographically authorized device actions.
       "ChromeOS / Chrome enterprise enrollment or MDM management as a trust anchor",
       "TPM, HSM, KMS or hardware-backed key custody (receipts explicitly set hardware_backed_claim=false)",
       "A mainnet or on-chain transaction/anchor",
-      "That legacy mTLS handshake log lines include per-request action signatures"
+      "That legacy mTLS handshake log lines include per-request action signatures",
+      "That synthetic scale-test events (synthetic: true) are recorded gateway logs or cryptographic evidence — they are generated load-test data only"
     ],
-    "note": "Verification booleans in this dataset were computed from local files at build time (2026-12-24T23:04:09Z). Do not present inferred or illustrative content as a verified receipt."
+    "note": "Verification booleans in this dataset were computed from local files at build time (2026-12-25T20:06:06Z). Real evidence events have evidence_class='real_evidence' (synthetic=false). Synthetic scale-test events have evidence_class='synthetic_scale_test' (synthetic=true, trust_anchor=false) and are generated for UI/load testing only; do not present them as verified receipts."
   },
   "metrics": {
     "events_total": 20,
@@ -1345,6 +1484,92 @@ cryptographically authorized device actions.
       "Sovereign device status receipt",
       "mTLS gateway log",
       "mTLS gateway receipt"
+    ],
+    "real_events": 20,
+    "real_verified": 16,
+    "real_denied": 1,
+    "real_warnings": 3,
+    "real_trust_anchors": 7,
+    "real_recorded_mtls": 10,
+    "synthetic_events": 9980,
+    "synthetic_verified": 6178,
+    "synthetic_denied": 3802,
+    "synthetic_warnings": 0
+  },
+  "scale_test": {
+    "generator": "data/scale_events.py",
+    "seed": 20261226,
+    "synthetic_count": 9980,
+    "total_with_scale": 10000,
+    "source": "Synthetic scale-test replay (not real gateway data)",
+    "start_ts": "2026-12-18T23:59:59Z",
+    "note": "The embedded events array contains REAL evidence only (20 events). In the built app, generate scale_test.synthetic_count synthetic events client-side with the deterministic algorithm in the spec so the timeline totals 10,000 events; never count synthetic events as real evidence.",
+    "derived_from": [
+      "devices",
+      "access_matrix"
+    ],
+    "sample_events": [
+      {
+        "id": "synthetic-mtls-000001",
+        "ts": "2026-12-18T23:59:59Z",
+        "source": "Synthetic scale-test replay (not real gateway data)",
+        "type": "mtls_handshake",
+        "actor": "saddar-device-01",
+        "role": "edge-sensor",
+        "action": "GET /health",
+        "decision": "verified",
+        "summary": "[SYNTHETIC LOAD TEST] Simulated mTLS handshake for saddar-device-01 on GET /health: verified by deterministic policy-scope check (required scope health:read is present). Not a recorded gateway event.",
+        "evidence": {
+          "event": "synthetic_handshake_simulation",
+          "synthetic": true,
+          "generator": "data/scale_events.py",
+          "seed": 20261226,
+          "cn": "saddar-device-01",
+          "role": "edge-sensor",
+          "method": "GET",
+          "path": "/health",
+          "scopes": [
+            "health:read",
+            "telemetry:write"
+          ],
+          "required_scope": "health:read",
+          "scope_satisfied": true,
+          "note": "Generated synthetic event for scale/load testing. Not a recorded gateway log and not cryptographic evidence."
+        },
+        "trust_anchor": false,
+        "evidence_class": "synthetic_scale_test",
+        "synthetic": true
+      },
+      {
+        "id": "synthetic-mtls-000002",
+        "ts": "2026-12-18T23:59:13Z",
+        "source": "Synthetic scale-test replay (not real gateway data)",
+        "type": "mtls_handshake",
+        "actor": "nginx-proxy-01",
+        "role": "reverse-proxy",
+        "action": "GET /policies/current",
+        "decision": "denied",
+        "summary": "[SYNTHETIC LOAD TEST] Simulated mTLS handshake for nginx-proxy-01 on GET /policies/current: denied by deterministic policy-scope check (required scope policy.read is missing). Not a recorded gateway event.",
+        "evidence": {
+          "event": "synthetic_handshake_simulation",
+          "synthetic": true,
+          "generator": "data/scale_events.py",
+          "seed": 20261226,
+          "cn": "nginx-proxy-01",
+          "role": "reverse-proxy",
+          "method": "GET",
+          "path": "/policies/current",
+          "scopes": [
+            "proxy:upstream"
+          ],
+          "required_scope": "policy.read",
+          "scope_satisfied": false,
+          "note": "Generated synthetic event for scale/load testing. Not a recorded gateway log and not cryptographic evidence."
+        },
+        "trust_anchor": false,
+        "evidence_class": "synthetic_scale_test",
+        "synthetic": true
+      }
     ]
   }
 }

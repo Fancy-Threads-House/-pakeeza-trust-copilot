@@ -1,0 +1,44 @@
+name: AI triage (Gemini / OpenAI-compatible)
+
+# Connects an AI model to issues and PRs. Configure ONE repository secret:
+#   GEMINI_API_KEY  (recommended; model via optional GEMINI_MODEL variable, default gemini-2.5-flash)
+# or
+#   OPENAI_API_KEY  (+ optional AI_BASE_URL / AI_MODEL variables for any OpenAI-compatible endpoint)
+# Without a secret the workflow runs but skips cleanly with a notice.
+
+on:
+  issues:
+    types: [opened]
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: ai-triage-${{ github.event.issue.number || github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run grounded AI triage
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          AI_BASE_URL: ${{ vars.AI_BASE_URL }}
+          AI_MODEL: ${{ vars.AI_MODEL }}
+        run: node tools/ai/github-assist.mjs

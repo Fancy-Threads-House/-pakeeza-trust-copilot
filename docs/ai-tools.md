@@ -1,0 +1,179 @@
+# AI tools connected to this repository
+
+Pakeeza Trust Copilot uses AI in four grounded places. Every one of them treats
+`data/trust-events.json` as the source of truth and keeps the repo's honesty
+rules: real cryptographic evidence, recorded logs, context telemetry and
+synthetic scale-test data are always labelled separately.
+
+## 1. Evidence MCP server (`mcp/server.mjs`)
+
+A zero-dependency [Model Context Protocol](https://modelcontextprotocol.io)
+server over stdio (JSON-RPC 2.0, newline-delimited, MCP `2025-06-18`). Any MCP
+client can query the live evidence pack instead of guessing.
+
+| Tool | What it returns |
+| --- | --- |
+| `pakeeza_dataset_stats` | Metrics (real vs synthetic), policy verification, ledger, devices, access matrix, honesty notes, provenance |
+| `pakeeza_search_events` | Search across 10,000 events with `scope` (`real` default / `all` / `synthetic`), decision/type/actor filters, limit/offset |
+| `pakeeza_get_event` | Full stored event by id (e.g. `gateway-receipt-20261224`, `mtls-09`, `synthetic-mtls-000001`) |
+| `pakeeza_check_access` | Deterministic device → route scope check + real legacy-log conflict detection (synthetic excluded) |
+| `pakeeza_verify_evidence` | Recompute the SHA-256 policy-ledger chain, policy-to-ledger binding and derived real-evidence chain via `tools/evidence_chain.mjs` |
+
+Already wired for common clients:
+
+- **Claude Code:** `.mcp.json`
+- **Cursor:** `.cursor/mcp.json`
+- **VS Code / GitHub Copilot Chat (agent mode):** `.vscode/mcp.json`
+- **Gemini CLI:** `.gemini/settings.json`
+- **Other clients:** run `node mcp/server.mjs` as a stdio MCP server.
+
+Manual smoke test:
+
+```bash
+printf '%s\n' \
+  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"cli","version":"1.0"}}}' \
+  '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
+  '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"pakeeza_check_access","arguments":{"device":"saddar-device-01","route":"GET /fleet/summary"}}}' \
+  | node mcp/server.mjs
+```
+
+## 2. Grounded CLI assistant (`tools/ai/ask.mjs`)
+
+Ask a question from the terminal; context is built from the dataset (20 real
+events + policy/devices/access matrix + scale metadata, capped for token size).
+
+```bash
+node tools/ai/ask.mjs --offline "Summarize the evidence pack"
+node tools/ai/ask.mjs --offline "Was saddar-device-01 authorized for GET /fleet/summary?"
+GEMINI_API_KEY=... node tools/ai/ask.mjs "What is NOT claimed in this receipt?"
+```
+
+Provider selection (first live match; keys stay in the Node process):
+
+| Provider | Environment |
+| --- | --- |
+| Gemini API | `GEMINI_API_KEY`, optional `GEMINI_MODEL` (default `gemini-2.5-flash`) |
+| OpenAI-compatible (OpenAI, Groq, OpenRouter, local vLLM, …) | `OPENAI_API_KEY` or `AI_API_KEY`; optional `AI_BASE_URL` / `OPENAI_BASE_URL`, `AI_MODEL` / `OPENAI_MODEL` |
+| Offline local analyst | no key, or `--offline`, or automatic fallback if live providers fail |
+
+Live providers run through **`tools/ai/federation.mjs`**, one provider-agnostic
+inference surface shared by the CLI and `server.mjs`:
+
+- tries configured providers in order (Gemini → OpenAI-compatible);
+- per-call timeout (`AI_TIMEOUT_MS`, default 20000 ms), bounded attempts
+  (`AI_MAX_ATTEMPTS`, default 2), and a three-failure circuit breaker
+  (`AI_COOLDOWN_MS`, default 60000 ms);
+- redacts API keys from error text;
+- falls back to the deterministic offline analyst, and always labels which route
+  answered (`mode`, `route`, `provider_model`).
+
+`--json` prints `{mode, provider, model, route, failed_attempts, question, answer}`.
+
+## 3. GitHub Actions AI workflows
+
+| Workflow | Trigger | Needs secret? | What it does |
+| --- | --- | --- | --- |
+| `.github/workflows/ci.yml` | push / PR / manual | No | JS + Python syntax checks, `tools/validate_dataset.py`, prompt sync (`build_prompt.py` + git diff), hosting bundle build, MCP + offline CLI smoke tests |
+| `.github/workflows/ai-triage.yml` | new issue, PR opened/reopened/ready_for_review, manual | Optional | `tools/ai/github-assist.mjs` asks Gemini (or OpenAI-compatible) for an evidence-grounded triage / PR advisory comment; skips cleanly with a notice if no secret is configured |
+| `.github/workflows/ai-digest.yml` | weekly cron + manual | Optional | Generates a grounded digest JSON via `tools/ai/ask.mjs` and uploads it as an artifact (falls back to offline analyst without a key) |
+| `.github/workflows/copilot-setup-steps.yml` | manual / push of the file | No | Environment setup for the GitHub Copilot coding agent (Node 22, Python 3.12, syntax + dataset validation) |
+
+Enable AI triage/digests with one repository secret (never committed):
+
+1. GitHub repo → **Settings → Secrets and variables → Actions → New repository secret**
+2. Add **`GEMINI_API_KEY`** (recommended) or **`OPENAI_API_KEY`**.
+3. Optional **Variables**: `GEMINI_MODEL` (default `gemini-2.5-flash`), or
+   `AI_BASE_URL` + `AI_MODEL` for an OpenAI-compatible endpoint.
+4. Leave them unset if you want CI-only behavior; `ai-triage.yml` and
+   `ai-digest.yml` exit green with a notice/offline digest.
+
+The triage script treats issue/PR text as untrusted data (prompt-injection
+guard), sends only public repo context, and posts with the workflow's minimal
+`GITHUB_TOKEN` (`issues: write`, `pull-requests: write`, `contents: read`).
+
+### GitHub Copilot coding agent
+
+- `.github/copilot-instructions.md` gives Copilot repository-wide rules
+  (honesty labels, synthetic-data rules, validation commands).
+- `.github/workflows/copilot-setup-steps.yml` defines the `copilot-setup-steps`
+  job so the coding agent starts with Node 22 + Python 3.12 and validates the
+  dataset before making changes.
+- Assign an issue to Copilot in the GitHub UI once Copilot coding agent is
+  enabled for the repo/organization; no extra files needed.
+
+## 4. Live app AI layers
+
+- **Node app server (`server.mjs`):**
+  - `POST /api/explain` — runs the AI federation (Gemini → OpenAI-compatible
+    → offline analyst) with `prompts/system-prompt.md`. Context for an event is
+    capped at ~40 relevant/recent events so 10,000-event packs stay within token
+    limits. The browser sees one answer mode (`federation` or `local-fallback`),
+    never an API key.
+  - `GET /api/health` — live federation/fallback status (no secrets).
+  - `GET /api/verify` — full offline evidence-chain + policy-ledger verification
+    report; returns HTTP 500 if any check fails.
+- **Google AI Studio Build prompt:** `prompts/ai-studio-build-prompt.md`
+  (regenerate with `python3 tools/build_prompt.py`) embeds the 20 real events
+  plus `scale_test` metadata; the spec tells the AI Studio app to generate the
+  9,980 synthetic load-test events client-side and call Gemini server-side.
+- **Static Firebase Hosting** (root <https://the-lord-sea.web.app/>) has no
+  server runtime (project has no billing), so it serves the same PWA plus the
+  deterministic offline analyst and the committed chain manifest
+  `/data/evidence-chain.json`. Live AI federation and `/api/verify` need the
+  Node server or the AI Studio app.
+
+## 5. Verifier utility + mathematical evidence chain
+
+The repository ships a zero-dependency, offline utility layer:
+
+| Command / surface | What it does |
+| --- | --- |
+| `node tools/verify.mjs` (or `npm run verify`) | Human-readable verification; exit 0 only if every check passes |
+| `node tools/verify.mjs --json` | Machine-readable report for CI/MCP/API |
+| `node tools/build_chain.mjs` | Rebuild `data/evidence-chain.json` from `data/trust-events.json` |
+| `node tools/build_chain.mjs --check` | Confirm the committed chain manifest is in sync (CI gate) |
+| `GET /api/verify` | Same verifier exposed by the local Node server |
+| MCP `pakeeza_verify_evidence` | Same verifier exposed to MCP agents |
+
+What is actually recomputed from tracked files:
+
+1. **Policy ledger:** each entry hash = `sha256(canonical_json(entry without
+   entry_hash))`; each `prev_hash` links to the previous entry; genesis is 64
+   zeros. Current pack: 2 entries, tip `2816af97dcad969b…`.
+2. **Policy binding:** signed bundle v2's `policy_hash`, `key_id`, `sequence`,
+   `ledger_anchor` entry hash / prev hash / timestamp all match ledger entry 2;
+   anchor is present in the ledger.
+3. **Derived real-evidence chain:** root = `sha256("pakeeza.evidence-chain.v1|anchor|" + policy_hash + "|" + ledger_tip)`;
+   each of the **20 real events** contributes a leaf = `sha256(canonical_json(event))`
+   and link = `sha256(domain|link|previous_link|event.id|leaf)`; tip commits to
+   the link count. Synthetic events (9,980) are excluded.
+4. **Dataset commitment:** manifest stores `dataset_sha256` of the exact
+   `data/trust-events.json` bytes.
+5. **Honesty tags:** synthetic events must carry `synthetic: true`,
+   `evidence_class: "synthetic_scale_test"`, `trust_anchor: false`; counts must
+   match `metrics`.
+
+Limits (also printed by the verifier): Ed25519 signatures are verified at
+dataset build time from the original `pakeeza-recovery` artifacts and recorded
+as provenance — the original public key/bundles are not all embedded in the
+pack. The derived chain is a **local tamper-evidence aid**, not a blockchain,
+consensus system or mainnet anchor.
+
+## Agent instruction files
+
+- `AGENTS.md` — canonical repo guide for coding agents (Codex, Cursor, Claude, …)
+- `GEMINI.md` — Gemini CLI context
+- `CLAUDE.md` — imports `AGENTS.md` for Claude Code
+- `.github/copilot-instructions.md` — GitHub Copilot rules
+
+## Honesty guardrails shared by every AI surface
+
+1. Synthetic events (`synthetic: true`, `evidence_class:
+   "synthetic_scale_test"`, `trust_anchor: false`) are load-test data only;
+   default MCP search scope is `real`.
+2. Never claim MDM/ChromeOS enterprise enrollment, TPM/HSM/KMS custody or a
+   mainnet anchor.
+3. Legacy conflict caveat: `saddar-device-01` → `GET /fleet/summary` is DENIED
+   under signed policy bundle v2 (missing `fleet:read`); synthetic rows never
+   create historical-log conflicts.
+4. No API key ever goes into browser code, the dataset, prompts, or git.

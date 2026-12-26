@@ -3,7 +3,20 @@
     "site": "the-lord-sea",
     "public": "private-app/hosting",
     "ignore": ["firebase.json", "**/node_modules/**"],
+    "redirects": [
+      { "source": "/prototype", "destination": "/", "type": 301 },
+      { "source": "/prototype/**", "destination": "/", "type": 301 }
+    ],
     "headers": [
+      {
+        "source": "**",
+        "headers": [
+          { "key": "X-Content-Type-Options", "value": "nosniff" },
+          { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+          { "key": "X-Frame-Options", "value": "DENY" },
+          { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
+        ]
+      },
       {
         "source": "/.well-known/assetlinks.json",
         "headers": [
@@ -12,14 +25,14 @@
         ]
       },
       {
-        "source": "/prototype/sw.js",
+        "source": "/sw.js",
         "headers": [
           { "key": "Content-Type", "value": "text/javascript; charset=utf-8" },
           { "key": "Cache-Control", "value": "no-cache" }
         ]
       },
       {
-        "source": "/prototype/manifest.webmanifest",
+        "source": "/manifest.webmanifest",
         "headers": [
           { "key": "Content-Type", "value": "application/manifest+json" },
           { "key": "Cache-Control", "value": "no-cache" }

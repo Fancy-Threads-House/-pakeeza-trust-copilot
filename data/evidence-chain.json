@@ -1,0 +1,149 @@
+{
+  "schema": "pakeeza.evidence-chain.v1",
+  "domain": "pakeeza.evidence-chain.v1",
+  "algorithm": "sha256",
+  "canonicalization": "sorted-key compact JSON (UTF-8)",
+  "scope": "real_evidence events only; synthetic_scale_test events excluded",
+  "dataset_generated_at": "2026-12-25T20:06:06Z",
+  "dataset_sha256": "d954d10af0b2b82ab415e602e4d43c959225069f6387b1c3e5a73bf0a3bf7d1d",
+  "anchors": {
+    "policy_sequence": 2,
+    "policy_hash": "9e9a95ec4eeba998964dc45aa5219cc344bbe1083413dad4b4804dffddf5ed6d",
+    "ledger_entries": 2,
+    "ledger_tip_entry_hash": "2816af97dcad969beacf5e33fead8ef0e2b7189f6eb779e7b1348f6cd52b0012"
+  },
+  "root": "5c578f676c2fd4d7e3729566db00158884692ac257001cc9e4db94a0756b9f29",
+  "event_count": 20,
+  "synthetic_excluded": 9980,
+  "order": "events sorted ascending by (ts, id)",
+  "tip": "aa8fc849fa2709a96e475797ff98357871684a4964e81427e4d7e25c8a245d13",
+  "links": [
+    {
+      "index": 1,
+      "id": "mtls-00",
+      "leaf": "3519c3d173df89503497882aa6a17c4ef090f8990c5635f35c7d45e89504e519",
+      "link": "ad17456767c3f25b481292c43b93ad5a8dfcab5d71b72324b969708f3134d4f4"
+    },
+    {
+      "index": 2,
+      "id": "chrome-bad-navigation",
+      "leaf": "995a2d410af88eb6c23d777426c19fc34ee195dd3ea832722097f690a36adaeb",
+      "link": "81162aaca14b76c070c950ecdf408624863492f3dfcb3f1e5297f290bc5a988a"
+    },
+    {
+      "index": 3,
+      "id": "ghostlane-67a88992eb1e4ff2",
+      "leaf": "cf6da9b7909d3a765402f792bfeadec880d4ec87f91bee7e6e8a58d07849d848",
+      "link": "f8524b2e5b40ec3c68a4513080e25d520d2733864576940440b5b75959bc29bb"
+    },
+    {
+      "index": 4,
+      "id": "mtls-01",
+      "leaf": "3d595eb8b116066f2e52a948fe470b3d022d94c89a5e6f71b87309bf3dbdfc85",
+      "link": "8c63b162db5eaaea07d12e28bce18a1b8cd9dfb67b4752ccfc31bd7d4d8971e6"
+    },
+    {
+      "index": 5,
+      "id": "mtls-02",
+      "leaf": "d7b99079a9e3b85cffca4030e7b28a3f9a94ccb653cf1e97722f44da0d61a0ac",
+      "link": "48573e9d4a3fad1c1c681396921474c2f5027fc9c18f4febd5334183eb67910c"
+    },
+    {
+      "index": 6,
+      "id": "depin-mysterium-latest",
+      "leaf": "a1258297a8f0b52f6f217e783f3c5a5988cb1196629c7ec0843e00f16b53f815",
+      "link": "c06325a51ba5c005d6e944f8a54272ef696e32e151481dc605721d008ce97840"
+    },
+    {
+      "index": 7,
+      "id": "mtls-03",
+      "leaf": "0d11ceadb3634578c3500a8cc9c0083eab643cd6880333bfe5efd8e418e437b1",
+      "link": "e372d7ecbbf2ece8b29b80197776dff38654c71c0b93f392d7ce38ed3c7e7a30"
+    },
+    {
+      "index": 8,
+      "id": "mtls-04",
+      "leaf": "3cbb8050ba6ac96c115884f246de99969b4f035716b3fe096d74724519e32462",
+      "link": "7195977fbbb92a69f4665b7ba69759929d249cc12a8ba7db959a309aa89b36f6"
+    },
+    {
+      "index": 9,
+      "id": "mtls-05",
+      "leaf": "7411a8440a7500ca431a038171cb436855d0e5d138e6e2b9d28acd3228f5b75d",
+      "link": "bb5a0681c7337deecd25055f0b7d0f49a8e2f9e3f6058d9ee659b67a171cb38e"
+    },
+    {
+      "index": 10,
+      "id": "mtls-06",
+      "leaf": "fa9f5875eb5181b15a8ef8754cb25df3d7cc8036ab0d4308a70c6488fb752043",
+      "link": "f64681ab75dc15b872b8299824d8bdf8bbf72eebf2e8c467d543b857871948a6"
+    },
+    {
+      "index": 11,
+      "id": "mtls-07",
+      "leaf": "66ae2df7818a3f3aa17b62cf5491ab06fc960e79caa5ec06a70f032b59c9efec",
+      "link": "6a52b2f096cd08afaedb63c0f0ab0a01b9d71d181ea17d5d789b50b43a62e9f5"
+    },
+    {
+      "index": 12,
+      "id": "chrome-extensions",
+      "leaf": "c15972a0476855fd35564d0fc3bc7c96836e353fc5a7392eb5be185860d84928",
+      "link": "ecc9f982d99313a1416c44fe9674b70166788a4dbc99eaef6321b2d54d940c70"
+    },
+    {
+      "index": 13,
+      "id": "policy-anchor-1",
+      "leaf": "077869e73114e7575f909aa07d37051b6902653e0fede6bf8a47859d318d593f",
+      "link": "d069509c44e1619b3abdc3d33da3e7e15ffc3c1e11cd953e0a3065b12685667b"
+    },
+    {
+      "index": 14,
+      "id": "policy-anchor-2",
+      "leaf": "d3b54eebd19b527b4d0728a3912186c1a9bcf27f33ef5684a5d560f2fd9c9626",
+      "link": "39114ef4f5ccf7d8a643d89a908b0c24786bfe758e26802acea4db5d4020a71a"
+    },
+    {
+      "index": 15,
+      "id": "policy-bundle-seq-2",
+      "leaf": "1c320d1ad3543c8f10eb2571314421e32c8c0bc158e587f1ba77f704e1c364f1",
+      "link": "7dd2bad3f18b2ac63bddc222b9f28859506a3b7e46c1ce4cfeb595ed45c0b77c"
+    },
+    {
+      "index": 16,
+      "id": "mtls-08",
+      "leaf": "e5d49aa72d554954f1eb663fef0a591b1376364a6a05d76091c8dfa30aca4bc9",
+      "link": "df1216188704896744195c31453c2e8e6ea1a01877338ff3b5018abb6459fd80"
+    },
+    {
+      "index": 17,
+      "id": "mtls-09",
+      "leaf": "94152b1fc9401acf1ca895745f8914787b55f3966da3115e2da5998cf581e7e6",
+      "link": "ed4fd7fc58d08ed862eebf37ce12d0ee514ab414207f452c81c18d397578cc37"
+    },
+    {
+      "index": 18,
+      "id": "gateway-receipt-20261224",
+      "leaf": "d3ffb2c661424012fefc942e7b6657bbc4df50a0aecdc7dfab12100692fc672c",
+      "link": "295998708ed562d49e17b9a235477e5a9b33374f63a55aacc75f4ada6a1d8e5f"
+    },
+    {
+      "index": 19,
+      "id": "device-status-20261224",
+      "leaf": "ca8fa4d31af64051423bad84de85def61e96b5a60064dd91d13f2580a7909b56",
+      "link": "6300e385cada394f7c535e9442652dcfcb9fcd675ad80488a02fdb84c8364e10"
+    },
+    {
+      "index": 20,
+      "id": "ghostlane-a08ce4f2f1ec91f8",
+      "leaf": "58486c00e7324f2faf531c75a11a495db866673ec130fb45796076ce539198d0",
+      "link": "1302228985d80954c83a2560d848bed9f7fb9adc225a97a3a2a8b45218215acc"
+    }
+  ],
+  "derivation": {
+    "root": "sha256(domain|anchor|policy_hash|ledger_tip_entry_hash)",
+    "leaf": "sha256(canonical_json(event))",
+    "link": "sha256(domain|link|previous_link|event.id|leaf)",
+    "tip": "sha256(domain|tip|last_link|event_count)"
+  },
+  "note": "Derived local tamper-evidence chain for the REAL evidence events, linked from the verified policy-ledger tip. Synthetic load-test events are excluded. This is not a blockchain, consensus system or mainnet anchor; it does not replace the original Ed25519 receipts and policy-ledger anchors."
+}

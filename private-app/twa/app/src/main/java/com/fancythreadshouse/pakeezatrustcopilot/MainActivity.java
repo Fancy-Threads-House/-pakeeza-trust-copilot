@@ -15,7 +15,7 @@ import androidx.browser.trusted.TrustedWebActivityIntentBuilder;
  * Minimal Trusted Web Activity launcher for the hosted Pakeeza Trust Copilot PWA.
  *
  * The heavy lifting (UI, service worker, evidence pack) lives at
- * https://the-lord-sea.web.app/prototype/. This activity launches a genuine
+ * https://the-lord-sea.web.app/. This activity launches a genuine
  * Trusted Web Activity (no URL bar once Digital Asset Links verification
  * succeeds). If no TWA-capable browser is installed, it falls back to a Custom
  * Tab and finally to a plain browser Intent.
@@ -23,7 +23,7 @@ import androidx.browser.trusted.TrustedWebActivityIntentBuilder;
 public class MainActivity extends Activity {
 
     private static final String HOST = "the-lord-sea.web.app";
-    private static final String START_URL = "https://" + HOST + "/prototype/";
+    private static final String START_URL = "https://" + HOST + "/";
     private static final int BRAND_BACKGROUND = 0xFF0B1220;
     private static final int BRAND_ACCENT = 0xFF34D399;
 
@@ -40,8 +40,7 @@ public class MainActivity extends Activity {
         Uri data = intent.getData();
         if ("https".equals(data.getScheme())
                 && HOST.equals(data.getHost())
-                && data.getPath() != null
-                && data.getPath().startsWith("/prototype/")) {
+                && data.getPath() != null) {
             return data.toString();
         }
         return START_URL;

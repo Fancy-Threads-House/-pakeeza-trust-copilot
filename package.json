@@ -6,8 +6,16 @@
   "scripts": {
     "start": "node server.mjs",
     "dev": "node server.mjs",
-    "check": "node --check server.mjs && node --check prototype/app.js",
-    "prompt": "python3 tools/build_prompt.py"
+    "check": "node --check server.mjs && node --check app/app.js && node --check app/sw.js && node --check mcp/server.mjs && node --check tools/ai/evidence.mjs && node --check tools/ai/federation.mjs && node --check tools/ai/ask.mjs && node --check tools/ai/github-assist.mjs && node --check tools/evidence_chain.mjs && node --check tools/build_chain.mjs && node --check tools/verify.mjs",
+    "validate": "python3 tools/validate_dataset.py",
+    "prompt": "python3 tools/build_prompt.py",
+    "build:hosting": "python3 tools/build_hosting.py",
+    "chain": "node tools/build_chain.mjs",
+    "chain:check": "node tools/build_chain.mjs --check",
+    "verify": "node tools/verify.mjs",
+    "mcp": "node mcp/server.mjs",
+    "ask": "node tools/ai/ask.mjs",
+    "ai:triage": "node tools/ai/github-assist.mjs"
   },
   "engines": {
     "node": ">=18"

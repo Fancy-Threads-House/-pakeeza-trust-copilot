@@ -14,10 +14,18 @@ signatures, hashes, receipts and log records are included.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+
+from scale_events import (  # local module in data/
+    DEFAULT_SCALE_TOTAL,
+    DEFAULT_SEED,
+    generate_synthetic_events,
+    scale_summary,
+)
 
 HOME = Path.home()
 PAKEEZA = HOME / "projects/pakeeza-recovery"
@@ -53,7 +61,35 @@ def verify_hardware_proof(proof: dict, data: dict) -> bool:
         return False
 
 
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--scale-total",
+        type=int,
+        default=DEFAULT_SCALE_TOTAL,
+        help=(
+            "Target total event count in the evidence pack (default: %(default)s). "
+            "Real events are kept as-is; the remainder are tagged synthetic scale-test events. "
+            "Use 0 or a value <= real event count to disable synthetic events."
+        ),
+    )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=DEFAULT_SEED,
+        help="Deterministic seed for synthetic scale-test events (default: %(default)s).",
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=OUT_PATH,
+        help="Output JSON path (default: data/trust-events.json).",
+    )
+    return parser.parse_args()
+
+
 def main() -> None:
+    args = parse_args()
     generated_at = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
 
     # ---- Policy bundle + ledger verification ---------------------------------
@@ -509,8 +545,6 @@ def main() -> None:
             "trust_anchor": False,
         })
 
-    events.sort(key=lambda e: e["ts"], reverse=True)
-
     # ---- Access matrix (from mtls_gateway.py route dependencies) -------------
     access_matrix = [
         {"route": "GET /health", "required_scope": "health:read", "required_action": "health.read"},
@@ -519,6 +553,25 @@ def main() -> None:
         {"route": "GET /identity/status", "required_scope": None, "required_action": "identity.status"},
         {"route": "GET /policies/current", "required_scope": None, "required_action": "policy.read"},
     ]
+
+    # ---- Tag real evidence + generate synthetic scale-test load ------------
+    for e in events:
+        e["evidence_class"] = "real_evidence"
+        e["synthetic"] = False
+    real_events = list(events)
+    real_decisions = [e["decision"] for e in real_events]
+
+    synthetic_count = max(0, args.scale_total - len(real_events))
+    synthetic_events = generate_synthetic_events(
+        devices,
+        access_matrix,
+        count=synthetic_count,
+        seed=args.seed,
+    )
+    events = real_events + synthetic_events
+    # Real events are all newer than synthetic events; sort defensively anyway.
+    events.sort(key=lambda e: e["ts"], reverse=True)
+    synthetic_decisions = [e["decision"] for e in synthetic_events]
 
     # ---- Honesty block --------------------------------------------------------
     honesty = {
@@ -534,10 +587,13 @@ def main() -> None:
             "TPM, HSM, KMS or hardware-backed key custody (receipts explicitly set hardware_backed_claim=false)",
             "A mainnet or on-chain transaction/anchor",
             "That legacy mTLS handshake log lines include per-request action signatures",
+            "That synthetic scale-test events (synthetic: true) are recorded gateway logs or cryptographic evidence — they are generated load-test data only",
         ],
         "note": (
             "Verification booleans in this dataset were computed from local files at build time "
-            f"({generated_at}). Do not present inferred or illustrative content as a verified receipt."
+            f"({generated_at}). Real evidence events have evidence_class='real_evidence' (synthetic=false). "
+            "Synthetic scale-test events have evidence_class='synthetic_scale_test' (synthetic=true, "
+            "trust_anchor=false) and are generated for UI/load testing only; do not present them as verified receipts."
         ),
     }
 
@@ -551,6 +607,17 @@ def main() -> None:
         "policy_sequence": verified_policy.sequence,
         "ledger_entries": len(ledger),
         "sources": sorted({e["source"] for e in events}),
+        "real_events": len(real_events),
+        "real_verified": real_decisions.count("verified"),
+        "real_denied": real_decisions.count("denied"),
+        "real_warnings": real_decisions.count("warning"),
+        "real_trust_anchors": sum(1 for e in real_events if e.get("trust_anchor") is True),
+        "real_recorded_mtls": sum(1 for e in real_events if e["type"] == "mtls_handshake"),
+        "synthetic_events": len(synthetic_events),
+        "synthetic_verified": synthetic_decisions.count("verified"),
+        "synthetic_denied": synthetic_decisions.count("denied"),
+        "synthetic_warnings": synthetic_decisions.count("warning"),
+        "scale_test": scale_summary(devices, access_matrix, synthetic_events, seed=args.seed),
     }
 
     dataset = {
@@ -560,6 +627,10 @@ def main() -> None:
         "title": "Pakeeza Trust Copilot — evidence pack",
         "provenance": {
             "note": "Derived from real local Pakeeza / the-lord-sea artifacts; no private keys copied.",
+            "evidence_classes": {
+                "real_evidence": "Recorded / cryptographically verified local artifacts (20 events).",
+                "synthetic_scale_test": "Deterministic generated mTLS simulations for scale/load testing only (synthetic=true, trust_anchor=false).",
+            },
             "sources": [
                 "projects/pakeeza-recovery/policies/device-policy-bundle.json",
                 "projects/pakeeza-recovery/.pakeeza/security/policy_ledger.jsonl",
@@ -642,10 +713,15 @@ def main() -> None:
         "metrics": metrics,
     }
 
-    OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUT_PATH.write_text(json.dumps(dataset, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"wrote {OUT_PATH} ({OUT_PATH.stat().st_size} bytes)")
-    print("metrics:", json.dumps(metrics, indent=2))
+    out_path: Path = args.output
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    # Compact separators keep a 10,000-event pack small (~4 MB) for static hosting.
+    out_path.write_text(
+        json.dumps(dataset, ensure_ascii=False, separators=(",", ":")) + "\n",
+        encoding="utf-8",
+    )
+    print(f"wrote {out_path} ({out_path.stat().st_size} bytes)")
+    print(json.dumps(metrics, indent=2))
     print("policy verification:", json.dumps(policy["verification"], indent=2))
 
 

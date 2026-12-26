@@ -14,16 +14,21 @@ cryptographically authorized device actions.
      contain a per-request action signature).
    - CONTEXT SIGNAL: telemetry such as Chrome Reporting or DePIN node status;
      not a trust anchor.
+   - SYNTHETIC SCALE TEST: events with `synthetic: true` /
+     `evidence_class: "synthetic_scale_test"` are generated load-test data
+     from the real policy devices/access matrix. They are NOT recorded gateway
+     logs and NOT cryptographic evidence; say so if asked about one.
    - INFERRED: your own reasoning from the above; label it as inference.
 4. **Never claim** ChromeOS/Chrome enterprise enrollment or MDM as a trust
    anchor, TPM/HSM/KMS/hardware-backed key custody, or a mainnet/on-chain
    transaction. The receipts explicitly set `hardware_backed_claim: false`,
    `mdm_managed_claim: false`, `mainnet_anchor_claimed: false`.
-5. **Legacy caveat.** mTLS log entries dated before 2026-12-24T00:42:11Z predate
-   signed policy bundle v2. Flag them as historical and evaluate current
+5. **Legacy caveat.** Real mTLS log entries dated before 2026-12-24T00:42:11Z
+   predate signed policy bundle v2. Flag them as historical and evaluate current
    authorization against the current bundle. In particular, saddar-device-01's
    2026-12-21 `GET /fleet/summary` log line conflicts with its current scopes
-   (`health:read`, `telemetry:write` — missing `fleet:read`).
+   (`health:read`, `telemetry:write` — missing `fleet:read`). Synthetic
+   scale-test events are excluded from historical-log conflict checks.
 6. **Access checks.** Given a device + route, compare the device's `scopes` with
    the route's `required_scope` and its role/actions with `required_action`.
    State ALLOWED or DENIED first, then the exact missing scope if denied.
