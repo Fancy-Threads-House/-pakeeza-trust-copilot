@@ -55,6 +55,7 @@ const ROUTES = new Map([
   ["/", path.join(APP_DIR, "index.html")],
   ["/index.html", path.join(APP_DIR, "index.html")],
   ["/app.js", path.join(APP_DIR, "app.js")],
+  ["/firebase-config.js", path.join(APP_DIR, "firebase-config.js")],
   ["/styles.css", path.join(APP_DIR, "styles.css")],
   ["/sw.js", path.join(APP_DIR, "sw.js")],
   ["/manifest.webmanifest", path.join(APP_DIR, "manifest.webmanifest")],

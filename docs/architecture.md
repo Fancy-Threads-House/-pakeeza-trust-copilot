@@ -10,23 +10,32 @@ claim.
 
 | Layer | Implementation | What it gives you |
 | --- | --- | --- |
-| Hosted app | `app/` → Firebase Hosting `the-lord-sea` at `/` | Installable PWA, 10,000-event timeline, deterministic Access Check, Evidence & Limits, chain manifest panel; works without an account |
+| Hosted app | `app/` → Firebase Hosting `the-lord-sea` at `/` | Installable PWA, 10,000-event timeline, deterministic Access Check, Evidence & Limits, chain manifest panel, read-only Firestore snapshot panel, browser Gemini via **Firebase AI Logic + App Check** (limited-use tokens; no Gemini key in the client); works without an account |
 | Local/cloud-agnostic Node server | `server.mjs` (Node built-ins only) | Same app plus `POST /api/explain`, `GET /api/verify`, `GET /api/health`; can run on any VM/container/cloud with Node 18+ |
 | Static artifacts | `data/trust-events.json`, `data/evidence-chain.json`, `private-app/assetlinks.json`, `private-app/ads.txt` | Evidence pack, chain manifest, TWA Digital Asset Links, preserved ads.txt |
 | Legacy compatibility | `firebase.json` redirects + `server.mjs` 301 | `/prototype` and `/prototype/**` permanently redirect to `/`; the app itself no longer carries the prototype tag |
-| Security posture | No API keys in browser; no secrets in repo; server-side keys redacted from errors; `nosniff` / frame-deny / referrer / permissions headers on Node + Hosting; path allow-list in `server.mjs`; request caps (1 MB body, 4000-char question); only Node built-ins | Small attack surface, zero npm dependency tree |
+| Security posture | No Gemini/private/secret keys in the browser or repo — only the public Firebase web config (web API key + App Check site key), protected by API-target + HTTP-referrer restrictions and reCAPTCHA Enterprise App Check; server-side keys redacted from errors; `nosniff` / frame-deny / referrer / permissions headers on Node + Hosting; path allow-list in `server.mjs`; request caps (1 MB body, 4000-char question); only Node built-ins | Small attack surface, zero npm dependency tree; Firestore rules make `pakeeza_copilot/*` read-only public and keep internal collections off public reads |
 
 The `the-lord-sea` Firebase project has no billing enabled, so Cloud
-Functions/Cloud Run are not deployed there. The app is static on Firebase
-Hosting; the AI federation and verifier API run wherever `server.mjs` is
+Functions/Cloud Run/Vertex AI server endpoints are not deployed there. The app
+is static on Firebase Hosting; browser Gemini runs through Firebase AI Logic
+(Gemini Developer API proxy) with App Check, and the read-only status snapshot
+is published by `tools/firebase_sync.py` using `gcloud` admin OAuth. The
+provider-agnostic AI federation and verifier API run wherever `server.mjs` is
 started (locally now, or any container/VM later). The Android TWA in
-`private-app/twa/` launches the root URL.
+`private-app/twa/` launches the root URL. See [`firebase.md`](firebase.md) for
+the exact Firebase/gcloud wiring, verification and limits.
 
 ## 2. Invisible AI federation
 
 `tools/ai/federation.mjs` is the one inference surface used by `server.mjs` and
 `tools/ai/ask.mjs`. Callers ask a question and receive
 `{answer, mode, model, route, provider_model}`; they do not choose a vendor.
+On the hosted static site, where no Node server runtime is available, the PWA
+uses **Firebase AI Logic** (Gemini Developer API via `firebasevertexai.googleapis.com`)
+with App Check and the same grounded evidence contract; if that call fails it
+falls back to the deterministic local analyst. When a local Node server reports
+a live provider via `/api/health`, the server federation takes precedence.
 
 ```text
 question + grounded evidence context
@@ -132,8 +141,12 @@ pakeeza-recovery artifacts ──► data/build_dataset.py ──► data/trust-
                                                  ├──► node tools/build_chain.mjs ──► data/evidence-chain.json
                                                  ├──► python3 tools/build_prompt.py ──► AI Studio prompt
                                                  └──► python3 tools/build_hosting.py ──► Firebase Hosting (static)
-app/ (PWA) ◄── /api/explain ── server.mjs ──► tools/ai/federation.mjs ──► Gemini / compatible / offline
-     │                              └── /api/verify ──► tools/evidence_chain.mjs
+                                                                                              │
+app/ (PWA, hosted) ──► Firebase AI Logic + App Check (browser Gemini, one-time tokens) ◄──────┤
+     │  └────────────► Firestore pakeeza_copilot/public_status (public read-only) ◄── tools/firebase_sync.py (gcloud admin)
+     │
+     ├── /api/explain ── server.mjs ──► tools/ai/federation.mjs ──► Gemini / compatible / offline   (local / self-hosted)
+     │                      └── /api/verify ──► tools/evidence_chain.mjs
      └── /data/evidence-chain.json (static panel)
 
 mcp/server.mjs ──► evidence.mjs + evidence_chain.mjs   (5 tools, stdio)

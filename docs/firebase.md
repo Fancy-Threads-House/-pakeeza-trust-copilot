@@ -1,0 +1,140 @@
+# Firebase & Google Cloud integration (`the-lord-sea`)
+
+This page documents what the hosted app actually uses from Firebase / Google
+Cloud, how it was configured, how to verify it, and what it deliberately does
+**not** claim or expose. Project: `the-lord-sea` (number `274550704572`).
+
+## What is wired
+
+| Surface | Implementation | Notes |
+| --- | --- | --- |
+| **Firebase Hosting** | `firebase.json` → site `the-lord-sea`, root `/` | Serves `app/` + dataset + chain manifest; `/prototype` and `/prototype/**` return `301 → /`; security headers applied. |
+| **Public web config** | `app/firebase-config.js` (`window.PAKEEZA_FIREBASE`) | Project ID, app ID, web API key, Auth domain, App Check site key, AI model, status doc path. These are **public project identifiers**, not secrets. |
+| **Firebase App Check** | `firebase-app-check.js` v13.5.1, `ReCaptchaEnterpriseProvider` | Site key `6LcM_Y8tAAAAAO_jyb8ir50RLcxr-hwf2GiwatTE`; auto token refresh enabled. Firebase AI Logic calls use **limited-use (one-time) App Check tokens** (`useLimitedUseAppCheckTokens: true`). |
+| **Firebase AI Logic** | `firebase-ai.js` v13.5.1 → `firebasevertexai.googleapis.com`, backend `googleai` | Model `gemini-3.5-flash-lite`; grounded system instruction + per-question evidence JSON; no Gemini API key is present in the browser. |
+| **Firestore public snapshot** | `pakeeza_copilot/public_status` | Read-only for public clients via `firebase/firestore.rules`; published by `tools/firebase_sync.py` using the local `gcloud` admin session. |
+| **Firestore rules** | `firebase/firestore.rules` (deployed) | Public read + deny writes for `pakeeza_copilot/*`; other collections remain restricted to authenticated project clients (`request.auth != null`), except the pre-existing public-read telemetry paths. |
+
+### Browser AI route order
+
+`app/app.js` chooses the answer route at question time and labels it honestly:
+
+1. **Local Node AI federation** — only if `GET /api/health` reported a live
+   provider on the Node server (`GEMINI_API_KEY` / OpenAI-compatible key
+   configured server-side). Label: `AI federation · live`.
+2. **Firebase AI Logic** — when the browser SDK + App Check + AI instance
+   initialize successfully on the static site. Label:
+   `Firebase AI Logic · gemini-3.5-flash-lite · App Check`.
+3. **Deterministic local analyst** — when live AI is unavailable or the Firebase
+   call fails. Label: `Local analyst fallback · …`.
+
+The **Evidence & Limits** tab includes a *Firebase & Google Cloud integration*
+panel showing App Check / AI Logic readiness, the configured model, and values
+read from the Firestore snapshot (publisher, timestamp, enabled GCP service
+count, service-account and IAM-binding counts, AI backend/model, policy/ledger
+verification flags, dataset SHA-256, chain tip).
+
+## Google Cloud / Firebase configuration applied
+
+- **Hosting** deployed to `the-lord-sea` with the static bundle from
+  `tools/build_hosting.py` (now includes `firebase-config.js` and service
+  worker cache `pakeeza-trust-copilot-v4`).
+- **Firestore rules** deployed with
+  `firebase deploy --only firestore:rules --project the-lord-sea`.
+- **App Check web provider**: `recaptchaEnterpriseConfig` on web app
+  `1:274550704572:web:e1c1fedc02ce4e03b9c3b9` (reCAPTCHA Enterprise site key
+  above). The reCAPTCHA Enterprise key's allowed domains were updated to
+  `pakeeza.io`, `the-lord-sea.web.app`, `the-lord-sea.firebaseapp.com`.
+- **Web API key restrictions**: browser key `AIzaSy…RmUcks` (UID
+  `08841edc-07ca-41ae-b6e3-e987a7b9015b`) has API targets for
+  `firebasevertexai.googleapis.com`, `firebaseappcheck.googleapis.com`,
+  `firestore.googleapis.com`, `identitytoolkit.googleapis.com`,
+  `firebaseremoteconfig.googleapis.com` (and the existing Firebase targets),
+  and HTTP referrer restrictions including `https://the-lord-sea.web.app/*` and
+  `https://the-lord-sea.firebaseapp.com/*` (plus the pre-existing
+  `fancythreadshouse.com` / `pakeeza.io` entries).
+- **Enabled services used**: Firebase Hosting, Firebase AI Logic
+  (`firebasevertexai.googleapis.com`), App Check
+  (`firebaseappcheck.googleapis.com`), reCAPTCHA Enterprise, Firestore. The
+  project also has 170+ other enabled APIs; the snapshot records only counts and
+  selected public API names.
+- **Firestore snapshot**: `pakeeza_copilot/public_status` (30 fields, no
+  secrets, no IAM member emails, no service-account keys, no tokens).
+
+## Sync the public snapshot
+
+```bash
+python3 tools/firebase_sync.py --dry-run   # print snapshot JSON, no write
+python3 tools/firebase_sync.py             # publish via gcloud admin OAuth
+```
+
+`tools/firebase_sync.py` reads `data/trust-events.json`,
+`data/evidence-chain.json`, and `app/firebase-config.js`, queries project
+metadata with `gcloud --project=the-lord-sea`, and PATCHes the single Firestore
+document using the local admin access token with
+`x-goog-user-project: the-lord-sea`. Re-run it whenever the dataset, chain, or
+service counts change.
+
+Deploy flow:
+
+```bash
+python3 tools/build_hosting.py
+firebase deploy --only firestore:rules --project the-lord-sea
+firebase deploy --only hosting --project the-lord-sea
+python3 tools/firebase_sync.py
+```
+
+## Verification performed
+
+- **Firestore public snapshot**: REST read of `pakeeza_copilot/public_status`
+  from the hosted referer with App Check returned HTTP 200 (30 fields).
+- **Firestore rules**: unauthenticated list of `agents` (internal collection)
+  returned `403 PERMISSION_DENIED`; unauthenticated PATCH to
+  `pakeeza_copilot/public_status` returned `403 PERMISSION_DENIED`; the public
+  read succeeded. Firestore requests without App Check returned `403`.
+- **Firebase AI Logic**: `POST firebasevertexai.googleapis.com/v1beta/projects/the-lord-sea/models/gemini-3.5-flash-lite:generateContent`
+  with the hosted referer/origin, the web app ID/key, and a **limited-use**
+  App Check debug token returned HTTP 200 and model
+  `gemini-3.5-flash-lite` output. A non-limited-use token was rejected (401),
+  confirming the SDK must use limited-use tokens. All temporary debug tokens
+  were deleted (debug token list is empty).
+- **Client wiring**: Node VM UI harness (`--experimental-vm-modules`) with
+  stubbed Firebase modules exercised boot, Firebase SDK imports, App Check/AI
+  init, snapshot rendering, ask → `generateContent` → rendered answer/meta,
+  server-federation precedence, missing-snapshot handling, and local fallback
+  (all assertions passed). `node --check app/app.js`,
+  `node --check app/firebase-config.js`, and `npm run check` pass.
+- **Not verified in this environment**: a real headless browser executing
+  reCAPTCHA Enterprise to mint an App Check token. The SDK wiring and the
+  server-side acceptance paths were verified with the debug-token exchange and
+  the VM harness. Open <https://the-lord-sea.web.app/>, check the Evidence &
+  Limits panel shows **ready** + a published snapshot timestamp, then ask a
+  suggested question and confirm the answer meta says *Firebase AI Logic*.
+
+## Honest limits / non-goals
+
+- **Billing is disabled on `the-lord-sea`** (`billingEnabled: false`), so Cloud
+  Functions, Cloud Run, Vertex AI server endpoints, Secret Manager, etc. are
+  not deployed there. The hosted app is static; browser Gemini runs through
+  Firebase AI Logic's proxy (Gemini Developer API) with App Check. The Node
+  server (`/api/explain` federation and `/api/verify`) remains a local /
+  self-hosted capability, and the AI Studio Build remains the official
+  hackathon entry.
+- **No secrets in the client or repo**: the web API key and reCAPTCHA site key
+  are public identifiers; no Gemini API key, service-account key, OAuth token,
+  or private key is shipped or committed.
+- **Existing collections are not exposed**: Firestore currently holds internal
+  agent/session state (`agents`, `agent_feed`, `active_tasks`, etc.). This
+  integration does **not** add anonymous auth or public reads for those
+  collections; only `pakeeza_copilot/*` is public, and its writes are denied.
+  Other collections keep the existing authenticated-client rule. Tightening
+  those rules further is a separate decision.
+- **Debug tokens** are test-only; none remain in the project.
+- **Android**: the Firebase Android app registered in the project is
+  `com.pakeeza.app` (app ID `1:274550704572:android:6970c5d2b57c576db9c3b9`),
+  while the Play private-app TWA package remains
+  `com.fancythreadshouse.pakeezatrustcopilot`. The TWA loads the hosted PWA
+  over HTTPS and does not ship `google-services.json`; rebuilding/uploading the
+  TWA still requires the Play Console steps in `private-app/README.md`.
+- **Remote Config** is enabled in the project but currently empty; the app does
+  not depend on it.

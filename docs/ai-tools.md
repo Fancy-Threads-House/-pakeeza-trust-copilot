@@ -121,11 +121,22 @@ guard), sends only public repo context, and posts with the workflow's minimal
   (regenerate with `python3 tools/build_prompt.py`) embeds the 20 real events
   plus `scale_test` metadata; the spec tells the AI Studio app to generate the
   9,980 synthetic load-test events client-side and call Gemini server-side.
-- **Static Firebase Hosting** (root <https://the-lord-sea.web.app/>) has no
-  server runtime (project has no billing), so it serves the same PWA plus the
-  deterministic offline analyst and the committed chain manifest
-  `/data/evidence-chain.json`. Live AI federation and `/api/verify` need the
-  Node server or the AI Studio app.
+- **Firebase AI Logic in the hosted browser app** (root
+  <https://the-lord-sea.web.app/>): the PWA loads the public Firebase web config
+  (`app/firebase-config.js`), initializes App Check (reCAPTCHA Enterprise) and
+  Firebase AI Logic (`gemini-3.5-flash-lite` via
+  `firebasevertexai.googleapis.com`, limited-use App Check tokens) directly in
+  the browser — no Gemini API key ships in the client. The Evidence & Limits
+  tab reads the read-only Firestore snapshot `pakeeza_copilot/public_status`
+  (published by `tools/firebase_sync.py` from `gcloud` admin). If live AI is
+  unavailable, the deterministic local analyst answers. See
+  [`firebase.md`](firebase.md).
+- **Static Firebase Hosting** has no server runtime (project has no billing),
+  so Cloud Functions/Cloud Run/Vertex AI server endpoints and `/api/verify`
+  are not hosted there; `/api/explain` (server federation) and `/api/verify`
+  need the Node server or the AI Studio app. The committed chain manifest
+  `/data/evidence-chain.json` is still served statically and rendered in the
+  chain panel.
 
 ## 5. Verifier utility + mathematical evidence chain
 

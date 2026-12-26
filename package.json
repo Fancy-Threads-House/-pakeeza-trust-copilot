@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.mjs",
     "dev": "node server.mjs",
-    "check": "node --check server.mjs && node --check app/app.js && node --check app/sw.js && node --check mcp/server.mjs && node --check tools/ai/evidence.mjs && node --check tools/ai/federation.mjs && node --check tools/ai/ask.mjs && node --check tools/ai/github-assist.mjs && node --check tools/evidence_chain.mjs && node --check tools/build_chain.mjs && node --check tools/verify.mjs",
+    "check": "node --check server.mjs && node --check app/app.js && node --check app/firebase-config.js && node --check app/sw.js && node --check mcp/server.mjs && node --check tools/ai/evidence.mjs && node --check tools/ai/federation.mjs && node --check tools/ai/ask.mjs && node --check tools/ai/github-assist.mjs && node --check tools/evidence_chain.mjs && node --check tools/build_chain.mjs && node --check tools/verify.mjs",
     "validate": "python3 tools/validate_dataset.py",
     "prompt": "python3 tools/build_prompt.py",
     "build:hosting": "python3 tools/build_hosting.py",

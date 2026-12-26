@@ -18,6 +18,18 @@
     pending: {},
     access: { device: "penguin-sovereign-01", route: "GET /fleet/summary" },
     serverMode: "local-fallback",
+    // Firebase browser integration: App Check (reCAPTCHA Enterprise), Firebase AI
+    // Logic (Gemini Developer API, one-time App Check tokens) and the read-only
+    // Firestore public status snapshot. All fields are non-secret.
+    fb: {
+      status: "off",
+      aiReady: false,
+      appCheckReady: false,
+      model: null,
+      lastError: null,
+      snapshot: null,
+      snapshotError: null,
+    },
   };
 
   // ---------- tiny helpers ----------
@@ -528,7 +540,130 @@
     return "No evidence context available.";
   }
 
-  // ---------- ask Gemini (with graceful fallback) ----------
+  // ---------- Firebase browser integration (App Check + AI Logic + Firestore) ----------
+  // Grounded system instruction for browser-side Gemini calls. Mirrors the
+  // server-side rules in prompts/system-prompt.md; the evidence JSON is passed
+  // per request and the answer is clearly labelled as Firebase AI Logic.
+  const FIREBASE_AI_SYSTEM = [
+    "You are Trust Copilot, an AI explainer embedded in the Pakeeza Trust Copilot evidence pack.",
+    "Answer using ONLY the JSON evidence supplied in the user message. Cite concrete identifiers (event id, block id, CN, policy sequence, hashes, timestamps, scopes, topics).",
+    "Never invent facts. If something is not in the evidence, say: That is not in the evidence pack.",
+    "Honesty labels: VERIFIED = cryptographic check performed; RECORDED LOG = gateway log only (mTLS handshake log lines do not contain a per-request action signature); CONTEXT SIGNAL = telemetry (Chrome Reporting, DePIN node status), not a trust anchor; SYNTHETIC SCALE TEST = events with synthetic:true / evidence_class synthetic_scale_test are load-test data only, NOT recorded gateway logs and NOT cryptographic evidence; INFERRED = your own reasoning.",
+    "Never claim ChromeOS/Chrome enterprise enrollment or MDM as a trust anchor, TPM/HSM/KMS/hardware-backed key custody, or a mainnet/on-chain anchor.",
+    "Legacy caveat: mTLS log entries before 2026-12-24T00:42:11Z predate signed policy bundle v2; flag them as historical and evaluate current authorization against the current bundle. saddar-device-01's 2026-12-21 GET /fleet/summary log conflicts with its current scopes (health:read, telemetry:write — missing fleet:read). Synthetic events are excluded from historical-log conflict checks.",
+    "Access checks: compare the device's scopes with the route's required_scope and role/actions with required_action. State ALLOWED or DENIED first, then the exact missing scope if denied.",
+    "Style: concise; lead with a one-line verdict, then 2-4 bullets of evidence, then a short caveat if needed. No markdown tables. If asked in Urdu (or with 'Urdu'), answer in Urdu; otherwise English.",
+    "No fabrication of confidence. If evidence is partial, say what would be needed to verify it.",
+  ].join("\n");
+
+  function activeAiMode() {
+    if (state.serverMode === "gemini") return "gemini";
+    if (state.fb.aiReady && !state.fb.lastError) return "firebase-ai";
+    return "local-fallback";
+  }
+  function activeModeLabel() {
+    const m = activeAiMode();
+    if (m === "gemini") return "AI federation · live";
+    if (m === "firebase-ai") return "Firebase AI · Gemini";
+    return "Local analyst fallback";
+  }
+  function isLiveAi() {
+    return activeAiMode() !== "local-fallback";
+  }
+  function sanitizeFbError(err) {
+    const cfg = (typeof window !== "undefined" && window.PAKEEZA_FIREBASE) || null;
+    let msg = String(err && err.message ? err.message : err || "unknown error");
+    if (cfg && cfg.config && cfg.config.apiKey) msg = msg.split(cfg.config.apiKey).join("[key]");
+    return msg.slice(0, 240);
+  }
+
+  function buildFirebaseUserText(question, ctx) {
+    let evidence = "{}";
+    try {
+      evidence = JSON.stringify(ctx ?? {});
+    } catch (_) { /* keep empty evidence */ }
+    if (evidence.length > 60000) evidence = `${evidence.slice(0, 60000)}…(truncated)`;
+    return [
+      "You are given a Pakeeza Trust Copilot evidence pack (JSON) and a question.",
+      "Answer ONLY from the evidence; cite ids/hashes/scopes; distinguish VERIFIED real cryptographic checks from RECORDED logs, CONTEXT telemetry and SYNTHETIC load-test events. Never invent facts. Never claim MDM, TPM/HSM or mainnet anchoring.",
+      "EVIDENCE PACK:",
+      "```json",
+      evidence,
+      "```",
+      "",
+      "QUESTION:",
+      question,
+    ].join("\n");
+  }
+
+  async function initFirebase() {
+    const cfg = typeof window !== "undefined" ? window.PAKEEZA_FIREBASE : null;
+    if (!cfg || !cfg.config) {
+      state.fb.status = "off";
+      return;
+    }
+    state.fb.status = "booting";
+    const base = `https://www.gstatic.com/firebasejs/${cfg.sdkVersion}/`;
+    try {
+      const [appMod, checkMod, aiMod, fsMod] = await Promise.all([
+        import(`${base}firebase-app.js`),
+        import(`${base}firebase-app-check.js`),
+        import(`${base}firebase-ai.js`),
+        import(`${base}firebase-firestore.js`),
+      ]);
+      const app = appMod.initializeApp(cfg.config);
+      checkMod.initializeAppCheck(app, {
+        provider: new checkMod.ReCaptchaEnterpriseProvider(cfg.appCheck.siteKey),
+        isTokenAutoRefreshEnabled: true,
+      });
+      state.fb.appCheckReady = true;
+      const ai = aiMod.getAI(app, {
+        backend: new aiMod.GoogleAIBackend(),
+        // Firebase AI Logic requires one-time (limited-use) App Check tokens.
+        useLimitedUseAppCheckTokens: true,
+      });
+      state.fb.model = aiMod.getGenerativeModel(ai, {
+        model: cfg.ai.model,
+        systemInstruction: FIREBASE_AI_SYSTEM,
+        generationConfig: { temperature: 0.2, maxOutputTokens: 900 },
+      });
+      state.fb.modelName = cfg.ai.model;
+      state.fb.aiReady = true;
+      state.fb.status = "ready";
+      state.fb.lastError = null;
+      render();
+
+      // Read-only public status snapshot published by tools/firebase_sync.py.
+      try {
+        const db = fsMod.getFirestore(app);
+        const ref = fsMod.doc(db, cfg.statusDoc.collection, cfg.statusDoc.id);
+        const snap = await fsMod.getDoc(ref);
+        if (snap.exists()) {
+          state.fb.snapshot = snap.data();
+          state.fb.snapshotError = null;
+        } else {
+          state.fb.snapshotError = "public status document not found";
+        }
+      } catch (err) {
+        state.fb.snapshotError = sanitizeFbError(err);
+      }
+      render();
+    } catch (err) {
+      state.fb.status = "error";
+      state.fb.lastError = sanitizeFbError(err);
+      render();
+    }
+  }
+
+  async function askFirebase(question, ctx) {
+    if (!state.fb.aiReady || !state.fb.model) throw new Error("Firebase AI not initialized");
+    const result = await state.fb.model.generateContent(buildFirebaseUserText(question, ctx));
+    const text = result && result.response && typeof result.response.text === "function" ? result.response.text() : "";
+    if (!text || !text.trim()) throw new Error("empty response from Firebase AI Logic");
+    return text.trim();
+  }
+
+  // ---------- ask Gemini (Firebase AI Logic -> server federation -> local fallback) ----------
   async function ask(question, ctxKey) {
     const q = String(question || "").trim();
     if (!q || state.pending[ctxKey]) return;
@@ -537,30 +672,51 @@
     state.pending[ctxKey] = true;
     render();
 
+    const ctx = contextFor(ctxKey);
     let answer = null;
     let meta = "";
-    try {
-      const res = await fetch("/api/explain", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: q, context: contextFor(ctxKey) }),
-      });
-      if (res.ok) {
-        const j = await res.json();
-        if (j && j.answer) {
-          answer = j.answer;
-          const live = j.mode === "federation" || j.mode === "gemini";
-          meta = live
-            ? `AI federation · ${j.model || "live"}`
-            : `Server analyst fallback · ${j.model || "offline"}`;
-          state.serverMode = live ? "gemini" : "local-fallback";
-        }
-      }
-    } catch (_) { /* fall through to local */ }
 
+    // 1) Local Node server federation (only when /api/health reported a live provider).
+    if (state.serverMode === "gemini") {
+      try {
+        const res = await fetch("/api/explain", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: q, context: ctx }),
+        });
+        if (res.ok) {
+          const j = await res.json();
+          const live = j && (j.mode === "federation" || j.mode === "gemini");
+          if (j && j.answer && live) {
+            answer = j.answer;
+            meta = `AI federation · ${j.model || "live"}`;
+          } else if (j && !live) {
+            state.serverMode = "local-fallback";
+          }
+        }
+      } catch (_) { /* fall through to Firebase AI Logic or local */ }
+    }
+
+    // 2) Firebase AI Logic in the browser (Gemini Developer API + App Check), no Gemini key shipped.
+    if (!answer && state.fb.aiReady) {
+      try {
+        const text = await askFirebase(q, ctx);
+        answer = text;
+        meta = `Firebase AI Logic · ${state.fb.modelName || "gemini"} · App Check`;
+        state.fb.lastError = null;
+      } catch (err) {
+        state.fb.lastError = sanitizeFbError(err);
+      }
+    }
+
+    // 3) Deterministic local analyst grounded in the evidence pack.
     if (!answer) {
-      answer = localAnswer(q, contextFor(ctxKey));
-      meta = "Local analyst fallback · no Gemini key on server";
+      answer = localAnswer(q, ctx);
+      meta = state.fb.lastError
+        ? "Local analyst fallback · Firebase AI unavailable in this session"
+        : state.fb.aiReady
+          ? "Local analyst fallback · live AI call failed"
+          : "Local analyst fallback · deterministic evidence engine";
     }
     chat.push({ role: "bot", text: answer, meta });
     state.pending[ctxKey] = false;
@@ -609,11 +765,16 @@
 
     const d = ds();
     const p = d.policy;
-    const modeLabel = state.serverMode === "gemini" ? "AI federation · live" : "Local analyst fallback";
+    const modeLabel = activeModeLabel();
+    const modeTitle = activeAiMode() === "firebase-ai"
+      ? "Browser Gemini via Firebase AI Logic with App Check; no Gemini API key in the client"
+      : activeAiMode() === "gemini"
+        ? "Server-side AI federation (Gemini -> OpenAI-compatible -> offline)"
+        : "Deterministic local analyst grounded in the evidence pack";
     $("#topMeta").innerHTML = `
       <span class="pill ok" title="Ed25519 signature + hash-chained ledger verified at dataset build time">✓ Policy v${p.sequence} · chain ${p.verification.ledger_entries}/${p.verification.ledger_entries}</span>
       <span class="pill violet" title="Project">the-lord-sea</span>
-      <span class="pill ${state.serverMode === "gemini" ? "info" : "warn"}" title="Answer mode">✦ ${esc(modeLabel)}</span>
+      <span class="pill ${isLiveAi() ? "info" : "warn"}" title="${esc(modeTitle)}">✦ ${esc(modeLabel)}</span>
     `;
     $("#footerMeta").textContent = `evidence pack built ${d.generated_at} · ${fmtInt(d.metrics.events_total)} events (${fmtInt(d.metrics.real_events ?? d.metrics.events_total)} real + ${fmtInt(d.metrics.synthetic_events || 0)} synthetic scale-test) · schema ${d.schema}`;
   }
@@ -946,7 +1107,7 @@
     const chat = state.chats[ctxKey] || [];
     const pending = !!state.pending[ctxKey];
     if (!chat.length && !pending) {
-      return `<div class="chat-empty">Pick a suggested question or ask your own. Answers are grounded in this evidence pack — the local analyst handles offline mode, and Gemini takes over when the server key is live.</div>`;
+      return `<div class="chat-empty">Pick a suggested question or ask your own. Answers are grounded in this evidence pack — Gemini runs in the browser through Firebase AI Logic (App Check, no API key in the client) or through the local Node federation, and the deterministic local analyst takes over offline.</div>`;
     }
     const msgs = chat
       .map((m) => {
@@ -963,13 +1124,18 @@
   function copilotHtml({ ctxKey, suggestions, placeholder }) {
     const chat = state.chats[ctxKey] || [];
     const pending = !!state.pending[ctxKey];
-    const mode = state.serverMode === "gemini" ? "AI federation (live)" : "local analyst";
+    const aiMode = activeAiMode();
+    const mode = aiMode === "gemini"
+      ? "AI federation (live)"
+      : aiMode === "firebase-ai"
+        ? "Firebase AI · Gemini"
+        : "local analyst";
     return `
       <div class="copilot">
         <div class="copilot-head">
           <span class="copilot-mark">✦</span>
           <span class="copilot-title">Ask Trust Copilot</span>
-          <span class="pill ${state.serverMode === "gemini" ? "info" : "warn"}" style="font-size:10px;padding:2px 8px">${esc(mode)}</span>
+          <span class="pill ${isLiveAi() ? "info" : "warn"}" style="font-size:10px;padding:2px 8px">${esc(mode)}</span>
           <span class="copilot-mode">${chat.length ? `${chat.filter((m) => m.role === "user").length} question(s)` : "grounded in evidence only"}</span>
         </div>
         <div class="suggestions">
@@ -1126,6 +1292,68 @@
       </div>`;
   }
 
+  // ---------- rendering: Firebase & Google Cloud panel ----------
+  function firebasePanelHtml() {
+    const cfg = (typeof window !== "undefined" && window.PAKEEZA_FIREBASE) || null;
+    const fb = state.fb;
+    const snap = fb.snapshot;
+    const statusLabel =
+      fb.status === "ready" ? "ready"
+      : fb.status === "error" ? "unavailable"
+      : fb.status === "booting" ? "connecting…"
+      : "not configured";
+    const statusClass = fb.status === "ready" ? "ok" : fb.status === "booting" ? "info" : "warn";
+    const aiLabel = fb.aiReady
+      ? `ready · ${fb.modelName || (cfg && cfg.ai && cfg.ai.model) || "gemini"}`
+      : fb.status === "error"
+        ? "unavailable (local analyst fallback active)"
+        : fb.status === "booting"
+          ? "initializing…"
+          : "not active (local analyst fallback active)";
+    const snapshotLabel = snap
+      ? `published ${snap.published_at || "—"}`
+      : fb.snapshotError
+        ? `unavailable — ${fb.snapshotError}`
+        : fb.status === "booting"
+          ? "loading…"
+          : "not loaded";
+    const yesNo = (v) => (v === true ? "valid ✓" : v === false ? "invalid ✕" : "—");
+    return `
+      <div class="panel span-2">
+        <div class="panel-head">
+          <span class="panel-title">Firebase &amp; Google Cloud integration</span>
+          <span class="pill ${statusClass}">${esc(statusLabel)}</span>
+        </div>
+        <div class="panel-body">
+          <div class="kv-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+            ${kv("Firebase project", (cfg && cfg.config && cfg.config.projectId) || "the-lord-sea", true)}
+            ${kv("Firebase AI Logic", aiLabel, true)}
+            ${kv("App Check", fb.appCheckReady ? `reCAPTCHA Enterprise · one-time tokens` : "not initialized", false)}
+            ${kv("Web SDK", cfg ? `v${cfg.sdkVersion}` : "—")}
+            ${kv("Hosting", (cfg && cfg.hostingUrl) || "https://the-lord-sea.web.app/", true)}
+            ${kv("Firestore snapshot", snapshotLabel, false)}
+            ${snap ? kv("Published by", snap.publisher || "—") : kv("Public status doc", "pakeeza_copilot/public_status", true)}
+            ${snap ? kv("AI backend in snapshot", snap.ai_backend || "—") : kv("GCP services enabled", "—")}
+            ${snap ? kv("AI model in snapshot", snap.ai_model || "—", true) : kv("Service accounts", "—")}
+            ${snap ? kv("GCP services enabled", String(snap.enabled_service_count ?? "—")) : kv("IAM bindings", "—")}
+            ${snap ? kv("Service accounts", String(snap.service_account_count ?? "—")) : kv("Ledger entries", "—")}
+            ${snap ? kv("IAM bindings", String(snap.iam_binding_count ?? "—")) : kv("Policy sequence", "—")}
+            ${kv("Policy bundle signature", snap ? yesNo(snap.bundle_signature_valid) : "—")}
+            ${kv("Policy ledger chain", snap ? yesNo(snap.ledger_chain_valid) : "—")}
+            ${kv("Policy sequence", snap ? String(snap.policy_sequence ?? "—") : "—")}
+            ${kvWide("Dataset SHA-256 (from snapshot)", snap ? (snap.dataset_sha256 || "—") : "—", true)}
+            ${kvWide("Evidence chain tip (from snapshot)", snap ? (snap.chain_tip || "—") : "—", true)}
+          </div>
+          ${fb.lastError ? `<div class="note-box warn" style="margin-top:10px"><strong>Firebase AI note:</strong> ${esc(fb.lastError)}</div>` : ""}
+          <div class="note-box" style="margin-top:10px">
+            <strong>What is wired:</strong> the browser loads the public Firebase web config (<code>app/firebase-config.js</code>) and initializes App Check (reCAPTCHA Enterprise), Firebase AI Logic (<code>firebase-vertexai</code> / Gemini Developer API with one-time App Check tokens) and a <strong>read-only</strong> Firestore snapshot at <code>pakeeza_copilot/public_status</code>. The snapshot is published by <code>tools/firebase_sync.py</code> using local <code>gcloud</code> admin OAuth; Firestore rules deny all client writes to that namespace and confine other collections to authenticated project clients.
+            <br/><strong>What is NOT exposed:</strong> no Gemini API key, service-account key or OAuth token ships in the client. The Firebase web API key is a public project identifier protected by API-target and HTTP-referrer restrictions.
+            <br/><strong>Billing-free scope:</strong> <code>the-lord-sea</code> has billing disabled, so Cloud Functions/Cloud Run/Vertex AI server endpoints are not used; browser Gemini goes through Firebase AI Logic, and the local Node server keeps <code>/api/explain</code> (AI federation) and <code>/api/verify</code> for local/self-hosted use. When Firebase AI is unavailable, the deterministic local analyst answers.
+          </div>
+        </div>
+      </div>`;
+  }
+
   // ---------- rendering: evidence & limits ----------
   function evidenceHtml() {
     const d = ds();
@@ -1225,6 +1453,8 @@
 
         ${chainPanel}
 
+        ${firebasePanelHtml()}
+
         <div class="panel">
           <div class="panel-head"><span class="panel-title">Provenance — source artifacts</span><span class="pill info">no private keys copied</span></div>
           <div class="panel-body">
@@ -1272,7 +1502,7 @@
             <div class="kv-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
               <div class="kv"><div class="k">1 · Real evidence pack + scale test</div><div class="v">Built by <code style="font-family:var(--mono)">data/build_dataset.py</code> from signed receipts, policy ledger, mTLS &amp; GhostLane logs. <code style="font-family:var(--mono)">data/scale_events.py</code> adds clearly-labelled synthetic load-test events (currently ${fmtInt(d.metrics.synthetic_events || 0)}) so the UI is exercised at ${fmtInt(d.metrics.events_total)} events; they are never counted as real proof.</div></div>
               <div class="kv"><div class="k">2 · Deterministic access logic</div><div class="v">Access Check compares device scopes against gateway route dependencies, and flags legacy logs that predate policy v2 — no model guessing involved. Synthetic events are excluded from historical-log conflicts.</div></div>
-              <div class="kv"><div class="k">3 · Gemini explanation layer</div><div class="v">Gemini receives the structured evidence + a strict system prompt: evidence only, label inferences and synthetic data, never claim MDM/TPM/mainnet. Offline mode falls back to a local analyst.</div></div>
+              <div class="kv"><div class="k">3 · Gemini explanation layer</div><div class="v">On the hosted site, Gemini runs in the browser via <strong>Firebase AI Logic</strong> with <strong>App Check</strong> (reCAPTCHA Enterprise, one-time tokens) — no Gemini API key ships in the client. The local Node server adds a provider-agnostic AI federation when self-hosted. Both receive the structured evidence + strict system prompt (evidence only, label inferences and synthetic data, never claim MDM/TPM/mainnet); the deterministic local analyst takes over offline or when live AI is unavailable.</div></div>
             </div>
           </div>
         </div>
@@ -1419,6 +1649,9 @@
         state.serverMode = j.mode === "gemini" || j.mode === "federation" ? "gemini" : "local-fallback";
       }
     } catch (_) { /* static hosting: local fallback */ }
+    // Firebase browser integration runs in parallel; any failure keeps the
+    // deterministic local analyst active.
+    initFirebase();
     render();
   }
 

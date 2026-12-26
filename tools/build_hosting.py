@@ -25,6 +25,7 @@ OUT = ROOT / "private-app" / "hosting"
 APP_FILES = [
     "index.html",
     "app.js",
+    "firebase-config.js",
     "styles.css",
     "manifest.webmanifest",
     "sw.js",

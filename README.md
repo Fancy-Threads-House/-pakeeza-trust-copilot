@@ -8,7 +8,7 @@ Built for **Cloud DevFest 2026 – Buildathon (Islamabad)** as a solo entry.
 
 **Public repo:** <https://github.com/Fancy-Threads-House/-pakeeza-trust-copilot>
 
-> **Status (26 Dec 2026):** the live app at <https://the-lord-sea.web.app/> (root path, no prototype prefix) serves the scaled **10,000-event** pack (20 real evidence events + 9,980 clearly-labelled synthetic load-test events) with pagination, scope filters, search, the evidence-chain panel and offline analyst. The repo adds a provider-agnostic **AI federation** (`Gemini → OpenAI-compatible → deterministic offline`, with timeout/retry/circuit breaker), an **offline evidence verifier** and SHA-256 **evidence chain** over the 20 real events, an MCP evidence server, and GitHub AI workflows. The **AI Studio Build step (public app), Play private-app upload and official submission still need the participant's own Google login/browser** — see [`docs/submission.md`](docs/submission.md), [`docs/ai-tools.md`](docs/ai-tools.md) and [`docs/architecture.md`](docs/architecture.md).
+> **Status (27 Dec 2026):** the live app at <https://the-lord-sea.web.app/> (root path, no prototype prefix) serves the scaled **10,000-event** pack (20 real evidence events + 9,980 clearly-labelled synthetic load-test events) with pagination, scope filters, search, the evidence-chain panel, deterministic local analyst and **Firebase integration**: browser Gemini via **Firebase AI Logic + App Check** (reCAPTCHA Enterprise, one-time tokens, no Gemini API key in the client) plus a read-only **Firestore** status snapshot (`pakeeza_copilot/public_status`) published from `gcloud` admin. The repo adds a provider-agnostic **AI federation** (`Gemini → OpenAI-compatible → deterministic offline`, with timeout/retry/circuit breaker), an **offline evidence verifier** and SHA-256 **evidence chain** over the 20 real events, an MCP evidence server, and GitHub AI workflows. The **AI Studio Build step (public app), Play private-app upload and official submission still need the participant's own Google login/browser** — see [`docs/submission.md`](docs/submission.md), [`docs/firebase.md`](docs/firebase.md), [`docs/ai-tools.md`](docs/ai-tools.md) and [`docs/architecture.md`](docs/architecture.md).
 
 ---
 
@@ -18,7 +18,7 @@ Built for **Cloud DevFest 2026 – Buildathon (Islamabad)** as a solo entry.
 |---|---|
 | **Trust Timeline** | Browse the 10,000-event pack with scope chips (**All events 10,000 · Real evidence 20 · Synthetic scale test 9,980**), decision/type filters, live search and 50-per-page pagination. Inspect per-type evidence fields, raw JSON, honesty notes and scope conflicts. Synthetic events are visibly badged and explained as load-test data only. Ask Trust Copilot about any event in English or Urdu. |
 | **Access Check** | Deterministically simulate an authorization check from the signed policy bundle v2 + the gateway route dependency map: device + route → `ALLOWED` / `DENIED` with the exact missing scope. Flags historical logs that conflict with current policy. Ask Copilot to explain the verdict. |
-| **Evidence & Limits** | See the devices, certificate fingerprints, Ed25519 policy verification, hash-chained ledger anchors, the mathematical evidence-chain panel (root/tip/dataset SHA-256 over the 20 real events), provenance, what is **real**, what is **NOT claimed**, and context signals that are not trust anchors. |
+| **Evidence & Limits** | See the devices, certificate fingerprints, Ed25519 policy verification, hash-chained ledger anchors, the mathematical evidence-chain panel (root/tip/dataset SHA-256 over the 20 real events), the **Firebase & Google Cloud integration** panel (App Check/AI Logic readiness + read-only Firestore snapshot), provenance, what is **real**, what is **NOT claimed**, and context signals that are not trust anchors. |
 
 ### Three demo moments
 
@@ -49,7 +49,7 @@ GEMINI_API_KEY='your-key' node server.mjs
 - **AI federation:** `POST /api/explain` tries configured live providers in order (Gemini, then any OpenAI-compatible endpoint) with per-call timeout, bounded retries and a circuit breaker. With `GEMINI_API_KEY` it calls Gemini (`gemini-2.5-flash` by default) with the strict system prompt in [`prompts/system-prompt.md`](prompts/system-prompt.md) and only the selected event/access context. If no provider is configured or all fail, it falls back to the deterministic local analyst and labels the route honestly.
 - **Health:** `GET /api/health` reports `{ ok, mode: "federation" | "local-fallback", model, federation }` without secrets.
 - **Offline verifier:** `GET /api/verify` recomputes the policy-ledger chain, policy-to-ledger binding and derived real-evidence chain; returns HTTP 500 if any check fails.
-- **Static hosting:** the same `app/` loads on Firebase Hosting at `/` with the offline analyst and `data/evidence-chain.json`; `/api/*` is only available from the Node server or an AI Studio backend.
+- **Static hosting (Firebase AI Logic):** the same `app/` loads on Firebase Hosting at `/`. In the browser it initializes **App Check** (reCAPTCHA Enterprise) + **Firebase AI Logic** (`gemini-3.5-flash-lite`, limited-use App Check tokens, no Gemini API key in the client) and reads a read-only Firestore status snapshot; if live AI is unavailable it falls back to the deterministic local analyst. `/api/*` is only available from the local Node server or an AI Studio backend. Details: [`docs/firebase.md`](docs/firebase.md).
 
 Useful checks / rebuilds:
 
@@ -122,7 +122,8 @@ pakeeza-trust-copilot/
 ├── app/
 │   ├── index.html                # installable PWA shell at /
 │   ├── styles.css
-│   ├── app.js                    # timeline (scope chips, search, 50/page), access simulator, local analyst, chain panel
+│   ├── app.js                    # timeline (scope chips, search, 50/page), access simulator, local analyst, Firebase AI/App Check, chain panel
+│   ├── firebase-config.js        # public Firebase web config (not secrets; API key is referrer/API-target restricted)
 │   ├── sw.js / manifest.webmanifest / icons/
 ├── server.mjs                    # zero-dependency static server + /api/explain (AI federation) + /api/verify
 ├── prompts/
@@ -136,6 +137,7 @@ pakeeza-trust-copilot/
 │   ├── verify.mjs                # offline verifier utility (exit 0/1, --json)
 │   ├── build_prompt.py           # embeds 20 real events + scale metadata into the spec
 │   ├── build_hosting.py          # assembles private-app/hosting/ for Firebase Hosting
+│   ├── firebase_sync.py          # publishes the read-only Firestore public_status snapshot via gcloud admin
 │   ├── validate_dataset.py       # schema + real/synthetic metric validation (CI)
 │   ├── write_assetlinks.py       # writes Digital Asset Links fingerprints
 │   └── ai/                       # evidence.mjs, federation.mjs (provider router), ask.mjs CLI, github-assist.mjs
@@ -147,9 +149,11 @@ pakeeza-trust-copilot/
 │   ├── assetlinks.json           # Digital Asset Links (upload key fingerprint live)
 │   ├── ads.txt                   # preserved existing site ads.txt
 │   └── twa/                      # Android TWA project (package com.fancythreadshouse.pakeezatrustcopilot)
-├── firebase.json / .firebaserc   # Firebase Hosting config for site the-lord-sea
+├── firebase.json / .firebaserc   # Firebase Hosting + Firestore rules config for the-lord-sea
+├── firebase/firestore.rules      # public read-only pakeeza_copilot namespace; other collections restricted
 ├── docs/
 │   ├── architecture.md           # faceless utility, AI federation, mathematical evidence chain + limits
+│   ├── firebase.md               # Firebase/gcloud integration: App Check, AI Logic, Firestore snapshot, verification + limits
 │   ├── research-alignment.md     # curated agentic-systems papers + synced OpenAIRE/DOI paper mapped to current state
 │   ├── ai-tools.md               # MCP, CLI, federation, verifier, Actions, Copilot
 │   ├── demo-script.md            # ~3 minute video/shooting script and checklist
@@ -168,9 +172,14 @@ The app is deployed as an installable PWA at **<https://the-lord-sea.web.app/>**
 Digital Asset Links at `/.well-known/assetlinks.json`. Legacy `/prototype` and
 `/prototype/**` URLs permanently redirect to `/`. Hosting serves the static UI with the
 scaled timeline (scope chips, filters, search, 50/page pagination), the chain manifest
-panel and deterministic local analyst fallback. Live federated AI answers and
-`/api/verify` need the local Node server or the AI Studio app (the `the-lord-sea`
-project has no billing, so Cloud Functions/Cloud Run are unavailable).
+panel and deterministic local analyst fallback. Browser answers use **Firebase AI Logic**
+(Gemini Developer API, model `gemini-3.5-flash-lite`) protected by **App Check**
+(reCAPTCHA Enterprise, limited-use tokens) — no Gemini API key ships in the client — and
+the Evidence & Limits panel reads a read-only **Firestore** snapshot published by
+`tools/firebase_sync.py` from `gcloud` admin. Server-side AI federation (`/api/explain`)
+and `/api/verify` still need the local Node server or the AI Studio app (the
+`the-lord-sea` project has no billing, so Cloud Functions/Cloud Run are unavailable).
+See [`docs/firebase.md`](docs/firebase.md) for the exact configuration, checks and limits.
 
 An Android Trusted Web Activity wrapper for **Google Play private apps** (Managed Google
 Play) lives in [`private-app/`](private-app/README.md). Upload, Play App Signing
@@ -203,9 +212,10 @@ See [`docs/ai-tools.md`](docs/ai-tools.md) for setup and verification details.
 - **GitHub Copilot coding agent**: `.github/workflows/copilot-setup-steps.yml` +
   `.github/copilot-instructions.md`; agent guidance in `AGENTS.md`, `GEMINI.md`,
   `CLAUDE.md`.
-- **App AI layers**: local `server.mjs` `/api/explain` proxy over the AI federation,
-  plus the AI Studio Build prompt with the grounded system prompt and offline local
-  analyst in the PWA.
+- **App AI layers**: hosted browser **Firebase AI Logic** (Gemini + App Check, no
+  client Gemini key), local `server.mjs` `/api/explain` proxy over the AI federation,
+  the deterministic offline local analyst in the PWA, plus the AI Studio Build prompt
+  with the grounded system prompt.
 
 The public web app is the reference implementation for development, recording and
 judge transparency — see [`docs/architecture.md`](docs/architecture.md) for the

@@ -1,4 +1,7 @@
 {
+  "firestore": {
+    "rules": "firebase/firestore.rules"
+  },
   "hosting": {
     "site": "the-lord-sea",
     "public": "private-app/hosting",

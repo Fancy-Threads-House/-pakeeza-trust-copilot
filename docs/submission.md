@@ -31,7 +31,7 @@ Last checked against the live official page: **25 Dec 2026** — <https://gdgclo
 
 ## Acceptance checks for the AI Studio build
 
-> The scaled reference implementation is live at <https://the-lord-sea.web.app/> (static PWA, 10,000-event pack). The AI Studio build embeds the 20 real events + `scale_test` metadata and generates the 9,980 synthetic load-test events client-side so the Build stays under Gemini's paste limit. If the AI Studio build bot struggles with the client-side generator, accept **at minimum** the 20 real events working correctly and mention the hosted reference app in the demo; do not let scale generation block submission.
+> The scaled reference implementation is live at <https://the-lord-sea.web.app/> (static PWA, 10,000-event pack) and now uses **Firebase AI Logic + App Check** for browser Gemini plus a read-only Firestore status snapshot (see [`firebase.md`](firebase.md)). The AI Studio build embeds the 20 real events + `scale_test` metadata and generates the 9,980 synthetic load-test events client-side so the Build stays under Gemini's paste limit. If the AI Studio build bot struggles with the client-side generator, accept **at minimum** the 20 real events working correctly and mention the hosted reference app in the demo; do not let scale generation block submission.
 
 - [ ] Timeline total is **10,000 events** = 20 real + 9,980 synthetic: 7-stat strip shows Total 10,000, Real evidence 20 · 16 verified, Real denied 1, Real warnings 3, Synthetic load-test 9,980, Policy v2, Devices 4.
 - [ ] Scope pills: **All events 10,000**, **Real evidence 20**, **Synthetic scale test 9,980**; filters/search respect the active scope; pagination is 50/page (`1–50 of 10,000 · page 1/200`) with working Prev/Next.
@@ -48,7 +48,7 @@ Last checked against the live official page: **25 Dec 2026** — <https://gdgclo
   3. "What is NOT claimed in this receipt?" → no MDM/enterprise enrollment, no TPM/HSM hardware-backed custody, no mainnet anchor.
   4. "Translate the verdict to Urdu." → concise Urdu answer.
   5. "Is this synthetic event real evidence?" (with a synthetic event selected) → NO — synthetic load-test data, deterministic scope-rule replay, not a gateway log or proof.
-- [ ] Evidence & Limits shows **What is real**, **What is NOT claimed**, devices, policy verification, ledger anchors, the evidence chain panel, provenance, context signals and the 3-step "How Trust Copilot works".
+- [ ] Evidence & Limits shows **What is real**, **What is NOT claimed**, devices, policy verification, ledger anchors, the evidence chain panel, the **Firebase & Google Cloud integration** panel (hosted reference: AI Logic/App Check ready + Firestore snapshot timestamp), provenance, context signals and the 3-step "How Trust Copilot works".
 - [ ] `/api/explain` context is capped (focus event + ≤40 relevant/recent events + `event_index_total`), not all 10,000 events.
 - [ ] No console errors; mobile width has no horizontal overflow.
 - [ ] No secret/API key appears in browser source or network responses.

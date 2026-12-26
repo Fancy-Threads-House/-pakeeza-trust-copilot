@@ -42,6 +42,7 @@ jobs:
         run: |
           node --check server.mjs
           node --check app/app.js
+          node --check app/firebase-config.js
           node --check app/sw.js
           node --check mcp/server.mjs
           node --check tools/ai/evidence.mjs
