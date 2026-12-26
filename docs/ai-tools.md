@@ -78,6 +78,11 @@ inference surface shared by the CLI and `server.mjs`:
 | `.github/workflows/ai-digest.yml` | weekly cron + manual | Optional | Generates a grounded digest JSON via `tools/ai/ask.mjs` and uploads it as an artifact (falls back to offline analyst without a key) |
 | `.github/workflows/copilot-setup-steps.yml` | manual / push of the file | No | Environment setup for the GitHub Copilot coding agent (Node 22, Python 3.12, syntax + dataset validation) |
 
+> These workflows run in a **SHA-256 Git repository**, so each one checks out the
+> commit with an inline `git init --object-format=sha256` + `git fetch` step
+> rather than `actions/checkout@v4` (which creates a SHA-1 repository and cannot
+> fetch from a SHA-256 remote).
+
 Enable AI triage/digests with one repository secret (never committed):
 
 1. GitHub repo → **Settings → Secrets and variables → Actions → New repository secret**
