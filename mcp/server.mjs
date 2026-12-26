@@ -182,8 +182,13 @@ async function handleRequest(msg) {
 const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
 let pending = 0;
 let closed = false;
+let exiting = false;
 function exitWhenDrained() {
-  if (closed && pending === 0) process.exit(0);
+  if (closed && pending === 0 && !exiting) {
+    exiting = true;
+    // Flush any queued JSON-RPC responses before exiting.
+    process.stdout.write("", () => process.exit(0));
+  }
 }
 rl.on("line", (line) => {
   const trimmed = line.trim();
