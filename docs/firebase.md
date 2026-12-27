@@ -34,11 +34,33 @@ read from the Firestore snapshot (publisher, timestamp, enabled GCP service
 count, service-account and IAM-binding counts, AI backend/model, policy/ledger
 verification flags, dataset SHA-256, chain tip).
 
+### Google Tag Manager (hosted analytics)
+
+The hosted PWA loads Google Tag Manager container **`GTM-TFJ2SGZB`**
+(account *Fancy Threads House*, container `www.fancythreadshouse.com`) from
+`app/index.html` (head script + `<noscript>` iframe). The live container script
+inspected on 27 Dec 2026 contains tags for GA4 **`G-01R1686R0J`** and Google
+Ads **`AW-18519978145`** (plus the container's built-in/consent setup). The
+Firebase measurement ID `G-Z0LKBXF7N8` is present in `app/firebase-config.js`
+and appears as a read-only external account link in the container permissions,
+but the live container currently has no tag sending to it.
+
+- The app code itself does not push custom `dataLayer` events or user
+  identifiers; what gets collected is controlled by the GTM container's tags.
+- Managing the container (adding/editing tags, e.g. a GA4 tag for
+  `G-Z0LKBXF7N8` or custom Pakeeza event triggers) requires the Tag Manager UI
+  or an OAuth token with Tag Manager scopes. The local `gcloud` user token does
+  not include Tag Manager/Analytics scopes, so container edits are not
+  automated here.
+- **Google tag gateway** is **not started / not configured** in the container;
+  it requires server-side gateway infrastructure and is not part of this
+  static Firebase Hosting setup.
+
 ## Google Cloud / Firebase configuration applied
 
 - **Hosting** deployed to `the-lord-sea` with the static bundle from
   `tools/build_hosting.py` (now includes `firebase-config.js` and service
-  worker cache `pakeeza-trust-copilot-v5`).
+  worker cache `pakeeza-trust-copilot-v6`).
 - **Firestore rules** deployed with
   `firebase deploy --only firestore:rules --project the-lord-sea`.
 - **App Check web provider**: `recaptchaEnterpriseConfig` on web app
