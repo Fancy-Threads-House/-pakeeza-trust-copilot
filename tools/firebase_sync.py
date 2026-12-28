@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import re
 import subprocess
 import sys
 import urllib.error
@@ -73,6 +74,7 @@ def build_snapshot() -> dict:
     web3_status = json.loads((ROOT / "data" / "web3" / "zk-status.json").read_text(encoding="utf-8"))
     monetization = json.loads((ROOT / "data" / "monetization" / "adagio-status.json").read_text(encoding="utf-8"))
     org_status = json.loads((ROOT / "data" / "governance" / "info-org-status.json").read_text(encoding="utf-8"))
+    supabase_status = json.loads((ROOT / "data" / "supabase" / "supabase-status.json").read_text(encoding="utf-8"))
     org = org_status.get("organization", {})
     org_summary = org_status.get("summary", {})
     org_admin = org_status.get("administrator_authority", {})
@@ -136,6 +138,43 @@ def build_snapshot() -> dict:
         raise RuntimeError("data/web3/zk-status.json offline verification is not passing; run npm run web3:status")
     if web3_mainnet.get("deployed") is not False or web3_mainnet.get("claimed") is not False:
         raise RuntimeError("refusing to publish: mainnet must remain deployed=false and claimed=false")
+    sup_schema = supabase_status.get("schema_info", {})
+    sup_integ = supabase_status.get("integration", {})
+    sup_lv = supabase_status.get("local_validation", {})
+    sup_records = supabase_status.get("records", {})
+    sup_analysis = supabase_status.get("platform_analysis", {})
+    sup_ds = sup_analysis.get("dataset", {})
+    if supabase_status.get("schema") != "pakeeza.supabase-status/v1":
+        raise RuntimeError("data/supabase/supabase-status.json schema must be pakeeza.supabase-status/v1")
+    if (
+        sup_schema.get("public_read_only") is not True
+        or sup_schema.get("table_count") != 10
+        or sup_schema.get("view_count") != 3
+        or sup_schema.get("public_select_policies") != 10
+        or sup_schema.get("write_policies_for_anon_authenticated") != 0
+    ):
+        raise RuntimeError("refusing to publish: Supabase schema must be 10 tables / 3 views / read-only RLS (10 select, 0 write policies)")
+    if (
+        sup_integ.get("secrets_stored") is not False
+        or sup_integ.get("client_write_access") is not False
+        or sup_integ.get("pwa_reads_supabase_directly") is not False
+        or sup_integ.get("write_requires_service_role_key") is not True
+        or sup_integ.get("local_validation_ok") is not True
+        or sup_lv.get("ok") is not True
+    ):
+        raise RuntimeError("refusing to publish: Supabase status must be locally validated, read-only and secret-free")
+    if (
+        sup_ds.get("events_total") != 10000
+        or sup_ds.get("real_events") != 20
+        or sup_ds.get("synthetic_events") != 9980
+        or sup_records.get("total_rows") != 10074
+    ):
+        raise RuntimeError("refusing to publish: Supabase records do not match the verified 10,000-event / 10,074-row counts")
+    if re.search(
+        r"PRIVATE KEY-----|eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|sb_(?:secret|publishable)_[A-Za-z0-9_-]{10,}|Bearer\s+[A-Za-z0-9._-]{16,}|ya29\.[A-Za-z0-9._-]{10,}",
+        json.dumps(supabase_status),
+    ):
+        raise RuntimeError("refusing to publish: Supabase status appears to contain key/token material")
     public = load_public_config()
 
     project = gcloud_json(["projects", "describe", PROJECT_ID])
@@ -266,6 +305,37 @@ def build_snapshot() -> dict:
         "org_org_policies_modified_by_sync": bool(org_summary.get("org_policies_modified_by_sync")),
         "org_no_secrets": bool(org_summary.get("no_secrets")),
         "org_checked_at": str(org_status.get("checked_at") or ""),
+        # Supabase/Postgres mirror + platform records analysis. Schema-ready and
+        # locally validated (PGlite); no hosted Supabase project is linked in this
+        # environment and no Supabase key/token/secret is written to Firestore.
+        "supabase_schema": str(supabase_status.get("schema") or ""),
+        "supabase_tables": int(sup_schema.get("table_count") or 0),
+        "supabase_views": int(sup_schema.get("view_count") or 0),
+        "supabase_total_rows": int(sup_records.get("total_rows") or 0),
+        "supabase_events_total": int(sup_ds.get("events_total") or 0),
+        "supabase_real_events": int(sup_ds.get("real_events") or 0),
+        "supabase_synthetic_events": int(sup_ds.get("synthetic_events") or 0),
+        "supabase_real_verified": int((sup_ds.get("real_by_decision") or {}).get("verified") or 0),
+        "supabase_real_denied": int((sup_ds.get("real_by_decision") or {}).get("denied") or 0),
+        "supabase_real_warning": int((sup_ds.get("real_by_decision") or {}).get("warning") or 0),
+        "supabase_synthetic_verified": int((sup_ds.get("synthetic_by_decision") or {}).get("verified") or 0),
+        "supabase_synthetic_denied": int((sup_ds.get("synthetic_by_decision") or {}).get("denied") or 0),
+        "supabase_rls_public_read_only": bool(sup_schema.get("public_read_only")),
+        "supabase_public_select_policies": int(sup_schema.get("public_select_policies") or 0),
+        "supabase_public_write_policies": int(sup_schema.get("write_policies_for_anon_authenticated") or 0),
+        "supabase_local_validation_ok": bool(sup_lv.get("ok")),
+        "supabase_local_validation_engine": str(sup_lv.get("engine") or ""),
+        "supabase_local_validation_checks": int(sup_lv.get("checks_passed") or 0),
+        "supabase_local_validation_checks_total": int(sup_lv.get("checks_total") or 0),
+        "supabase_local_validation_at": str(sup_lv.get("validated_at") or ""),
+        "supabase_migration_sha256": str(sup_schema.get("migration_sha256") or ""),
+        "supabase_hosted_project_provisioned": bool(supabase_status.get("project", {}).get("hosted_project_provisioned")),
+        "supabase_hosted_push_performed": bool(supabase_status.get("project", {}).get("hosted_push_performed")),
+        "supabase_pwa_reads_supabase_directly": bool(sup_integ.get("pwa_reads_supabase_directly")),
+        "supabase_client_write_access": bool(sup_integ.get("client_write_access")),
+        "supabase_write_requires_service_role_key": bool(sup_integ.get("write_requires_service_role_key")),
+        "supabase_secrets_stored": bool(sup_integ.get("secrets_stored")),
+        "supabase_checked_at": str(supabase_status.get("checked_at") or ""),
         "published_at": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
         "publisher": "tools/firebase_sync.py (gcloud admin)",
     }

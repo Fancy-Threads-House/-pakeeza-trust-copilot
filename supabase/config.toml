@@ -1,0 +1,34 @@
+# Supabase CLI project configuration for Pakeeza Trust Copilot.
+# Link a hosted project with: supabase link --project-ref <your-project-ref>
+# Push the schema with:       supabase db push
+# Apply data with:            SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... node tools/supabase_sync.mjs --push --live --write
+# No keys or secrets belong in this file.
+
+project_id = "pakeeza-trust-copilot"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[studio]
+enabled = true
+port = 54323
+api_url = "http://127.0.0.1"
+
+[auth]
+enabled = true
+site_url = "https://the-lord-sea.web.app"
+additional_redirect_urls = ["https://the-lord-sea.web.app"]
+jwt_expiry = 3600
+enable_signup = false
+
+[storage]
+enabled = false

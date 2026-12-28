@@ -45,6 +45,14 @@
       data: null,
       error: null,
     },
+    // Supabase/Postgres mirror + platform records analysis status (schema-ready,
+    // locally validated; no Supabase key ships to the client and the app reads
+    // the static status JSON rather than querying Supabase directly).
+    supabase: {
+      status: "idle",
+      data: null,
+      error: null,
+    },
     // Firebase browser integration: App Check (reCAPTCHA Enterprise), Firebase AI
     // Logic (Gemini Developer API, one-time App Check tokens) and the read-only
     // Firestore public status snapshot. All fields are non-secret.
@@ -729,6 +737,24 @@
     render();
   }
 
+  // ---------- Supabase/Postgres mirror + platform records analysis (no secrets) ----------
+  async function initSupabase() {
+    state.supabase.status = "loading";
+    try {
+      const res = await fetch("/data/supabase/supabase-status.json", { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const doc = await res.json();
+      if (!doc || doc.schema !== "pakeeza.supabase-status/v1") throw new Error("unexpected Supabase status schema");
+      state.supabase.data = doc;
+      state.supabase.status = "ready";
+      state.supabase.error = null;
+    } catch (err) {
+      state.supabase.status = "error";
+      state.supabase.error = String(err?.message || err);
+    }
+    render();
+  }
+
   async function runWeb3Offline() {
     const w = state.web3;
     const w3 = W3();
@@ -1255,6 +1281,7 @@
     "Web3/ZK layer: Ethereum Sepolia TESTNET ONLY (chainId 11155111), stored in data/web3 and the Web3 & ZK tab; mainnet is NOT deployed and NOT claimed. Cite exact verifier/anchor token IDs/tx hashes/Merkle root from the web3_zk context or say not in evidence. No TPM/HSM/KMS custody and no independent audit; the Groth16 pairing check runs on the deployed verifier via read-only eth_call, not in the browser.",
     "Monetization/Adagio sync: org 1959 / publisher pub-1841947605974196, 14 connected bidding partners from the Darogha UI export. ads.txt is live at /ads.txt and matches the local SHA-256, but NO Adagio/Prebid ad tag or slot is installed in this PWA and NO revenue, fill rate or impressions are claimed. Partner seat API returns 403; whitelisting status is read only from ads.txt comments. pakeeza.io and js.adagio.io do not resolve; Adkernel and Admatic have no ads.txt lines yet.",
     "Google Cloud organization authority: info-org (organizations/125155450397) is read-only metadata from data/governance/info-org-status.json. Both user:info@fancythreadshouse.com and user:faysaljahangir666@gmail.com hold roles/resourcemanager.organizationAdmin at the org; 14 org-level permissions each were confirmed via read-only testIamPermissions (no IAM changed). The org has 1 folder (deploy-666, 0 projects), 8 projects (including the-lord-sea #274550704572), 8 org policies (7 enforced, 1 reset to default), org-governance-manager@the-lord-sea.iam.gserviceaccount.com as orgpolicy.policyAdmin with 0 user-managed keys, and 0 visible billing accounts. orgpolicy.googleapis.com was enabled once on the-lord-sea during setup; the sync and snapshot are read-only. Organization Administrator does NOT grant Workspace/Chrome Admin, Tag Manager, Adagio, billing or mainnet access.",
+    "Supabase/Postgres mirror and platform records analysis: data/supabase/supabase-status.json records a 10-table / 3-view schema (10,074 rows: 10,000 events = 20 real + 9,980 synthetic, 2 policy ledger entries, 4 devices, 5 routes, 20 deterministic access simulations, 8 Sepolia testnet artifacts, 14 Adagio partners, 8 info-org projects, 8 org policies, 5 snapshots) with RLS public read-only (anon/authenticated SELECT only, 0 write policies; writes require the server-side service_role key). The migration + seed were validated locally against PGlite (PostgreSQL 19 WASM); no hosted Supabase project is linked in this environment (hosted_project_provisioned=false), no Supabase key is stored or shipped to the PWA, and the PWA reads the static status JSON rather than querying Supabase directly. Local Postgres validation is not a hosted Supabase test. Synthetic events stay synthetic=true/trust_anchor=false and are excluded from real-evidence views.",
     "Legacy caveat: mTLS log entries before 2026-12-24T00:42:11Z predate signed policy bundle v2; flag them as historical and evaluate current authorization against the current bundle. saddar-device-01's 2026-12-21 GET /fleet/summary log conflicts with its current scopes (health:read, telemetry:write — missing fleet:read). Synthetic events are excluded from historical-log conflict checks.",
     "Access checks: compare the device's scopes with the route's required_scope and role/actions with required_action. State ALLOWED or DENIED first, then the exact missing scope if denied.",
     "Style: concise; lead with a one-line verdict, then 2-4 bullets of evidence, then a short caveat if needed. No markdown tables. If asked in Urdu (or with 'Urdu'), answer in Urdu; otherwise English.",
@@ -2234,6 +2261,67 @@
       </div>`;
   }
 
+  // ---------- rendering: Supabase/Postgres mirror + platform records analysis ----------
+  function supabasePanelHtml() {
+    const s = state.supabase;
+    const doc = s.data;
+    const loading = s.status === "loading" || s.status === "idle";
+    const pill = doc
+      ? `<span class="pill ${doc.schema_info?.public_read_only === true && doc.local_validation?.ok === true ? "ok" : "warn"}">schema-ready · hosted ${doc.project?.hosted_project_provisioned === true ? "linked" : "not provisioned"}</span>`
+      : `<span class="pill ${s.status === "error" ? "warn" : "info"}">${loading ? "loading…" : "unavailable"}</span>`;
+    if (!doc) {
+      return `
+        <div class="panel span-2">
+          <div class="panel-head"><span class="panel-title">Supabase / Postgres mirror &amp; platform records analysis</span>${pill}</div>
+          <div class="panel-body"><div class="note-box">${s.status === "error" ? `Supabase status not loaded: ${esc(s.error || "unknown error")}.` : "Loading Supabase schema status and the platform records analysis…"}</div></div>
+        </div>`;
+    }
+    const si = doc.schema_info || {};
+    const rec = doc.records || {};
+    const proj = doc.project || {};
+    const integ = doc.integration || {};
+    const lv = doc.local_validation || {};
+    const live = doc.live || {};
+    const a = doc.platform_analysis || {};
+    const ds = a.dataset || {};
+    const chain = a.integrity || {};
+    const acc = a.access || {};
+    const w3 = a.web3_zk || {};
+    const ad = a.monetization_adagio || {};
+    const org = a.governance_info_org || {};
+    const tablesText = (rec.tables || []).map((t) => `${t.name} ${fmtInt(t.rows)}`).join(" · ");
+    const blockers = (doc.blockers || []).map((b) => `<li>${esc(b)}</li>`).join("");
+    return `
+      <div class="panel span-2">
+        <div class="panel-head"><span class="panel-title">Supabase / Postgres mirror &amp; platform records analysis</span>${pill}</div>
+        <div class="panel-body">
+          <div class="kv-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+            ${kv("Mirror shape", `${si.table_count ?? "—"} tables · ${si.view_count ?? "—"} views · ${fmtInt(rec.total_rows || 0)} rows`)}
+            ${kv("Row-level security", `${si.public_read_only === true ? "public read-only" : "review"} · ${si.public_select_policies ?? "—"} SELECT policies · ${si.write_policies_for_anon_authenticated ?? "—"} public write policies`, true)}
+            ${kv("Local Postgres validation", lv.ok === true ? `PASS ${lv.checks_passed ?? "—"}/${lv.checks_total ?? "—"} · PGlite (PostgreSQL 19 WASM)` : "not validated")}
+            ${kv("Hosted Supabase project", `${proj.hosted_project_provisioned === true ? "linked" : "NOT provisioned"} · push ${proj.hosted_push_performed === true ? "performed" : "not performed"}`)}
+            ${kv("Write model", `service_role only · client write=${integ.client_write_access === true} · key in client=false`)}
+            ${kv("Migration SHA-256", shortHash(si.migration_sha256, 24), true)}
+            ${kv("Events (records)", `${fmtInt(ds.events_total || 0)} = ${fmtInt(ds.real_events || 0)} real (${ds.real_by_decision?.verified ?? "—"} verified, ${ds.real_by_decision?.denied ?? "—"} denied, ${ds.real_by_decision?.warning ?? "—"} warning) + ${fmtInt(ds.synthetic_events || 0)} synthetic (${fmtInt(ds.synthetic_by_decision?.verified || 0)} simulated verified, ${fmtInt(ds.synthetic_by_decision?.denied || 0)} simulated denied)`, true)}
+            ${kv("Data quality", `${ds.duplicate_ids ?? "—"} duplicate IDs · ${ds.missing_required_fields ?? "—"} missing fields · ${ds.invalid_timestamps ?? "—"} invalid timestamps · ${ds.synthetic_label_mismatches ?? "—"} label mismatches`)}
+            ${kv("Integrity", `verifier ${chain.verifier_checks_passed ?? "—"}/${chain.verifier_checks_total ?? "—"} · ledger ${chain.ledger_entries ?? "—"} entries valid=${chain.ledger_chain_valid === true} · chain ${chain.chain_event_count ?? "—"} real links`)}
+            ${kv("Access simulation", `${acc.devices ?? "—"} devices × ${acc.routes ?? "—"} routes = ${acc.simulations ?? "—"} (${acc.allowed ?? "—"} ALLOWED / ${acc.denied ?? "—"} DENIED) · legacy conflicts ${acc.legacy_conflict_count ?? "—"}`)}
+            ${kv("Web3/ZK (testnet)", `${w3.network || "—"} chain ${w3.chain_id ?? "—"} · offline ${w3.offline_checks_passed ?? "—"}/${w3.offline_checks_total ?? "—"} · mainnet NOT deployed/claimed`)}
+            ${kv("Adagio (read-only)", `org ${ad.organization_id ?? "—"} · ${ad.partners_total ?? "—"} partners (${ad.partners_active_ads_txt ?? "—"} active) · no ad tag in PWA · no revenue claimed`)}
+            ${kv("Google Cloud org", `${org.display_name || "info-org"} (${org.organization_id ?? "—"}) · ${org.org_admin_principals ?? "—"} admins × ${org.permissions_per_probe ?? "—"} permissions · ${org.projects ?? "—"} projects · ${org.org_policies ?? "—"} policies · ${org.billing_accounts_visible ?? "—"} billing accounts`, true)}
+            ${kv("Synthetic separation", `real trust anchors ${ds.real_trust_anchors ?? "—"} · synthetic trust anchors ${ds.synthetic_trust_anchors ?? "—"} · legacy mTLS predating policy v2 ${ds.legacy_mtls_predating_policy_v2 ?? "—"}/${ds.real_mtls_logs ?? "—"}`)}
+            ${kv("Snapshot", `${doc.schema || "—"} · ${doc.checked_at || "—"}`, true)}
+          </div>
+          <div class="note-box" style="margin-top:10px"><strong>Rows per table:</strong> <span style="font-family:var(--mono);font-size:11px">${esc(tablesText)}</span></div>
+          <div class="note-box warn" style="margin-top:10px">
+            <strong>Read-only and honest:</strong> the Supabase/Postgres schema (<code>supabase/migrations/20261228000000_pakeeza_platform.sql</code>, ${si.table_count ?? "—"} tables + ${si.view_count ?? "—"} views) and generated seed SQL were executed locally against <strong>PGlite</strong> (PostgreSQL 19 WASM) with RLS verified: <code>anon</code>/<code>authenticated</code> can SELECT only, writes are denied, and <code>service_role</code> writes work; this is <strong>not</strong> a hosted Supabase test. <strong>No hosted Supabase project is linked here</strong> (no SUPABASE_URL / anon / service-role key in the environment), no Supabase key is stored in the repo, status JSON or Firestore, and this PWA reads the static <code>/data/supabase/supabase-status.json</code> rather than querying Supabase directly. Supabase Auth/Storage/Realtime are not configured. ${live.configured === true ? "" : "Live Supabase probe: not configured. "}Synthetic events remain <code>synthetic: true</code> / <code>trust_anchor: false</code> and are excluded from real-evidence views; Web3 remains Sepolia testnet only; Adagio installs no ad tags and claims no revenue; info-org is a read-only snapshot.
+          </div>
+          ${blockers ? `<div class="note-box" style="margin-top:10px"><strong>Blockers (see docs/supabase.md):</strong><ul class="list-plain" style="margin-top:6px">${blockers}</ul></div>` : ""}
+          <div class="note-box" style="margin-top:10px"><strong>Limits:</strong> ${(doc.limits || []).map((x) => esc(x)).join(" ")}</div>
+        </div>
+      </div>`;
+  }
+
   // ---------- rendering: evidence & limits ----------
   function evidenceHtml() {
     const d = ds();
@@ -2341,6 +2429,8 @@
         ${governancePanelHtml()}
 
         ${monetizationPanelHtml()}
+
+        ${supabasePanelHtml()}
 
         <div class="panel">
           <div class="panel-head"><span class="panel-title">Provenance — source artifacts</span><span class="pill info">no private keys copied</span></div>
@@ -2555,6 +2645,7 @@
     initWeb3();
     initMonetization();
     initGovernance();
+    initSupabase();
     render();
   }
 

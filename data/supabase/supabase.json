@@ -1,0 +1,42 @@
+{
+  "schema": "pakeeza.supabase-config/v1",
+  "schema_files": {
+    "config_path": "supabase/config.toml",
+    "migration_path": "supabase/migrations/20261228000000_pakeeza_platform.sql"
+  },
+  "project": {
+    "name": "pakeeza-trust-copilot",
+    "hosted_url_env": "SUPABASE_URL",
+    "anon_key_env": "SUPABASE_ANON_KEY",
+    "service_role_key_env": "SUPABASE_SERVICE_ROLE_KEY",
+    "note": "Hosted project URL/keys are read from environment variables at runtime only. No key, JWT or secret is stored in this repository, the status snapshot or Firestore. Without SUPABASE_URL and keys the integration stays schema-ready + locally Postgres-validated but hosted_project_provisioned=false."
+  },
+  "tables": [
+    { "name": "evidence_events", "expected_rows": 10000, "primary_key": ["id"], "public_read": true, "rls": true, "notes": "20 real + 9,980 synthetic (synthetic=true, trust_anchor=false)" },
+    { "name": "policy_ledger", "expected_rows": 2, "primary_key": ["entry_sequence"], "public_read": true, "rls": true },
+    { "name": "devices", "expected_rows": 4, "primary_key": ["cn"], "public_read": true, "rls": true },
+    { "name": "access_matrix", "expected_rows": 5, "primary_key": ["route"], "public_read": true, "rls": true },
+    { "name": "access_simulations", "expected_rows": 20, "primary_key": ["device_cn", "route"], "public_read": true, "rls": true },
+    { "name": "web3_artifacts", "expected_rows": 8, "primary_key": ["name"], "public_read": true, "rls": true, "notes": "Ethereum Sepolia testnet only; mainnet not deployed/claimed" },
+    { "name": "adagio_partners", "expected_rows": 14, "primary_key": ["seat_id"], "public_read": true, "rls": true, "notes": "Read-only metadata; no ad tags in PWA, no revenue claimed" },
+    { "name": "org_projects", "expected_rows": 8, "primary_key": ["project_id"], "public_read": true, "rls": true },
+    { "name": "org_policies", "expected_rows": 8, "primary_key": ["constraint_name"], "public_read": true, "rls": true },
+    { "name": "platform_snapshots", "expected_rows": 5, "primary_key": ["id"], "public_read": true, "rls": true }
+  ],
+  "views": ["real_evidence_events", "synthetic_scale_events", "platform_counts"],
+  "rls": {
+    "enabled_on_all_tables": true,
+    "public_select_policies": 10,
+    "public_write_policies": 0,
+    "write_roles": ["service_role"],
+    "note": "anon + authenticated are granted SELECT only on public tables/views; all INSERT/UPDATE/DELETE require the server-side service_role key."
+  },
+  "snapshots": [
+    "evidence_chain",
+    "web3_zk",
+    "adagio_status",
+    "info_org_status",
+    "platform_analysis"
+  ],
+  "expected_total_rows": 10074
+}

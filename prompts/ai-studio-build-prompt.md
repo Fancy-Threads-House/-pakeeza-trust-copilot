@@ -340,6 +340,19 @@ A 2-column responsive grid of cards:
     org 1959 / publisher `pub-1841947605974196`, 14 bidding partners, live
     `ads.txt` check and limits; no ad tag/Prebid slot is installed in the PWA
     and no revenue/fill/impressions are claimed.
+11. **Supabase / Postgres mirror & platform records analysis** (full width,
+    optional if `/data/supabase/supabase-status.json` is served) — read-only
+    panel backed by `data/supabase/supabase-status.json`: 10 tables + 3 views,
+    10,074 rows (10,000 events = 20 real + 9,980 synthetic, 2 policy ledger
+    entries, 4 devices, 5 routes, 20 access simulations, 8 Sepolia testnet
+    artifacts, 14 Adagio partners, 8 info-org projects, 8 org policies, 5
+    snapshots), RLS public read-only (anon/authenticated SELECT only, 0 write
+    policies, writes require server-side `service_role` key), local Postgres
+    validation PASS (12/12 on PGlite, not a hosted Supabase test), and
+    `hosted_project_provisioned=false` — no hosted Supabase project is linked
+    in this environment, no Supabase key is stored or shipped to the client,
+    and the PWA reads the static status JSON rather than querying Supabase
+    directly. The prompt itself needs no Supabase client.
 
 ## 7. Server route — POST `/api/explain`
 - Runs server-side only. Use the Gemini API with the AI Studio-injected
@@ -463,6 +476,39 @@ cryptographically authorized device actions.
       Adagio dashboard access, Play Console, billing accounts, KMS/HSM custody
       or mainnet access. Never claim IAM/org policies were changed by the sync
       or that org admin is a security audit.
+
+12. **Supabase/Postgres mirror and platform records analysis (no hosted project
+    linked here).** Local metadata in `data/supabase/supabase-status.json`
+    records a schema-ready mirror + full records analysis and is shown in the
+    Evidence & Limits tab.
+    - Schema: 10 tables + 3 views in
+      `supabase/migrations/20261228000000_pakeeza_platform.sql`; 10,074 rows
+      total = 10,000 events (20 real + 9,980 synthetic, synthetic events stay
+      `synthetic: true` / `trust_anchor: false` and are excluded from
+      `real_evidence_events`), 2 policy ledger entries, 4 devices, 5 routes,
+      20 deterministic access simulations (10 ALLOWED / 10 DENIED, 1 legacy
+      conflict), 8 Sepolia testnet Web3 artifacts, 14 Adagio partners, 8
+      info-org projects, 8 org policies, 5 snapshots.
+    - RLS: `anon` and `authenticated` get SELECT only (10 SELECT policies, 0
+      write policies); writes require the server-side `service_role` key.
+    - Validation: migration + seed SQL were executed locally against PGlite
+      (PostgreSQL 19 WASM): 12/12 checks pass (idempotent apply, row counts,
+      views, anon/authenticated write denial, `service_role` write, synthetic
+      constraints). This is **not** a hosted Supabase test.
+    - **No hosted Supabase project is linked here** (`hosted_project_provisioned:
+      false`); there are no Supabase URL/keys in the environment or repo, no
+      Supabase key or token is stored in the snapshot/Firestore/client, and the
+      PWA reads the static `/data/supabase/supabase-status.json` rather than
+      querying Supabase directly. Supabase Auth/Storage/Realtime are not
+      configured. Never claim a live Supabase deployment, database write or
+      hosted RLS test.
+    - Records analysis facts: 0 duplicate IDs, missing fields, invalid
+      timestamps or synthetic-label violations; verifier 24/24 checks,
+      evidence chain over 20 real events (`aa8fc849fa2709a9…`); 7 real trust
+      anchors; 10 real mTLS logs, 8 predating policy bundle v2; Web3 is Sepolia
+      testnet only (mainnet not deployed/claimed); Adagio has no ad tags in the
+      PWA and claims no revenue; info-org snapshot is read-only with 0 visible
+      billing accounts.
 ```
 
 ## 9. Quality bar / acceptance tests

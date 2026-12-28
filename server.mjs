@@ -10,7 +10,8 @@
  *   /api/web3/verify        GET -> Web3/ZK artifact verification (offline; ?live=1 adds read-only Sepolia RPC)
  *   /data/monetization/*    Adagio org 1959 / bidding-partner sync status (read-only metadata, no secrets)
  *   /data/governance/*      Google Cloud organization info-org administrator-authority snapshot (read-only)
- *   /api/health             GET -> live federation/fallback + Web3/ZK + Adagio + info-org sync status (no secrets)
+ *   /data/supabase/*        Supabase/Postgres mirror schema + platform records analysis status (no secrets)
+ *   /api/health             GET -> live federation/fallback + Web3/ZK + Adagio + info-org + Supabase status (no secrets)
  *
  * Run:
  *   GEMINI_API_KEY=... node server.mjs
@@ -78,6 +79,7 @@ const ROUTES = new Map([
   ["/data/monetization/adagio-partners.json", path.join(__dirname, "data", "monetization", "adagio-partners.json")],
   ["/data/governance/info-org-status.json", path.join(__dirname, "data", "governance", "info-org-status.json")],
   ["/data/governance/info-org.json", path.join(__dirname, "data", "governance", "info-org.json")],
+  ["/data/supabase/supabase-status.json", path.join(__dirname, "data", "supabase", "supabase-status.json")],
   ["/.well-known/assetlinks.json", path.join(__dirname, "private-app", "assetlinks.json")],
   ["/ads.txt", path.join(__dirname, "private-app", "ads.txt")],
 ]);
@@ -174,6 +176,47 @@ function getOrganizationHealth() {
   return orgHealthPromise;
 }
 
+let supabaseHealthPromise = null;
+function getSupabaseHealth() {
+  if (!supabaseHealthPromise) {
+    supabaseHealthPromise = readFile(path.join(__dirname, "data", "supabase", "supabase-status.json"), "utf8")
+      .then((raw) => {
+        const doc = JSON.parse(raw);
+        const si = doc.schema_info || {};
+        const rec = doc.records || {};
+        const integ = doc.integration || {};
+        const proj = doc.project || {};
+        const ds = doc.platform_analysis?.dataset || {};
+        const lv = doc.local_validation || {};
+        return {
+          schema: doc.schema || null,
+          schema_ready: si.public_read_only === true && si.table_count === 10 && si.view_count === 3,
+          tables: si.table_count ?? null,
+          views: si.view_count ?? null,
+          total_rows: rec.total_rows ?? null,
+          events_total: ds.events_total ?? null,
+          real_events: ds.real_events ?? null,
+          synthetic_events: ds.synthetic_events ?? null,
+          rls_public_read_only: si.public_read_only === true,
+          public_select_policies: si.public_select_policies ?? null,
+          public_write_policies: si.write_policies_for_anon_authenticated ?? null,
+          local_validation_ok: lv.ok === true,
+          local_validation_engine: lv.engine || null,
+          migration_sha256: si.migration_sha256 || null,
+          hosted_project_provisioned: proj.hosted_project_provisioned === true,
+          hosted_push_performed: proj.hosted_push_performed === true,
+          pwa_reads_supabase_directly: integ.pwa_reads_supabase_directly === true,
+          client_write_access: integ.client_write_access === true,
+          write_requires_service_role_key: integ.write_requires_service_role_key === true,
+          secrets_stored: integ.secrets_stored === true,
+          checked_at: doc.checked_at || null,
+        };
+      })
+      .catch((err) => ({ error: String(err?.message || err) }));
+  }
+  return supabaseHealthPromise;
+}
+
 function sendJson(res, status, obj) {
   const body = JSON.stringify(obj);
   res.writeHead(status, {
@@ -215,6 +258,7 @@ const server = http.createServer(async (req, res) => {
       const web3 = await getWeb3Health();
       const monetization = await getMonetizationHealth();
       const organization = await getOrganizationHealth();
+      const supabase = await getSupabaseHealth();
       return sendJson(res, 200, {
         ok: true,
         mode: status.live ? "federation" : "local-fallback",
@@ -223,6 +267,7 @@ const server = http.createServer(async (req, res) => {
         web3,
         monetization,
         organization,
+        supabase,
       });
     }
 

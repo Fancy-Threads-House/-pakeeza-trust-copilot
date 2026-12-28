@@ -107,8 +107,8 @@ against `https://sepolia.gateway.tenderly.co`):**
 | --- | --- |
 | CLI verifier | `node tools/web3_zk.mjs --check` (offline), `--live`, `--json`, `--write`, `--rpc <url>`; see `npm run web3:check`, `web3:live`, `web3:status`. |
 | Local Node server | `GET /api/web3/verify` (offline) and `GET /api/web3/verify?live=1`; `GET /api/health` includes a `web3` status block. |
-| MCP server | tool `pakeeza_verify_web3_zk` (`{ live?: boolean }`, default offline). MCP now exposes 8 tools (Web3/ZK + `pakeeza_adagio_status` for the read-only Adagio org/partner sync + `pakeeza_info_org_status` for the read-only Google Cloud `info-org` authority snapshot). |
-| Hosted PWA | `https://the-lord-sea.web.app/` → **Web3 & ZK** tab; static artifacts under `/data/web3/*` and `/web3-zk.js`; service worker cache `pakeeza-trust-copilot-v8`. |
+| MCP server | tool `pakeeza_verify_web3_zk` (`{ live?: boolean }`, default offline). MCP exposes 9 tools (Web3/ZK + `pakeeza_adagio_status` for the read-only Adagio org/partner sync + `pakeeza_info_org_status` for the read-only Google Cloud `info-org` authority snapshot + `pakeeza_supabase_status` for the schema-ready read-only Supabase/Postgres mirror and platform records analysis). |
+| Hosted PWA | `https://the-lord-sea.web.app/` → **Web3 & ZK** tab; static artifacts under `/data/web3/*` and `/web3-zk.js`; service worker cache `pakeeza-trust-copilot-v9`. |
 | Firestore snapshot | `pakeeza_copilot/public_status` includes `web3_*` fields (network, chain id, offline/live check counts, verifier address, proof hashes, anchor tokens/txs, Merkle root, mainnet `deployed=false` / `claimed=false`). |
 | Cloudflare Worker | [`cloudflare/worker.mjs`](../cloudflare/worker.mjs) + `wrangler.toml` — **NOT DEPLOYED** (see [`cloudflare/README.md`](../cloudflare/README.md)). |
 

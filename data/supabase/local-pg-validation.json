@@ -1,0 +1,137 @@
+{
+  "schema": "pakeeza.supabase-local-pg-validation/v1",
+  "validated_at": "2026-12-28T13:04:51Z",
+  "engine": "PGlite 0.6.4 (PostgreSQL 19 WASM) — local Postgres-compatible engine, NOT a hosted Supabase project",
+  "ok": true,
+  "checks_total": 12,
+  "checks_passed": 12,
+  "migration_path": "supabase/migrations/20261228000000_pakeeza_platform.sql",
+  "migration_sha256": "f28432e86d120612a9109a6f074a84abcaade76c7a93fb7feca8187cbd62bc52",
+  "seed_sql_sha256": "97ab5c8d409c385ec5847d057c71e8a79a017e68f7be480eb457a42ece5a637b",
+  "seed_sql_bytes": 9131115,
+  "seed_sql_rows": 10074,
+  "row_counts": {
+    "evidence_events": 10000,
+    "policy_ledger": 2,
+    "devices": 4,
+    "access_matrix": 5,
+    "access_simulations": 20,
+    "web3_artifacts": 8,
+    "adagio_partners": 14,
+    "org_projects": 8,
+    "org_policies": 8,
+    "platform_snapshots": 5
+  },
+  "views_expected": {
+    "real_evidence_events": 20,
+    "synthetic_scale_events": 9980,
+    "platform_counts": {
+      "evidence_events_total": 10000,
+      "real_events": 20,
+      "synthetic_events": 9980,
+      "real_verified": 16,
+      "real_denied": 1,
+      "real_warning": 3,
+      "synthetic_verified": 6178,
+      "synthetic_denied": 3802,
+      "real_trust_anchors": 7,
+      "synthetic_trust_anchors": 0,
+      "real_mtls_logs": 10,
+      "legacy_mtls_predating_policy_v2": 8,
+      "devices_total": 4,
+      "routes_total": 5,
+      "access_simulations_total": 20,
+      "access_allowed": 10,
+      "access_denied": 10,
+      "policy_ledger_entries": 2,
+      "policy_sequence": 2,
+      "web3_artifacts_total": 8,
+      "adagio_partners_total": 14,
+      "adagio_partners_active_ads_txt": 5,
+      "adagio_partners_pending_whitelisting": 7,
+      "adagio_partners_not_listed": 2,
+      "org_projects_total": 8,
+      "org_policies_total": 8,
+      "org_policies_enforced": 7,
+      "org_policies_reset_to_default": 1,
+      "platform_snapshots_total": 5
+    }
+  },
+  "rls": {
+    "anon_select_ok": true,
+    "anon_insert_denied": true,
+    "anon_update_denied": true,
+    "anon_delete_denied": true,
+    "authenticated_select_ok": true,
+    "authenticated_insert_denied": true,
+    "authenticated_delete_denied": true,
+    "service_role_write_ok": true
+  },
+  "checks": [
+    {
+      "id": "migration.executes_and_is_idempotent",
+      "ok": true,
+      "detail": "10 tables after 1st and 2nd apply (10)"
+    },
+    {
+      "id": "migration.views_created",
+      "ok": true,
+      "detail": "3 views"
+    },
+    {
+      "id": "migration.rls_enabled_all_tables",
+      "ok": true,
+      "detail": "10/10 tables with RLS"
+    },
+    {
+      "id": "migration.policies_select_only",
+      "ok": true,
+      "detail": "10 policies, cmds=SELECT"
+    },
+    {
+      "id": "seed.executes_and_is_idempotent",
+      "ok": true,
+      "detail": "row counts match expected (10074 total) after double apply"
+    },
+    {
+      "id": "views.real_vs_synthetic_counts",
+      "ok": true,
+      "detail": "real_evidence_events=20, synthetic_scale_events=9980"
+    },
+    {
+      "id": "views.platform_counts_match_analysis",
+      "ok": true,
+      "detail": "29 aggregate fields match computed analysis"
+    },
+    {
+      "id": "data.synthetic_invariants",
+      "ok": true,
+      "detail": "synthetic trust anchors=0, label mismatches=0"
+    },
+    {
+      "id": "rls.anon_read_only",
+      "ok": true,
+      "detail": "select ok, insert/update/delete denied (permission denied for table evidence_events)"
+    },
+    {
+      "id": "rls.authenticated_read_only",
+      "ok": true,
+      "detail": "select ok, insert/delete denied"
+    },
+    {
+      "id": "rls.service_role_can_write",
+      "ok": true,
+      "detail": "insert/update/delete ok, invalid synthetic trust_anchor rejected, final rows=10000"
+    },
+    {
+      "id": "data.constraints_enforced",
+      "ok": true,
+      "detail": "synthetic=true + trust_anchor=true rejected by check constraint"
+    }
+  ],
+  "limitations": [
+    "Executed against PGlite (PostgreSQL 19 compiled to WASM) locally, not against a hosted Supabase project or Supabase Auth/PostgREST layer.",
+    "Supabase default roles (anon, authenticated, service_role) were recreated manually because they pre-exist on hosted Supabase projects.",
+    "No hosted Supabase credentials existed in this environment; the SQL has not been applied to a hosted project from here."
+  ]
+}

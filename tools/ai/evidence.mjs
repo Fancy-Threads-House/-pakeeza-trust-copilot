@@ -19,6 +19,7 @@ export const SYSTEM_PROMPT_PATH = path.join(REPO_ROOT, "prompts", "system-prompt
 export const WEB3_STATUS_PATH = path.join(REPO_ROOT, "data", "web3", "zk-status.json");
 export const ADAGIO_STATUS_PATH = path.join(REPO_ROOT, "data", "monetization", "adagio-status.json");
 export const ORG_STATUS_PATH = path.join(REPO_ROOT, "data", "governance", "info-org-status.json");
+export const SUPABASE_STATUS_PATH = path.join(REPO_ROOT, "data", "supabase", "supabase-status.json");
 
 /** Load the recorded Web3/ZK status synchronously for deterministic offline answers. */
 export function loadWeb3StatusSync() {
@@ -45,6 +46,46 @@ export function loadOrgStatusSync() {
   } catch {
     return null;
   }
+}
+
+/** Load the recorded Supabase integration + platform records analysis (no secrets). */
+export function loadSupabaseStatusSync() {
+  try {
+    return JSON.parse(readFileSync(SUPABASE_STATUS_PATH, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+/** Compact Supabase + platform records analysis summary for AI context / MCP. */
+export function supabaseSummary(status) {
+  if (!status) return null;
+  const lv = status.local_validation || {};
+  return {
+    schema: status.schema,
+    checked_at: status.checked_at,
+    collection_mode: status.collection_mode,
+    project: status.project || null,
+    schema_info: status.schema_info || null,
+    platform_analysis: status.platform_analysis || null,
+    records: {
+      total_rows: status.records?.total_rows ?? null,
+      tables: status.records?.tables || [],
+      views_expected: status.records?.views_expected || null,
+    },
+    local_validation: {
+      ok: lv.ok === true,
+      engine: lv.engine || null,
+      validated_at: lv.validated_at || null,
+      checks_passed: lv.checks_passed ?? null,
+      checks_total: lv.checks_total ?? null,
+      migration_sha256: lv.migration_sha256 || null,
+    },
+    integration: status.integration || null,
+    live: status.live || null,
+    limits: status.limits || [],
+    blockers: status.blockers || [],
+  };
 }
 
 /** Compact info-org governance summary for AI context / MCP. */
@@ -424,6 +465,7 @@ export function buildAskContext(dataset) {
     },
     monetization: adagioSummary(loadAdagioStatusSync()),
     organization_authority: orgSummary(loadOrgStatusSync()),
+    supabase: supabaseSummary(loadSupabaseStatusSync()),
   };
 }
 
@@ -502,6 +544,62 @@ export function offlineAnswer(dataset, question) {
       }
       return out.join("\n");
     }
+  }
+
+  // Supabase / Postgres mirror + full platform records analysis questions.
+  const supabaseQ = /(supabase|postgres|postgresql|pglite|row[- ]level\s+security|\brls\b|platform\s+(analysis|records|overview)|records?\s+analysis|analy[sz]e\s+(the\s+)?(entire\s+)?(platform|records|data|repo|repository)|full\s+analysis|data\s+quality|audit\s+the\s+records)/i.test(ql);
+  if (supabaseQ) {
+    const status = loadSupabaseStatusSync();
+    if (!status) {
+      out.push("**Supabase/platform analysis status is not in this repo.** Expected `data/supabase/supabase-status.json` (run `node tools/supabase_sync.mjs --write`).");
+      return out.join("\n");
+    }
+    const a = status.platform_analysis || {};
+    const ds = a.dataset || {};
+    const integ = a.integrity || {};
+    const acc = a.access || {};
+    const w3 = a.web3_zk || {};
+    const ad = a.monetization_adagio || {};
+    const org = a.governance_info_org || {};
+    const lv = status.local_validation || {};
+    const si = status.schema_info || {};
+    const project = status.project || {};
+    const integStatus = status.integration || {};
+    out.push(
+      `**Supabase/Postgres mirror is schema-ready and locally validated=${integStatus.local_validation_ok === true}, but hosted_project_provisioned=${project.hosted_project_provisioned === true} (no hosted project linked in this environment).** ` +
+      `Snapshot ${status.checked_at}; ${si.table_count} tables / ${si.view_count} views / ${status.records?.total_rows ?? "—"} rows; RLS public read-only=${si.public_read_only === true} (${si.public_select_policies} SELECT policies for anon+authenticated, ${si.write_policies_for_anon_authenticated} write policies; writes require the server-side service_role key).`
+    );
+    out.push(
+      `- Events: ${ds.events_total} total = ${ds.real_events} real (${ds.real_by_decision?.verified ?? "—"} verified, ${ds.real_by_decision?.denied ?? "—"} denied, ${ds.real_by_decision?.warning ?? "—"} warning) + ${ds.synthetic_events} synthetic scale-test (${ds.synthetic_by_decision?.verified ?? "—"} simulated verified, ${ds.synthetic_by_decision?.denied ?? "—"} simulated denied); real trust anchors ${ds.real_trust_anchors}, synthetic trust anchors ${ds.synthetic_trust_anchors}; real mTLS logs ${ds.real_mtls_logs}, of which ${ds.legacy_mtls_predating_policy_v2} predate policy bundle v2.`
+    );
+    out.push(
+      `- Data quality: duplicate ids=${ds.duplicate_ids}, missing required fields=${ds.missing_required_fields}, invalid timestamps=${ds.invalid_timestamps}, synthetic label mismatches=${ds.synthetic_label_mismatches}, synthetic trust-anchor violations=${ds.synthetic_trust_anchor_violations}; real events span ${ds.real_time_range?.earliest} → ${ds.real_time_range?.latest}.`
+    );
+    out.push(
+      `- Integrity: verifier ok=${integ.verifier_ok === true} (${integ.verifier_checks_passed}/${integ.verifier_checks_total} checks), policy ledger ${integ.ledger_entries} entries valid=${integ.ledger_chain_valid === true}, Ed25519 bundle valid=${integ.bundle_signature_valid === true}, chain over ${integ.chain_event_count} real events matches verifier=${integ.chain_tip_matches_verifier === true}, chain tip \`${integ.chain_tip}\`, dataset SHA-256 \`${integ.dataset_sha256}\`.`
+    );
+    out.push(
+      `- Access simulation: ${acc.devices} devices × ${acc.routes} routes = ${acc.simulations} deterministic checks (${acc.allowed} ALLOWED / ${acc.denied} DENIED); legacy conflict: ${(acc.legacy_conflicts || []).map((c) => `${c.device} → ${c.route}`).join(", ") || "none"}.`
+    );
+    out.push(
+      `- Web3/ZK: ${w3.network} chain ${w3.chain_id} testnet only; offline ${w3.offline_checks_passed}/${w3.offline_checks_total}, recorded live ${w3.recorded_live_checks_passed}/${w3.recorded_live_checks_total}, mainnet deployed=${w3.mainnet_deployed}/claimed=${w3.mainnet_claimed} (${w3.mainnet_transactions} mainnet transactions).`
+    );
+    out.push(
+      `- Adagio org ${ad.organization_id} / ${ad.publisher_id}: ${ad.partners_total} partners (${ad.partners_active_ads_txt} active ads.txt, ${ad.partners_pending_whitelisting} pending comment, ${ad.partners_not_listed} not listed); ad tag in PWA=${ad.ad_tag_installed_in_pwa}, revenue claimed=${ad.revenue_claimed}.`
+    );
+    out.push(
+      `- Google Cloud org ${org.display_name} (${org.organization_id}): ${org.org_admin_principals} Organization Administrator principals × ${org.permissions_per_probe} read-only permissions; ${org.folders} folder, ${org.projects} projects, ${org.org_policies} org policies (${org.org_policies_enforced} enforced, ${org.org_policies_reset_to_default} reset), governance SA ${org.governance_service_account}, billing accounts visible ${org.billing_accounts_visible}, read-only snapshot=${org.read_only_snapshot}.`
+    );
+    out.push(
+      `- Local Postgres validation: ${lv.ok === true ? "PASS" : "not validated"} ${lv.checks_passed}/${lv.checks_total} checks on ${lv.engine || "unknown engine"}; migration SHA-256 \`${si.migration_sha256}\`.`
+    );
+    if (/(supabase|hosted|push|live|connect|setup|how|block)/i.test(ql)) {
+      out.push(
+        "To link a real hosted Supabase project: create it in the Supabase dashboard (or `supabase link --project-ref <ref>` + `supabase db push`), export `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` in the shell only, then run `node tools/supabase_sync.mjs --push --live --write`. No key is shipped to the browser or stored in the repo, status JSON or Firestore; without credentials the integration stays schema-ready and locally Postgres-validated with hosted_project_provisioned=false."
+      );
+    }
+    out.push("Note: deterministic local analyst fallback grounded in data/supabase/supabase-status.json. No Supabase key or secret is printed or stored.");
+    return out.join("\n");
   }
 
   // Google Cloud organization / info-org administrator authority questions.

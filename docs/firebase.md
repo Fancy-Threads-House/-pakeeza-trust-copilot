@@ -76,7 +76,7 @@ but the live container currently has no tag sending to it.
 
 - **Hosting** deployed to `the-lord-sea` with the static bundle from
   `tools/build_hosting.py` (includes `firebase-config.js`, `web3-zk.js`,
-  `/data/web3/*`, `/data/governance/*`, and service worker cache `pakeeza-trust-copilot-v8`).
+  `/data/web3/*`, `/data/governance/*`, `/data/supabase/supabase-status.json`, and service worker cache `pakeeza-trust-copilot-v9`).
 - **Firestore rules** deployed with
   `firebase deploy --only firestore:rules --project the-lord-sea`.
 - **App Check web provider**: `recaptchaEnterpriseConfig` on web app
@@ -96,10 +96,10 @@ but the live container currently has no tag sending to it.
   (`firebaseappcheck.googleapis.com`), reCAPTCHA Enterprise, Firestore. The
   project also has 170+ other enabled APIs; the snapshot records only counts and
   selected public API names.
-- **Firestore snapshot**: `pakeeza_copilot/public_status` (**112 fields** after
-  the governance snapshot sync: 87 previous = 65 + 22 `adagio_*`, plus 25
-  `org_*`; no secrets, no IAM member emails, no service-account keys, no
-  tokens). `web3_*` fields summarize
+- **Firestore snapshot**: `pakeeza_copilot/public_status` (**140 fields** after
+  the Supabase mirror sync: 112 previous = 87 + 25 `org_*`, plus 28
+  `supabase_*`; no secrets, no IAM member emails, no service-account keys, no
+  tokens, no Supabase keys/URLs). `web3_*` fields summarize
   the Sepolia testnet layer: network, chain id, offline/live check counts,
   verifier address + deploy tx, proof/circuit hashes, anchor token ids/txs,
   ledger bundle/Merkle root, attestation signer and explicit
@@ -126,7 +126,21 @@ but the live container currently has no tag sending to it.
   false, the Adagio status schema is wrong, partner count is not 14, or
   in-PWA ad tags / revenue claims are flagged true, or if the info-org
   snapshot is not read-only / its verified org-admin, folder, project, policy,
-  SA or billing counts do not match.
+  SA or billing counts do not match. `supabase_*` fields summarize the
+  schema-ready Postgres mirror + platform records analysis: schema
+  `pakeeza.supabase-status/v1`, 10 tables / 3 views / 10,074 rows, 10,000
+  events = 20 real + 9,980 synthetic, real decisions 16/1/3, synthetic
+  6,178/3,802, RLS public read-only (10 SELECT policies, 0 public write
+  policies), PGlite local validation 12/12 (engine string included),
+  migration SHA-256, `supabase_hosted_project_provisioned=false`,
+  `supabase_hosted_push_performed=false`, `supabase_pwa_reads_supabase_directly=false`,
+  `supabase_client_write_access=false`,
+  `supabase_write_requires_service_role_key=true`,
+  `supabase_secrets_stored=false`, and the snapshot timestamp. The publisher
+  refuses to run if the Supabase status schema is wrong, the mirror is not
+  10 tables / 3 views / read-only RLS (10 SELECT, 0 write policies), local
+  validation is not passing, counts do not match 10,000 events / 10,074 rows,
+  or the status contains key/token material.
 
 ## Sync the public snapshot
 
@@ -138,7 +152,7 @@ python3 tools/firebase_sync.py             # publish via gcloud admin OAuth
 `tools/firebase_sync.py` reads `data/trust-events.json`,
 `data/evidence-chain.json`, `data/web3/zk-status.json`,
 `data/monetization/adagio-status.json`, `data/governance/info-org-status.json`,
-and `app/firebase-config.js`, queries
+`data/supabase/supabase-status.json`, and `app/firebase-config.js`, queries
 project metadata with `gcloud --project=the-lord-sea`, and PATCHes the single
 Firestore document using the local admin access token with
 `x-goog-user-project: the-lord-sea`. Re-run it whenever the dataset, chain,
@@ -163,7 +177,9 @@ python3 tools/firebase_sync.py
   Web3/ZK update). After publishing the Web3/ZK update on 2026-12-28 it had 65
   fields; after the Adagio monetization sync (published `2026-12-28T02:16:49Z`)
   it had 87 fields (65 + 22 `adagio_*`); after the governance snapshot sync
-  (published `2026-12-28T12:45:24Z`) it has **112 fields** (87 + 25 `org_*`).
+  (published `2026-12-28T12:45:24Z`) it had 112 fields (87 + 25 `org_*`);
+  after the Supabase mirror sync (published `2026-12-28T13:16:02Z`) it has
+  **140 fields** (112 + 28 `supabase_*`).
   An admin REST read returned HTTP 200 with `web3_mainnet_deployed=false`,
   `web3_mainnet_claimed=false`, `web3_offline_checks_passed=21`,
   `web3_live_checks_passed=11`, the verifier address/Merkle root,
@@ -181,7 +197,24 @@ python3 tools/firebase_sync.py
   `org_governance_service_account_user_managed_keys=0`,
   `org_billing_accounts_visible=0`, `org_read_only_snapshot=true`,
   `org_iam_modified_by_sync=false`, `org_org_policies_modified_by_sync=false`
-  and `org_no_secrets=true`.
+  and `org_no_secrets=true`. The same readback confirmed
+  `supabase_schema=pakeeza.supabase-status/v1`, `supabase_tables=10`,
+  `supabase_views=3`, `supabase_total_rows=10074`, `supabase_events_total=10000`,
+  `supabase_real_events=20`, `supabase_synthetic_events=9980`,
+  `supabase_real_verified=16`, `supabase_real_denied=1`,
+  `supabase_real_warning=3`, `supabase_synthetic_verified=6178`,
+  `supabase_synthetic_denied=3802`, `supabase_rls_public_read_only=true`,
+  `supabase_public_select_policies=10`, `supabase_public_write_policies=0`,
+  `supabase_local_validation_ok=true`,
+  `supabase_local_validation_checks=12`,
+  `supabase_local_validation_checks_total=12`,
+  `supabase_hosted_project_provisioned=false`,
+  `supabase_hosted_push_performed=false`,
+  `supabase_pwa_reads_supabase_directly=false`,
+  `supabase_client_write_access=false`,
+  `supabase_write_requires_service_role_key=true`,
+  `supabase_secrets_stored=false`, and no key/token/private-key material in the
+  document.
   An unauthenticated REST read without App Check returns `403 PERMISSION_DENIED`
   (App Check enforcement applies to public clients; the hosted Firebase SDK
   obtains a token via reCAPTCHA Enterprise).

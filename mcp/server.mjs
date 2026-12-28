@@ -15,6 +15,7 @@
  *   - pakeeza_verify_web3_zk
  *   - pakeeza_adagio_status
  *   - pakeeza_info_org_status
+ *   - pakeeza_supabase_status
  *
  * Synthetic scale-test events are readable (scope="synthetic") but clearly
  * tagged and never treated as real evidence; the default search scope is real.
@@ -29,8 +30,10 @@ import {
   loadAdagioStatusSync,
   loadDataset,
   loadOrgStatusSync,
+  loadSupabaseStatusSync,
   orgSummary,
   searchEvents,
+  supabaseSummary,
 } from "../tools/ai/evidence.mjs";
 import { verifyPack } from "../tools/evidence_chain.mjs";
 import { verifyWeb3 } from "../tools/web3_zk.mjs";
@@ -128,6 +131,13 @@ const TOOLS = [
       "Return the read-only Google Cloud organization governance snapshot from data/governance/info-org-status.json: organization info-org (organizations/125155450397), the 2 human principals holding roles/resourcemanager.organizationAdmin (Organization Administrator) and their read-only testIamPermissions results (14 org-level permissions each, including organizations.setIamPolicy, folders.create, projects.create/move, projects.setIamPolicy, orgpolicy.policies.list), Org Policy admins, folder deploy-666, the 8 projects under the org, the 8 org policies (7 enforced, 1 reset to default), the org-governance-manager service account (orgpolicy.policyAdmin, 0 user-managed keys), billing visibility (0 accounts) and limits. The snapshot sync itself is read-only (no IAM/org policy/folder/project mutations); org admin does not grant Workspace/Chrome Admin, GTM, Adagio, billing or mainnet access.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
   },
+  {
+    name: "pakeeza_supabase_status",
+    title: "Pakeeza Supabase integration and platform records analysis",
+    description:
+      "Return the Supabase/Postgres integration status and full platform records analysis from data/supabase/supabase-status.json: 10-table schema + 3 public views, 10,074 rows (10,000 events = 20 real + 9,980 synthetic, 2 policy ledger entries, 4 devices, 5 routes, 20 deterministic access simulations, 8 Sepolia testnet Web3 artifacts, 14 Adagio partners, 8 info-org projects, 8 org policies, 5 snapshots), row-level security (anon/authenticated SELECT only, 0 public write policies, service_role writes only), PGlite local Postgres validation results, dataset quality/integrity metrics (24/24 verifier checks, evidence-chain tip), Web3/Adagio/info-org summary, limits and blockers. Honest status: no hosted Supabase project is provisioned in this environment (hosted_project_provisioned=false), no Supabase key is stored or shipped to the PWA, and the PWA reads the static status JSON rather than querying Supabase directly. No secrets are returned.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+  },
 ];
 
 function send(message) {
@@ -196,6 +206,16 @@ function runTool(name, args = {}) {
         note: "Read-only Google Cloud organization authority snapshot. The sync does not modify IAM, org policies, folders or projects; testIamPermissions is a read-only probe. Organization Administrator does not grant Workspace/Chrome Admin, Tag Manager, Adagio, billing accounts, KMS/HSM custody or mainnet access.",
       });
     }
+    case "pakeeza_supabase_status": {
+      const status = loadSupabaseStatusSync();
+      if (!status) return toolResult({ error: "data/supabase/supabase-status.json is missing; run node tools/supabase_sync.mjs --write" }, true);
+      const summary = supabaseSummary(status);
+      return toolResult({
+        ...summary,
+        note:
+          "Supabase/Postgres mirror + platform records analysis. Schema is ready and validated locally against PGlite (PostgreSQL 19 WASM); no hosted Supabase project is linked in this environment (hosted_project_provisioned=false) and no Supabase key is stored, printed or shipped to the PWA. RLS grants anon/authenticated SELECT only; writes require the server-side service_role key. Synthetic scale-test events stay synthetic=true/trust_anchor=false and are excluded from real-evidence views; Web3 is Sepolia testnet only (mainnet not deployed/claimed); Adagio has no ad tags in the PWA and claims no revenue; info-org is a read-only snapshot.",
+      });
+    }
     default:
       return null;
   }
@@ -211,7 +231,7 @@ async function handleRequest(msg) {
       capabilities: { tools: { listChanged: false } },
       serverInfo: SERVER_INFO,
       instructions:
-        "Pakeeza Trust Copilot evidence server. The pack has 20 real evidence events plus synthetic scale-test events (synthetic=true, load-test only). Use scope='real' (default) for grounded answers; never cite synthetic events as proof. Never claim MDM enrollment, TPM/HSM custody or mainnet anchoring. Access checks are deterministic scope checks, not live TLS handshakes. Web3/ZK artifacts are Ethereum Sepolia testnet only (chainId 11155111): use pakeeza_verify_web3_zk; mainnet is NOT deployed or claimed. Adagio monetization sync (org 1959, 14 connected bidding partners, live ads.txt) is read-only via pakeeza_adagio_status; no ad tags are installed in the PWA and no revenue is claimed. Google Cloud organization info-org (organizations/125155450397) administrator authority is a read-only snapshot via pakeeza_info_org_status: 2 Organization Administrator principals verified with 14 read-only testIamPermissions each, 8 org policies, 1 folder, 8 projects, org-governance-manager service account, 0 billing accounts. The sync does not modify IAM or org policies; org admin does not grant GTM, Adagio, Workspace/Chrome Admin or mainnet access.",
+        "Pakeeza Trust Copilot evidence server. The pack has 20 real evidence events plus synthetic scale-test events (synthetic=true, load-test only). Use scope='real' (default) for grounded answers; never cite synthetic events as proof. Never claim MDM enrollment, TPM/HSM custody or mainnet anchoring. Access checks are deterministic scope checks, not live TLS handshakes. Web3/ZK artifacts are Ethereum Sepolia testnet only (chainId 11155111): use pakeeza_verify_web3_zk; mainnet is NOT deployed or claimed. Adagio monetization sync (org 1959, 14 connected bidding partners, live ads.txt) is read-only via pakeeza_adagio_status; no ad tags are installed in the PWA and no revenue is claimed. Google Cloud organization info-org (organizations/125155450397) administrator authority is a read-only snapshot via pakeeza_info_org_status: 2 Organization Administrator principals verified with 14 read-only testIamPermissions each, 8 org policies, 1 folder, 8 projects, org-governance-manager service account, 0 billing accounts. The sync does not modify IAM or org policies; org admin does not grant GTM, Adagio, Workspace/Chrome Admin or mainnet access. Supabase/Postgres mirror and full platform records analysis are exposed via pakeeza_supabase_status: 10 tables / 3 views / 10,074 rows, RLS public read-only (anon+authenticated SELECT only, service_role writes), validated locally with PGlite; hosted_project_provisioned=false in this environment (no hosted Supabase project linked, no Supabase key stored or shipped to the PWA).",
     });
   }
   if (method === "ping") return ok(id, {});

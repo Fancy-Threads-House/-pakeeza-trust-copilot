@@ -8,6 +8,7 @@ Sources of truth stay in the repo:
   data/web3/*                -> /data/web3/* (Sepolia testnet ZK proof + ledger anchors)
   data/monetization/*        -> /data/monetization/* (Adagio org 1959 + bidding-partner sync status)
   data/governance/*          -> /data/governance/* (Google Cloud info-org authority snapshot, read-only)
+  data/supabase/*            -> /data/supabase/* (Supabase/Postgres mirror status + platform records analysis, no secrets)
   private-app/assetlinks.json-> /.well-known/assetlinks.json
   private-app/ads.txt        -> /ads.txt
 
@@ -53,6 +54,9 @@ GOVERNANCE_FILES = [
     "info-org-status.json",
     "info-org.json",
 ]
+SUPABASE_FILES = [
+    "supabase-status.json",
+]
 ICON_FILES = [
     "icons/icon-192.png",
     "icons/icon-512.png",
@@ -81,6 +85,9 @@ def main() -> None:
     for name in GOVERNANCE_FILES:
         if not (ROOT / "data" / "governance" / name).is_file():
             fail(f"missing data/governance/{name}")
+    for name in SUPABASE_FILES:
+        if not (ROOT / "data" / "supabase" / name).is_file():
+            fail(f"missing data/supabase/{name}")
 
     try:
         manifest = json.loads((APP / "manifest.webmanifest").read_text(encoding="utf-8"))
@@ -93,6 +100,9 @@ def main() -> None:
         org_status = json.loads(
             (ROOT / "data" / "governance" / "info-org-status.json").read_text(encoding="utf-8")
         )
+        supabase_status = json.loads(
+            (ROOT / "data" / "supabase" / "supabase-status.json").read_text(encoding="utf-8")
+        )
         for name in WEB3_FILES:
             if name.endswith(".json"):
                 json.loads((ROOT / "data" / "web3" / name).read_text(encoding="utf-8"))
@@ -100,6 +110,8 @@ def main() -> None:
             json.loads((ROOT / "data" / "monetization" / name).read_text(encoding="utf-8"))
         for name in GOVERNANCE_FILES:
             json.loads((ROOT / "data" / "governance" / name).read_text(encoding="utf-8"))
+        for name in SUPABASE_FILES:
+            json.loads((ROOT / "data" / "supabase" / name).read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
         fail(f"invalid JSON: {exc}")
 
@@ -149,6 +161,44 @@ def main() -> None:
         if re.search(r"Bearer\s+[A-Za-z0-9._-]{16,}", text) or re.search(r"ya29\.[A-Za-z0-9._-]{10,}", text):
             fail(f"data/governance/{name} appears to contain an OAuth bearer token")
 
+    # Supabase/Postgres mirror status + platform records analysis: schema-ready,
+    # locally validated, no secrets; no hosted Supabase project provisioned and no
+    # Supabase key may be shipped to the PWA.
+    sup_schema = supabase_status.get("schema_info", {})
+    sup_integ = supabase_status.get("integration", {})
+    sup_lv = supabase_status.get("local_validation", {})
+    sup_ds = supabase_status.get("platform_analysis", {}).get("dataset", {})
+    if supabase_status.get("schema") != "pakeeza.supabase-status/v1":
+        fail("data/supabase/supabase-status.json schema must be pakeeza.supabase-status/v1")
+    if (
+        sup_schema.get("public_read_only") is not True
+        or sup_schema.get("table_count") != 10
+        or sup_schema.get("view_count") != 3
+        or sup_schema.get("write_policies_for_anon_authenticated") != 0
+    ):
+        fail("Supabase status must record 10 tables / 3 views / public read-only RLS with 0 public write policies")
+    if (
+        sup_lv.get("ok") is not True
+        or sup_integ.get("local_validation_ok") is not True
+        or sup_integ.get("secrets_stored") is not False
+        or sup_integ.get("client_write_access") is not False
+        or sup_integ.get("pwa_reads_supabase_directly") is not False
+        or sup_integ.get("write_requires_service_role_key") is not True
+    ):
+        fail("Supabase status must be locally validated and read-only with no client write and no secrets")
+    if sup_ds.get("events_total") != 10000 or sup_ds.get("real_events") != 20 or sup_ds.get("synthetic_events") != 9980:
+        fail("Supabase status platform analysis must record 10,000 events = 20 real + 9,980 synthetic")
+    for name in SUPABASE_FILES:
+        text = (ROOT / "data" / "supabase" / name).read_text(encoding="utf-8")
+        if "PRIVATE KEY-----" in text or '"private_key"' in text or '"client_secret"' in text:
+            fail(f"data/supabase/{name} appears to contain private key or client secret material")
+        if re.search(r"Bearer\s+[A-Za-z0-9._-]{16,}", text) or re.search(r"ya29\.[A-Za-z0-9._-]{10,}", text):
+            fail(f"data/supabase/{name} appears to contain a bearer/OAuth token")
+        if re.search(r"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}", text):
+            fail(f"data/supabase/{name} appears to contain a JWT/API key")
+        if re.search(r"sb_(?:secret|publishable)_[A-Za-z0-9_-]{10,}", text):
+            fail(f"data/supabase/{name} appears to contain a Supabase key")
+
     for name in WEB3_FILES:
         text = (ROOT / "data" / "web3" / name).read_text(encoding="utf-8")
         if "PRIVATE KEY-----" in text or '"private_key"' in text:
@@ -180,6 +230,7 @@ def main() -> None:
     (OUT / "data" / "web3").mkdir(parents=True)
     (OUT / "data" / "monetization").mkdir(parents=True)
     (OUT / "data" / "governance").mkdir(parents=True)
+    (OUT / "data" / "supabase").mkdir(parents=True)
     (OUT / ".well-known").mkdir(parents=True)
 
     for rel in APP_FILES:
@@ -194,6 +245,8 @@ def main() -> None:
         shutil.copy2(ROOT / "data" / "monetization" / name, OUT / "data" / "monetization" / name)
     for name in GOVERNANCE_FILES:
         shutil.copy2(ROOT / "data" / "governance" / name, OUT / "data" / "governance" / name)
+    for name in SUPABASE_FILES:
+        shutil.copy2(ROOT / "data" / "supabase" / name, OUT / "data" / "supabase" / name)
     shutil.copy2(ROOT / "private-app" / "assetlinks.json", OUT / ".well-known" / "assetlinks.json")
     shutil.copy2(ROOT / "private-app" / "ads.txt", OUT / "ads.txt")
 
@@ -222,6 +275,16 @@ def main() -> None:
         f" | org admins {org_summary.get('org_admin_principals')}, probes {org_summary.get('permission_probes_passed')}"
         f" | folder {org_summary.get('folders')}, projects {org_summary.get('projects')}, policies {org_summary.get('org_policies')}"
         " | read-only, no IAM/org-policy changes, no secrets"
+    )
+    sup_records = supabase_status.get("records", {})
+    print(
+        "  supabase:"
+        f" {sup_schema.get('table_count')} tables / {sup_schema.get('view_count')} views"
+        f" / {sup_records.get('total_rows')} rows"
+        f" | RLS public read-only={sup_schema.get('public_read_only')}"
+        f" | local Postgres validation={sup_lv.get('ok')} ({sup_lv.get('checks_passed')}/{sup_lv.get('checks_total')})"
+        f" | hosted project provisioned={supabase_status.get('project', {}).get('hosted_project_provisioned')}"
+        " | no secrets, no client write"
     )
     print(f"  assetlinks fingerprints: {len(fingerprints)}")
     for fp in fingerprints:

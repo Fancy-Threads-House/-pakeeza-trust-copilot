@@ -189,7 +189,7 @@ Manager, Cloud KMS keys, etc.) remain unavailable until billing is opened.
   `/data/governance/info-org.json` (copied to Firebase Hosting by
   `tools/build_hosting.py`; served by `server.mjs` locally).
 - **Node server:** `/api/health` includes an `organization` summary.
-- **MCP:** tool `pakeeza_info_org_status` (8 tools total).
+- **MCP:** tool `pakeeza_info_org_status` (9 tools total).
 - **CLI / offline analyst:** `node tools/ai/ask.mjs --offline "What is the info-org administrator authority and organization admin status?"`.
 - **Firestore snapshot:** `tools/firebase_sync.py` adds `org_*` fields to
   `pakeeza_copilot/public_status` (no IAM email) and refuses to publish if the

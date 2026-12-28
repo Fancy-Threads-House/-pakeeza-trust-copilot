@@ -340,6 +340,19 @@ A 2-column responsive grid of cards:
     org 1959 / publisher `pub-1841947605974196`, 14 bidding partners, live
     `ads.txt` check and limits; no ad tag/Prebid slot is installed in the PWA
     and no revenue/fill/impressions are claimed.
+11. **Supabase / Postgres mirror & platform records analysis** (full width,
+    optional if `/data/supabase/supabase-status.json` is served) — read-only
+    panel backed by `data/supabase/supabase-status.json`: 10 tables + 3 views,
+    10,074 rows (10,000 events = 20 real + 9,980 synthetic, 2 policy ledger
+    entries, 4 devices, 5 routes, 20 access simulations, 8 Sepolia testnet
+    artifacts, 14 Adagio partners, 8 info-org projects, 8 org policies, 5
+    snapshots), RLS public read-only (anon/authenticated SELECT only, 0 write
+    policies, writes require server-side `service_role` key), local Postgres
+    validation PASS (12/12 on PGlite, not a hosted Supabase test), and
+    `hosted_project_provisioned=false` — no hosted Supabase project is linked
+    in this environment, no Supabase key is stored or shipped to the client,
+    and the PWA reads the static status JSON rather than querying Supabase
+    directly. The prompt itself needs no Supabase client.
 
 ## 7. Server route — POST `/api/explain`
 - Runs server-side only. Use the Gemini API with the AI Studio-injected

@@ -21,6 +21,7 @@ client can query the live evidence pack instead of guessing.
 | `pakeeza_verify_web3_zk` | Verify the Sepolia testnet Web3/ZK artifacts in `data/web3/` via `tools/web3_zk.mjs`: 21 offline checks (circuit/proof/bundle/attestation hashes, 85-leaf Merkle root, Sepolia-only chain consistency, mainnet NOT deployed/claimed). Optional `{ "live": true }` adds 11 read-only Sepolia RPC checks (`eth_call verifyTx`, verifier code, receipts, anchor calldata). Never signs or sends transactions. |
 | `pakeeza_adagio_status` | Read-only Adagio monetization sync from `data/monetization/adagio-status.json`: org `1959` / publisher `pub-1841947605974196`, 14 connected bidding partners (seats, bidder keys, `ads.txt` status), published `ads.txt` SHA-256 + live check, API quota/seat probe results, DNS checks, blockers. No ad tag is installed in the PWA and no revenue is claimed. |
 | `pakeeza_info_org_status` | Read-only Google Cloud organization governance snapshot from `data/governance/info-org-status.json`: org `info-org` (`organizations/125155450397`), the 2 Organization Administrator principals (`roles/resourcemanager.organizationAdmin`) and their read-only `organizations.testIamPermissions` results (14/14 org-level permissions each), Org Policy admins, folder `deploy-666`, 8 projects under the org (incl. `the-lord-sea`), 8 org policies (7 enforced, 1 reset to default), `org-governance-manager` service account (0 user-managed keys), 0 visible billing accounts, limits. The snapshot sync is read-only (no IAM/org-policy/folder/project mutations); org admin does not grant Workspace/Chrome Admin, GTM, Adagio, billing or mainnet. |
+| `pakeeza_supabase_status` | Supabase/Postgres mirror integration status + full platform records analysis from `data/supabase/supabase-status.json`: 10 tables + 3 views, 10,074 rows (10,000 events = 20 real + 9,980 synthetic, 2 ledger entries, 4 devices, 5 routes, 20 access simulations, 8 Sepolia testnet artifacts, 14 Adagio partners, 8 info-org projects, 8 org policies, 5 snapshots), RLS public read-only (anon/authenticated SELECT only, 0 write policies, writes require server-side `service_role` key), PGlite local Postgres validation 12/12 (not a hosted Supabase test), dataset quality/integrity metrics and chain tip, Web3/Adagio/info-org summaries, limits and blockers. `hosted_project_provisioned=false` here (no hosted Supabase project linked, no Supabase key stored or shipped to the PWA). |
 
 Already wired for common clients:
 
@@ -63,11 +64,15 @@ The offline analyst also answers Web3/ZK questions from `data/web3/zk-status.jso
 (Sepolia testnet only; mainnet NOT deployed/claimed), Adagio monetization
 questions from `data/monetization/adagio-status.json` (org 1959, 14 bidding
 partners, live-verified `ads.txt`; no ad tags in the PWA, no revenue claimed),
-and Google Cloud organization authority questions from
+Google Cloud organization authority questions from
 `data/governance/info-org-status.json` (org `info-org` `125155450397`, 2
 Organization Administrator principals verified with 14 read-only
 `testIamPermissions` each, 1 folder, 8 projects, 8 org policies, 0 billing
-accounts; no IAM/org-policy mutations), and the MCP server exposes **8 tools**
+accounts; no IAM/org-policy mutations), and Supabase / platform records
+questions (e.g. `node tools/ai/ask.mjs --offline "Analyze the entire platform
+and records"`) from `data/supabase/supabase-status.json` (10 tables + 3 views,
+10,074 rows, RLS public read-only, PGlite local validation 12/12,
+`hosted_project_provisioned=false`, no keys). The MCP server exposes **9 tools**
 in total. CLI: `node tools/web3_zk.mjs --check`
 (offline), `--live`, `--write` (regenerate `zk-status.json`); `npm run web3:check`
 / `web3:live` / `web3:status`. Adagio CLI: `node tools/adagio_status.mjs --check`
@@ -77,7 +82,15 @@ env), and `npm run adagio:local`. Org authority CLI:
 `node tools/org_authority.mjs --check` (offline, 26 checks; `npm run org:check`),
 `node tools/org_authority.mjs --live --write` (`npm run org:status`; read-only
 `gcloud`/REST collection, tokens stay in memory), and `npm run org:local`.
-See [`monetization.md`](monetization.md) and [`governance.md`](governance.md).
+Supabase CLI: `node tools/supabase_sync.mjs --check` (offline, 34 checks;
+`npm run supabase:check`), `--write` (regenerate status / platform analysis),
+`--export-sql <path>` (seed SQL), `--live` / `--push` (only when `SUPABASE_URL`,
+`SUPABASE_ANON_KEY` and, for push, `SUPABASE_SERVICE_ROLE_KEY` are in the
+environment; keys are never stored or printed), and
+`tools/supabase_pglite_validate.mjs --write` (`PGLITE_MODULE=...`;
+`npm run supabase:validate`).
+See [`monetization.md`](monetization.md), [`governance.md`](governance.md),
+[`supabase.md`](supabase.md) and [`platform-analysis.md`](platform-analysis.md).
 
 Live providers run through **`tools/ai/federation.mjs`**, one provider-agnostic
 inference surface shared by the CLI and `server.mjs`:
@@ -216,3 +229,12 @@ consensus system or mainnet anchor.
    under signed policy bundle v2 (missing `fleet:read`); synthetic rows never
    create historical-log conflicts.
 4. No API key ever goes into browser code, the dataset, prompts, or git.
+5. Supabase/Postgres mirror: schema-ready and locally validated on PGlite
+   (12/12), but **no hosted Supabase project is linked here**
+   (`hosted_project_provisioned=false`). Never claim a live Supabase
+   deployment, hosted RLS test or database write; PGlite is not Supabase.
+   RLS grants `anon`/`authenticated` SELECT only; no Supabase key is stored in
+   the repo, status JSON, Firestore or client.
+6. Web3/ZK is **Ethereum Sepolia testnet only** (chainId 11155111); mainnet is
+   not deployed and not claimed. Adagio installs no ad tags in the PWA and
+   claims no revenue. `info-org` governance is a read-only snapshot.

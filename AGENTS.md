@@ -33,9 +33,17 @@ simulator for the Pakeeza device-authorization stack (project `the-lord-sea`).
     generated `ai-studio-build-prompt.md` (run `python3 tools/build_prompt.py`).
   - `tools/build_hosting.py` → `private-app/hosting/` (git-ignored) → Firebase
     Hosting site `the-lord-sea` (`firebase deploy --only hosting`).
-  - `mcp/server.mjs` — zero-dependency MCP stdio server exposing the evidence
-    pack (`pakeeza_dataset_stats`, `pakeeza_search_events`, `pakeeza_get_event`,
-    `pakeeza_check_access`).
+  - `mcp/server.mjs` — zero-dependency MCP stdio server exposing 9 tools:
+    `pakeeza_dataset_stats`, `pakeeza_search_events`, `pakeeza_get_event`,
+    `pakeeza_check_access`, `pakeeza_verify_evidence`, `pakeeza_verify_web3_zk`,
+    `pakeeza_adagio_status`, `pakeeza_info_org_status`, `pakeeza_supabase_status`.
+  - `supabase/migrations/20261228000000_pakeeza_platform.sql` + `data/supabase/*`
+    + `tools/supabase_sync.mjs` — schema-ready Postgres mirror (10 tables, 3
+    views, 10,074 rows, RLS public read-only) and platform records analysis;
+    locally validated with PGlite 12/12; no hosted Supabase project is linked
+    here (`hosted_project_provisioned=false`), no Supabase key is stored.
+  - `docs/platform-analysis.md` + `docs/supabase.md` — full platform/records
+    analysis and Supabase setup/RLS/blockers.
   - `tools/ai/` — `evidence.mjs` shared helpers, `federation.mjs`
     provider-agnostic inference fallback chain, `ask.mjs` grounded CLI,
     `github-assist.mjs` AI issue/PR triage for GitHub Actions.
@@ -72,6 +80,15 @@ simulator for the Pakeeza device-authorization stack (project `the-lord-sea`).
 7. **Public repo is already public** with real logs (email/IP/device name in
    Chrome Reporting context). Do not add more personal data; redact only with
    owner approval.
+8. **Supabase honesty:** the mirror is schema-ready and locally Postgres-
+   validated (PGlite, not hosted Supabase); `hosted_project_provisioned=false`
+   here. Never invent Supabase credentials, claim a hosted project exists or
+   was pushed, or ship/store a Supabase key. `SUPABASE_URL`,
+   `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` are read from env only at
+   runtime; the PWA reads static `/data/supabase/supabase-status.json`.
+9. **Web3/ZK is Sepolia testnet only** (mainnet not deployed/claimed), Adagio
+   installs no ad tags in the PWA and claims no revenue, and `info-org` is a
+   read-only snapshot (no IAM/org-policy changes by sync).
 
 ## Commands (fast, zero-install)
 
@@ -81,6 +98,10 @@ python3 -m py_compile data/*.py tools/*.py
 python3 tools/validate_dataset.py          # dataset schema + metrics consistency
 node tools/build_chain.mjs --check         # evidence chain manifest in sync
 node tools/verify.mjs                      # policy ledger + derived chain verified
+node tools/supabase_sync.mjs --check       # 34 offline mirror/analysis checks (or npm run supabase:check)
+node tools/adagio_status.mjs --check       # Adagio read-only checks
+node tools/org_authority.mjs --check       # info-org read-only checks
+node tools/web3_zk.mjs --check             # Sepolia testnet-only checks
 python3 tools/build_prompt.py              # regenerate prompts/ai-studio-build-prompt.md
 python3 tools/build_hosting.py             # assemble git-ignored private-app/hosting/
 node server.mjs                            # local server + /api/explain (needs GEMINI_API_KEY)
