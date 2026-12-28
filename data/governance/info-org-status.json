@@ -1,0 +1,604 @@
+{
+  "schema": "pakeeza.info-org-status/v1",
+  "checked_at": "2026-12-28T12:36:58Z",
+  "collected_as": "faysaljahangir666@gmail.com",
+  "collection_mode": "read-only gcloud + Cloud Resource Manager / Org Policy REST reads; no IAM, org policy, folder, project or billing mutation",
+  "organization": {
+    "id": "125155450397",
+    "resource_name": "organizations/125155450397",
+    "display_name": "info-org",
+    "lifecycle_state": "ACTIVE",
+    "created_at": "2026-08-06T11:19:25.198156Z"
+  },
+  "administrator_authority": {
+    "role": "roles/resourcemanager.organizationAdmin",
+    "role_title": "Organization Administrator",
+    "role_stage": "GA",
+    "role_included_permissions_count": 36,
+    "role_key_permissions": [
+      "resourcemanager.organizations.get",
+      "resourcemanager.organizations.getIamPolicy",
+      "resourcemanager.organizations.setIamPolicy",
+      "resourcemanager.folders.getIamPolicy",
+      "resourcemanager.folders.setIamPolicy",
+      "resourcemanager.projects.getIamPolicy",
+      "resourcemanager.projects.setIamPolicy",
+      "orgpolicy.policies.list"
+    ],
+    "permission_probe": "organizations.testIamPermissions (read-only; no IAM changed)",
+    "permissions_tested": [
+      "resourcemanager.organizations.get",
+      "resourcemanager.organizations.getIamPolicy",
+      "resourcemanager.organizations.setIamPolicy",
+      "resourcemanager.folders.list",
+      "resourcemanager.folders.create",
+      "resourcemanager.folders.setIamPolicy",
+      "resourcemanager.projects.list",
+      "resourcemanager.projects.get",
+      "resourcemanager.projects.create",
+      "resourcemanager.projects.move",
+      "resourcemanager.projects.setIamPolicy",
+      "orgpolicy.constraints.list",
+      "orgpolicy.policies.list",
+      "orgpolicy.policy.get"
+    ],
+    "organization_admin_principals": [
+      "user:faysaljahangir666@gmail.com",
+      "user:info@fancythreadshouse.com"
+    ],
+    "expected_organization_admin_principals": [
+      "user:faysaljahangir666@gmail.com",
+      "user:info@fancythreadshouse.com"
+    ],
+    "org_admin_bindings_match_expected": true,
+    "org_admin_principal_count": 2,
+    "principals": [
+      {
+        "principal": "user:info@fancythreadshouse.com",
+        "email": "info@fancythreadshouse.com",
+        "label": "info@fancythreadshouse.com (info-org administrator)",
+        "expected_role": "roles/resourcemanager.organizationAdmin",
+        "roles_at_org": [
+          "roles/accessapproval.editor",
+          "roles/accesscontextmanager.editor",
+          "roles/accesscontextmanager.viewer",
+          "roles/advisorynotifications.viewer",
+          "roles/beyondcorp.admin",
+          "roles/beyondcorp.subscriptionAdmin",
+          "roles/beyondcorp.viewer",
+          "roles/billing.admin",
+          "roles/billing.creator",
+          "roles/billing.user",
+          "roles/chroniclesm.viewer",
+          "roles/cloudkms.admin",
+          "roles/cloudsupport.admin",
+          "roles/commercebusinessenablement.viewer",
+          "roles/commerceorggovernance.admin",
+          "roles/iam.denyReviewer",
+          "roles/iam.infrastructureAdmin",
+          "roles/iam.organizationRoleAdmin",
+          "roles/iam.principalAccessBoundaryAdmin",
+          "roles/iam.supportUser",
+          "roles/iam.workforcePoolAdmin",
+          "roles/networkmanagement.editor",
+          "roles/networkmanagement.viewer",
+          "roles/orgpolicy.policyAdmin",
+          "roles/osconfig.viewer",
+          "roles/pubsub.admin",
+          "roles/recommender.viewer",
+          "roles/resourcemanager.folderAdmin",
+          "roles/resourcemanager.organizationAdmin",
+          "roles/resourcemanager.organizationViewer",
+          "roles/resourcemanager.projectCreator",
+          "roles/resourcemanager.projectMover",
+          "roles/resourcemanager.tagViewer",
+          "roles/securitycenter.admin",
+          "roles/serviceusage.serviceUsageAdmin"
+        ],
+        "role_count_at_org": 35,
+        "is_org_admin": true,
+        "folder_roles": {
+          "deploy-666": [
+            "roles/apphub.viewer",
+            "roles/resourcemanager.folderAdmin",
+            "roles/resourcemanager.folderEditor"
+          ]
+        },
+        "permission_test": {
+          "method": "organizations.testIamPermissions (read-only; no IAM changed)",
+          "http_status": 200,
+          "requested_count": 14,
+          "granted_count": 14,
+          "granted": [
+            "orgpolicy.constraints.list",
+            "orgpolicy.policies.list",
+            "orgpolicy.policy.get",
+            "resourcemanager.folders.create",
+            "resourcemanager.folders.list",
+            "resourcemanager.folders.setIamPolicy",
+            "resourcemanager.organizations.get",
+            "resourcemanager.organizations.getIamPolicy",
+            "resourcemanager.organizations.setIamPolicy",
+            "resourcemanager.projects.create",
+            "resourcemanager.projects.get",
+            "resourcemanager.projects.list",
+            "resourcemanager.projects.move",
+            "resourcemanager.projects.setIamPolicy"
+          ],
+          "missing": [],
+          "ok": true,
+          "error": null
+        }
+      },
+      {
+        "principal": "user:faysaljahangir666@gmail.com",
+        "email": "faysaljahangir666@gmail.com",
+        "label": "faysaljahangir666@gmail.com (owner account)",
+        "expected_role": "roles/resourcemanager.organizationAdmin",
+        "roles_at_org": [
+          "roles/accesscontextmanager.editor",
+          "roles/accesscontextmanager.viewer",
+          "roles/beyondcorp.subscriptionAdmin",
+          "roles/billing.admin",
+          "roles/billing.creator",
+          "roles/billing.user",
+          "roles/chroniclesm.admin",
+          "roles/chroniclesm.viewer",
+          "roles/cloudasset.viewer",
+          "roles/cloudkms.admin",
+          "roles/cloudsupport.admin",
+          "roles/commerceorggovernance.admin",
+          "roles/iam.infrastructureAdmin",
+          "roles/iam.organizationRoleAdmin",
+          "roles/iam.principalAccessBoundaryViewer",
+          "roles/iam.supportUser",
+          "roles/networkmanagement.editor",
+          "roles/orgpolicy.policyAdmin",
+          "roles/pubsub.admin",
+          "roles/resourcemanager.folderAdmin",
+          "roles/resourcemanager.organizationAdmin",
+          "roles/resourcemanager.organizationViewer",
+          "roles/resourcemanager.projectCreator",
+          "roles/resourcemanager.tagAdmin",
+          "roles/resourcemanager.tagViewer",
+          "roles/securitycenter.admin",
+          "roles/securityposture.admin",
+          "roles/serviceusage.serviceUsageAdmin"
+        ],
+        "role_count_at_org": 28,
+        "is_org_admin": true,
+        "folder_roles": {},
+        "permission_test": {
+          "method": "organizations.testIamPermissions (read-only; no IAM changed)",
+          "http_status": 200,
+          "requested_count": 14,
+          "granted_count": 14,
+          "granted": [
+            "orgpolicy.constraints.list",
+            "orgpolicy.policies.list",
+            "orgpolicy.policy.get",
+            "resourcemanager.folders.create",
+            "resourcemanager.folders.list",
+            "resourcemanager.folders.setIamPolicy",
+            "resourcemanager.organizations.get",
+            "resourcemanager.organizations.getIamPolicy",
+            "resourcemanager.organizations.setIamPolicy",
+            "resourcemanager.projects.create",
+            "resourcemanager.projects.get",
+            "resourcemanager.projects.list",
+            "resourcemanager.projects.move",
+            "resourcemanager.projects.setIamPolicy"
+          ],
+          "missing": [],
+          "ok": true,
+          "error": null
+        }
+      }
+    ],
+    "all_permission_probes_passed": true,
+    "org_policy_admin_role": "roles/orgpolicy.policyAdmin",
+    "org_policy_admins": [
+      "serviceAccount:org-governance-manager@the-lord-sea.iam.gserviceaccount.com",
+      "user:faysaljahangir666@gmail.com",
+      "user:info@fancythreadshouse.com"
+    ],
+    "key_org_role_bindings": {
+      "roles/billing.admin": [
+        "user:faysaljahangir666@gmail.com",
+        "user:info@fancythreadshouse.com"
+      ],
+      "roles/iam.organizationRoleAdmin": [
+        "user:faysaljahangir666@gmail.com",
+        "user:info@fancythreadshouse.com"
+      ],
+      "roles/iam.workforcePoolAdmin": [
+        "user:info@fancythreadshouse.com"
+      ],
+      "roles/orgpolicy.policyAdmin": [
+        "serviceAccount:org-governance-manager@the-lord-sea.iam.gserviceaccount.com",
+        "user:faysaljahangir666@gmail.com",
+        "user:info@fancythreadshouse.com"
+      ],
+      "roles/resourcemanager.folderAdmin": [
+        "user:faysaljahangir666@gmail.com",
+        "user:info@fancythreadshouse.com"
+      ],
+      "roles/resourcemanager.organizationAdmin": [
+        "user:faysaljahangir666@gmail.com",
+        "user:info@fancythreadshouse.com"
+      ],
+      "roles/resourcemanager.organizationViewer": [
+        "user:faysaljahangir666@gmail.com",
+        "user:info@fancythreadshouse.com"
+      ],
+      "roles/resourcemanager.projectCreator": [
+        "user:faysaljahangir666@gmail.com",
+        "user:info@fancythreadshouse.com"
+      ],
+      "roles/resourcemanager.projectMover": [
+        "user:info@fancythreadshouse.com"
+      ],
+      "roles/securitycenter.admin": [
+        "user:faysaljahangir666@gmail.com",
+        "user:info@fancythreadshouse.com"
+      ]
+    }
+  },
+  "iam_summary": {
+    "org_bindings_total": 45,
+    "human_principals": [
+      "user:faysaljahangir666@gmail.com",
+      "user:info@fancythreadshouse.com"
+    ],
+    "org_admin_principal_count": 2
+  },
+  "folders": [
+    {
+      "id": "109816005425",
+      "resource_name": "folders/109816005425",
+      "display_name": "deploy-666",
+      "parent": "organizations/125155450397",
+      "lifecycle_state": "ACTIVE",
+      "created_at": "2026-08-29T13:50:03.543Z",
+      "projects_count": 0,
+      "iam_bindings": [
+        {
+          "role": "roles/apphub.viewer",
+          "members": [
+            "user:info@fancythreadshouse.com"
+          ]
+        },
+        {
+          "role": "roles/resourcemanager.folderAdmin",
+          "members": [
+            "user:info@fancythreadshouse.com"
+          ]
+        },
+        {
+          "role": "roles/resourcemanager.folderEditor",
+          "members": [
+            "user:info@fancythreadshouse.com"
+          ]
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "project_id": "apt-decorator-507406-b3",
+      "project_number": "914089625358",
+      "name": "DLP Service Agent Container",
+      "lifecycle_state": "ACTIVE",
+      "parent_id": "125155450397",
+      "parent_type": "organization",
+      "created_at": "2026-09-02T06:46:45.237Z"
+    },
+    {
+      "project_id": "awesome-highway-505810-p3",
+      "project_number": "145095700871",
+      "name": "DLP Service Agent Container",
+      "lifecycle_state": "ACTIVE",
+      "parent_id": "125155450397",
+      "parent_type": "organization",
+      "created_at": "2026-08-17T10:59:35.309Z"
+    },
+    {
+      "project_id": "project-364e8fd1-2fc0-4c8d-b6a",
+      "project_number": "280756521897",
+      "name": "My First Project",
+      "lifecycle_state": "ACTIVE",
+      "parent_id": "125155450397",
+      "parent_type": "organization",
+      "created_at": "2026-08-19T20:20:14.787Z"
+    },
+    {
+      "project_id": "project-9008a7db-8d66-4691-a5d",
+      "project_number": "293273002906",
+      "name": "My First Project",
+      "lifecycle_state": "ACTIVE",
+      "parent_id": "125155450397",
+      "parent_type": "organization",
+      "created_at": "2026-08-18T14:50:35.424Z"
+    },
+    {
+      "project_id": "project-c01dc73c-41e2-4a25-933",
+      "project_number": "1009365069529",
+      "name": "My First Project",
+      "lifecycle_state": "ACTIVE",
+      "parent_id": "125155450397",
+      "parent_type": "organization",
+      "created_at": "2026-08-06T11:19:24.347Z"
+    },
+    {
+      "project_id": "project-fe7e935f-d71f-44ad-807",
+      "project_number": "49972735715",
+      "name": "My First Project",
+      "lifecycle_state": "ACTIVE",
+      "parent_id": "125155450397",
+      "parent_type": "organization",
+      "created_at": "2026-08-07T21:01:20.455Z"
+    },
+    {
+      "project_id": "studious-lore-507406-r0",
+      "project_number": "917357455969",
+      "name": "DLP Service Agent Container",
+      "lifecycle_state": "ACTIVE",
+      "parent_id": "125155450397",
+      "parent_type": "organization",
+      "created_at": "2026-09-02T06:52:53.227Z"
+    },
+    {
+      "project_id": "the-lord-sea",
+      "project_number": "274550704572",
+      "name": "The Lord Sea",
+      "lifecycle_state": "ACTIVE",
+      "parent_id": "125155450397",
+      "parent_type": "organization",
+      "created_at": "2026-01-05T12:12:57.557076Z"
+    }
+  ],
+  "project_summary": {
+    "total": 8,
+    "active": 8,
+    "the_lord_sea_present": true,
+    "the_lord_sea": {
+      "project_id": "the-lord-sea",
+      "project_number": "274550704572",
+      "name": "The Lord Sea",
+      "lifecycle_state": "ACTIVE",
+      "parent_id": "125155450397",
+      "parent_type": "organization",
+      "created_at": "2026-01-05T12:12:57.557076Z"
+    },
+    "the_lord_sea_iam_bindings": 118,
+    "the_lord_sea_org_policy_api_enabled": true
+  },
+  "org_policies": {
+    "api": "orgpolicy.googleapis.com",
+    "api_enabled_on_the_lord_sea": true,
+    "rest_read": {
+      "http_status": 200,
+      "error": null
+    },
+    "total": 8,
+    "enforced_count": 7,
+    "reset_to_default_count": 1,
+    "enforced_constraints": [
+      "compute.restrictProtocolForwardingCreationForTypes",
+      "compute.setNewProjectDefaultToZonalDNSOnly",
+      "gcp.restrictTLSVersion",
+      "iam.automaticIamGrantsForDefaultServiceAccounts",
+      "iam.disableServiceAccountKeyUpload",
+      "storage.publicAccessPrevention",
+      "storage.uniformBucketLevelAccess"
+    ],
+    "reset_to_default_constraints": [
+      "iam.disableServiceAccountKeyCreation"
+    ],
+    "policies": [
+      {
+        "constraint": "compute.restrictProtocolForwardingCreationForTypes",
+        "mode": "list",
+        "state": "enforced",
+        "enforced": true,
+        "rules": [
+          {
+            "values": {
+              "allowedValues": [
+                "INTERNAL"
+              ]
+            }
+          }
+        ],
+        "update_time": "2026-08-06T11:19:25.815139Z",
+        "etag": "CL3b0dMGELiR2IQD-"
+      },
+      {
+        "constraint": "compute.setNewProjectDefaultToZonalDNSOnly",
+        "mode": "boolean",
+        "state": "enforced",
+        "enforced": true,
+        "rules": [
+          {
+            "enforce": true
+          }
+        ],
+        "update_time": "2026-08-06T11:19:25.813392Z",
+        "etag": "CL3b0dMGEIDB7YMD-"
+      },
+      {
+        "constraint": "gcp.restrictTLSVersion",
+        "mode": "list",
+        "state": "enforced",
+        "enforced": true,
+        "rules": [
+          {
+            "values": {
+              "deniedValues": [
+                "TLS_VERSION_1",
+                "TLS_VERSION_1_1"
+              ]
+            }
+          }
+        ],
+        "update_time": "2026-11-20T22:04:15.437539Z",
+        "etag": "CN+Hg9gGELih0dAB-"
+      },
+      {
+        "constraint": "iam.automaticIamGrantsForDefaultServiceAccounts",
+        "mode": "boolean",
+        "state": "enforced",
+        "enforced": true,
+        "rules": [
+          {
+            "enforce": true
+          }
+        ],
+        "update_time": "2026-08-06T11:19:25.814377Z",
+        "etag": "CL3b0dMGEKjQqYQD-"
+      },
+      {
+        "constraint": "iam.disableServiceAccountKeyCreation",
+        "mode": "reset",
+        "state": "reset_to_default",
+        "enforced": null,
+        "rules": null,
+        "update_time": "2026-10-15T13:38:13.635678Z",
+        "etag": "CMWuw9YGELDajq8C-"
+      },
+      {
+        "constraint": "iam.disableServiceAccountKeyUpload",
+        "mode": "boolean",
+        "state": "enforced",
+        "enforced": true,
+        "rules": [
+          {
+            "enforce": true
+          }
+        ],
+        "update_time": "2026-08-06T11:19:25.813124Z",
+        "etag": "CL3b0dMGEKCT3YMD-"
+      },
+      {
+        "constraint": "storage.publicAccessPrevention",
+        "mode": "boolean",
+        "state": "enforced",
+        "enforced": true,
+        "rules": [
+          {
+            "enforce": true
+          }
+        ],
+        "update_time": "2026-12-04T03:39:42.403073Z",
+        "etag": "CP7ryNgGEOjPmcAB-"
+      },
+      {
+        "constraint": "storage.uniformBucketLevelAccess",
+        "mode": "boolean",
+        "state": "enforced",
+        "enforced": true,
+        "rules": [
+          {
+            "enforce": true
+          }
+        ],
+        "update_time": "2026-12-04T03:39:44.903548Z",
+        "etag": "CIDsyNgGEOCY7K4D-"
+      }
+    ]
+  },
+  "governance_service_account": {
+    "email": "org-governance-manager@the-lord-sea.iam.gserviceaccount.com",
+    "display_name": "org-governance-manager@the-lord-sea.iam.gserviceaccount.com",
+    "description": "managing services account",
+    "disabled": false,
+    "project_id": "the-lord-sea",
+    "org_roles": [
+      "roles/orgpolicy.policyAdmin"
+    ],
+    "project_roles": [
+      "roles/iam.accessPolicyAdmin",
+      "roles/iam.serviceAccountAdmin"
+    ],
+    "keys": {
+      "total": 2,
+      "system_managed": 2,
+      "user_managed": 0,
+      "key_types": [
+        "SYSTEM_MANAGED"
+      ],
+      "created": [
+        {
+          "key_type": "SYSTEM_MANAGED",
+          "valid_after": "2026-08-08T16:36:12Z"
+        },
+        {
+          "key_type": "SYSTEM_MANAGED",
+          "valid_after": "2026-11-14T03:04:14Z"
+        }
+      ]
+    }
+  },
+  "billing": {
+    "visible_accounts": 0,
+    "open_accounts": 0,
+    "account_names": [],
+    "error": null,
+    "note": "gcloud billing accounts list returned 0 accounts for this identity; project the-lord-sea has billing disabled."
+  },
+  "implementation": {
+    "read_only_snapshot": true,
+    "iam_modified_by_sync": false,
+    "org_policies_modified_by_sync": false,
+    "folders_or_projects_modified_by_sync": false,
+    "api_enabled_with_org_authority": [
+      "orgpolicy.googleapis.com"
+    ],
+    "api_enable_note": "orgpolicy.googleapis.com was enabled once on project the-lord-sea during setup so `gcloud org-policies list --organization=...` works; the live sync itself only reads.",
+    "test_iam_permissions_is_read_only": true,
+    "secrets_stored": false,
+    "status": "Organization Administrator verified for 2/2 expected principals (14/14 permissions tested per principal); 1 folder, 8 projects, 8 org policies (7 enforced, 1 reset to default); billing accounts visible: 0; snapshot is read-only."
+  },
+  "summary": {
+    "organization_id": "125155450397",
+    "display_name": "info-org",
+    "org_admin_role": "roles/resourcemanager.organizationAdmin",
+    "org_admin_principals": 2,
+    "org_admin_expected_principals": 2,
+    "org_admin_bindings_match_expected": true,
+    "permission_probes_passed": 2,
+    "permissions_per_probe": 14,
+    "organization_admin_verified": true,
+    "folders": 1,
+    "projects": 8,
+    "org_policies": 8,
+    "org_policies_enforced": 7,
+    "org_policies_reset_to_default": 1,
+    "org_policy_api_enabled": true,
+    "governance_service_account": "org-governance-manager@the-lord-sea.iam.gserviceaccount.com",
+    "governance_service_account_org_policy_admin": true,
+    "governance_service_account_user_managed_keys": 0,
+    "billing_accounts_visible": 0,
+    "read_only_snapshot": true,
+    "iam_modified_by_sync": false,
+    "org_policies_modified_by_sync": false,
+    "no_secrets": true
+  },
+  "limits": [
+    "The snapshot is a read-only metadata view collected with gcloud user OAuth. It is not a security audit or a guarantee that every IAM permission is granted.",
+    "Organization Administrator was verified with Cloud Resource Manager organizations.testIamPermissions for 14 org-level permissions (including organizations.setIamPolicy, folders.create, projects.create, projects.move, projects.setIamPolicy and orgpolicy.policies.list). testIamPermissions is a read-only probe; no IAM binding or org policy was changed.",
+    "Organization Administrator does not grant Google Workspace Admin console, Chrome Browser Management, Google Tag Manager or Adagio dashboard permissions — those are separate products and consoles.",
+    "No billing account is visible to the org admins (gcloud billing accounts list returns 0), and project the-lord-sea has billing disabled. Org admin cannot invent a payment method; billing-dependent services (Cloud Functions / Cloud Run / Vertex AI server endpoints) stay off.",
+    "No service-account user-managed key exists for org-governance-manager (org policy iam.disableServiceAccountKeyCreation is reset to default at org level and iam.disableServiceAccountKeyUpload is enforced; the SA only has SYSTEM_MANAGED keys).",
+    "The organization policy list shows policy configuration only; 'reset to default' does not mean a specific allow/deny value is asserted here. Project-level overrides were not collected.",
+    "The live sync is read-only. The only setup write was enabling orgpolicy.googleapis.com on project the-lord-sea so the gcloud org-policies CLI works; no IAM policy, org policy, folder, project or billing setting was modified by the sync.",
+    "IAM member emails appear in the local status snapshot and repo docs (they are already public in this repo's evidence pack); no OAuth token, service-account key, private key or client secret is stored."
+  ],
+  "blockers": [
+    "Billing remains disabled / no billing account is open for the org, so billing-dependent Google Cloud services cannot be used.",
+    "Google Tag Manager container management and Adagio dashboard work remain blocked — organization admin authority does not grant those product permissions.",
+    "Mainnet Web3 anchoring remains blocked (no funded controllable mainnet signer; mainnet NOT deployed and NOT claimed).",
+    "Google Workspace / Chrome Admin console policies are outside Cloud IAM organization admin authority.",
+    "Only the organization's 8 real projects and 1 folder were inspected; no new projects/folders were created."
+  ]
+}

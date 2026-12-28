@@ -9,7 +9,8 @@
  *   /api/verify             GET -> offline evidence-chain + policy-ledger verification report
  *   /api/web3/verify        GET -> Web3/ZK artifact verification (offline; ?live=1 adds read-only Sepolia RPC)
  *   /data/monetization/*    Adagio org 1959 / bidding-partner sync status (read-only metadata, no secrets)
- *   /api/health             GET -> live federation/fallback + Web3/ZK + Adagio sync status (no secrets)
+ *   /data/governance/*      Google Cloud organization info-org administrator-authority snapshot (read-only)
+ *   /api/health             GET -> live federation/fallback + Web3/ZK + Adagio + info-org sync status (no secrets)
  *
  * Run:
  *   GEMINI_API_KEY=... node server.mjs
@@ -75,6 +76,8 @@ const ROUTES = new Map([
   ["/data/web3/quality_check.zok", path.join(__dirname, "data", "web3", "quality_check.zok")],
   ["/data/monetization/adagio-status.json", path.join(__dirname, "data", "monetization", "adagio-status.json")],
   ["/data/monetization/adagio-partners.json", path.join(__dirname, "data", "monetization", "adagio-partners.json")],
+  ["/data/governance/info-org-status.json", path.join(__dirname, "data", "governance", "info-org-status.json")],
+  ["/data/governance/info-org.json", path.join(__dirname, "data", "governance", "info-org.json")],
   ["/.well-known/assetlinks.json", path.join(__dirname, "private-app", "assetlinks.json")],
   ["/ads.txt", path.join(__dirname, "private-app", "ads.txt")],
 ]);
@@ -137,6 +140,40 @@ function getMonetizationHealth() {
   return monetizationHealthPromise;
 }
 
+let orgHealthPromise = null;
+function getOrganizationHealth() {
+  if (!orgHealthPromise) {
+    orgHealthPromise = readFile(path.join(__dirname, "data", "governance", "info-org-status.json"), "utf8")
+      .then((raw) => {
+        const doc = JSON.parse(raw);
+        const s = doc.summary || {};
+        return {
+          organization_id: s.organization_id || null,
+          display_name: s.display_name || null,
+          organization_admin_role: s.org_admin_role || null,
+          organization_admin_principals: s.org_admin_principals ?? null,
+          permission_probes_passed: s.permission_probes_passed ?? null,
+          permissions_per_probe: s.permissions_per_probe ?? null,
+          organization_admin_verified: s.organization_admin_verified === true,
+          folders: s.folders ?? null,
+          projects: s.projects ?? null,
+          org_policies: s.org_policies ?? null,
+          org_policies_enforced: s.org_policies_enforced ?? null,
+          org_policy_api_enabled: s.org_policy_api_enabled === true,
+          governance_service_account_org_policy_admin: s.governance_service_account_org_policy_admin === true,
+          governance_service_account_user_managed_keys: s.governance_service_account_user_managed_keys ?? null,
+          billing_accounts_visible: s.billing_accounts_visible ?? null,
+          read_only_snapshot: s.read_only_snapshot === true,
+          iam_modified_by_sync: s.iam_modified_by_sync === true,
+          org_policies_modified_by_sync: s.org_policies_modified_by_sync === true,
+          checked_at: doc.checked_at || null,
+        };
+      })
+      .catch((err) => ({ error: String(err?.message || err) }));
+  }
+  return orgHealthPromise;
+}
+
 function sendJson(res, status, obj) {
   const body = JSON.stringify(obj);
   res.writeHead(status, {
@@ -177,6 +214,7 @@ const server = http.createServer(async (req, res) => {
       const status = federation.status();
       const web3 = await getWeb3Health();
       const monetization = await getMonetizationHealth();
+      const organization = await getOrganizationHealth();
       return sendJson(res, 200, {
         ok: true,
         mode: status.live ? "federation" : "local-fallback",
@@ -184,6 +222,7 @@ const server = http.createServer(async (req, res) => {
         federation: status,
         web3,
         monetization,
+        organization,
       });
     }
 

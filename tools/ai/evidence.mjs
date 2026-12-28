@@ -18,6 +18,7 @@ export const DATASET_PATH = path.join(REPO_ROOT, "data", "trust-events.json");
 export const SYSTEM_PROMPT_PATH = path.join(REPO_ROOT, "prompts", "system-prompt.md");
 export const WEB3_STATUS_PATH = path.join(REPO_ROOT, "data", "web3", "zk-status.json");
 export const ADAGIO_STATUS_PATH = path.join(REPO_ROOT, "data", "monetization", "adagio-status.json");
+export const ORG_STATUS_PATH = path.join(REPO_ROOT, "data", "governance", "info-org-status.json");
 
 /** Load the recorded Web3/ZK status synchronously for deterministic offline answers. */
 export function loadWeb3StatusSync() {
@@ -35,6 +36,80 @@ export function loadAdagioStatusSync() {
   } catch {
     return null;
   }
+}
+
+/** Load the recorded Google Cloud info-org authority snapshot (read-only, no secrets). */
+export function loadOrgStatusSync() {
+  try {
+    return JSON.parse(readFileSync(ORG_STATUS_PATH, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+/** Compact info-org governance summary for AI context / MCP. */
+export function orgSummary(status) {
+  if (!status) return null;
+  const admin = status.administrator_authority || {};
+  const policies = status.org_policies || {};
+  return {
+    schema: status.schema,
+    checked_at: status.checked_at,
+    collected_as: status.collected_as,
+    collection_mode: status.collection_mode,
+    organization: status.organization || null,
+    administrator_authority: {
+      role: admin.role,
+      role_title: admin.role_title,
+      role_stage: admin.role_stage,
+      role_included_permissions_count: admin.role_included_permissions_count,
+      role_key_permissions: admin.role_key_permissions || [],
+      permission_probe: admin.permission_probe,
+      permissions_tested: admin.permissions_tested || [],
+      organization_admin_principals: admin.organization_admin_principals || [],
+      org_admin_bindings_match_expected: admin.org_admin_bindings_match_expected === true,
+      principals: (admin.principals || []).map((p) => ({
+        principal: p.principal,
+        email: p.email,
+        label: p.label,
+        roles_at_org: p.roles_at_org || [],
+        role_count_at_org: p.role_count_at_org,
+        is_org_admin: p.is_org_admin === true,
+        folder_roles: p.folder_roles || {},
+        permission_test: p.permission_test || null,
+      })),
+      all_permission_probes_passed: admin.all_permission_probes_passed === true,
+      org_policy_admin_role: admin.org_policy_admin_role,
+      org_policy_admins: admin.org_policy_admins || [],
+      key_org_role_bindings: admin.key_org_role_bindings || {},
+    },
+    iam_summary: status.iam_summary || null,
+    folders: (status.folders || []).map((f) => ({
+      id: f.id,
+      display_name: f.display_name,
+      lifecycle_state: f.lifecycle_state,
+      projects_count: f.projects_count,
+      iam_bindings: f.iam_bindings || [],
+    })),
+    projects: status.projects || [],
+    project_summary: status.project_summary || null,
+    org_policies: {
+      api: policies.api,
+      api_enabled_on_the_lord_sea: policies.api_enabled_on_the_lord_sea === true,
+      total: policies.total,
+      enforced_count: policies.enforced_count,
+      reset_to_default_count: policies.reset_to_default_count,
+      enforced_constraints: policies.enforced_constraints || [],
+      reset_to_default_constraints: policies.reset_to_default_constraints || [],
+      policies: policies.policies || [],
+    },
+    governance_service_account: status.governance_service_account || null,
+    billing: status.billing || null,
+    implementation: status.implementation || null,
+    summary: status.summary || null,
+    limits: status.limits || [],
+    blockers: status.blockers || [],
+  };
 }
 
 /** Compact Adagio summary for AI context / MCP (keeps partner + ads.txt details). */
@@ -348,6 +423,7 @@ export function buildAskContext(dataset) {
       sample_events: syntheticEvents.slice(0, 2).map(summarizeEvent),
     },
     monetization: adagioSummary(loadAdagioStatusSync()),
+    organization_authority: orgSummary(loadOrgStatusSync()),
   };
 }
 
@@ -426,6 +502,71 @@ export function offlineAnswer(dataset, question) {
       }
       return out.join("\n");
     }
+  }
+
+  // Google Cloud organization / info-org administrator authority questions.
+  const orgQ = /(info-org|organization\s+admin|org\s+admin|organizationadmin|organizations\/125155450397|125155450397|testiampermissions|google\s+cloud\s+organi[sz]ation|gcloud\s+(org|organi[sz]ation)|organization\s+access|org\s+access|org\s+polic|organization\s+polic|billing\s+account)/i.test(ql);
+  if (orgQ) {
+    const status = loadOrgStatusSync();
+    if (!status) {
+      out.push("**info-org authority status is not in this repo.** Expected `data/governance/info-org-status.json` (run `node tools/org_authority.mjs --live --write`).");
+      return out.join("\n");
+    }
+    const org = status.organization || {};
+    const admin = status.administrator_authority || {};
+    const principals = admin.principals || [];
+    const policies = status.org_policies || {};
+    const gsa = status.governance_service_account || {};
+    const impl = status.implementation || {};
+    const probePassed = principals.filter((p) => p.permission_test?.ok === true).length;
+    out.push(
+      `**Google Cloud organization ${org.display_name} (${org.resource_name}) — Organization Administrator verified for ${probePassed}/${principals.length} principals (${(admin.permissions_tested || []).length} permissions each via read-only testIamPermissions).** ` +
+      `Snapshot ${status.checked_at}, collected as ${status.collected_as}; read-only.`
+    );
+    out.push(`- Organization: ${org.resource_name}, lifecycle ${org.lifecycle_state}, created ${org.created_at}.`);
+    for (const p of principals) {
+      const t = p.permission_test || {};
+      const folderRoles = Object.entries(p.folder_roles || {})
+        .map(([folder, roles]) => `${folder}: ${roles.join(", ")}`)
+        .join("; ");
+      out.push(
+        `- ${p.email}: organization admin=${p.is_org_admin === true} with ${p.role_count_at_org} org-level role bindings; ` +
+        `permission probe HTTP ${t.http_status ?? "—"} — ${t.granted_count ?? 0}/${t.requested_count ?? (admin.permissions_tested || []).length} granted, missing: ${(t.missing || []).join(", ") || "none"}` +
+        (folderRoles ? `; folder roles — ${folderRoles}.` : ".")
+      );
+    }
+    out.push(
+      `- Role definition: ${admin.role_title} (${admin.role}, ${admin.role_stage}) includes ${admin.role_included_permissions_count} permissions; ` +
+      `key permissions present: ${(admin.role_key_permissions || []).join(", ")}. Combined with the other org-level roles, the read-only probe confirmed ${(admin.permissions_tested || []).join(", ")}.`
+    );
+    out.push(
+      `- Org Policy administrators (${admin.org_policy_admin_role}): ${(admin.org_policy_admins || []).join(", ")}. ` +
+      `Governance service account ${gsa.email || "—"}: org roles ${JSON.stringify(gsa.org_roles || [])}, project roles ${JSON.stringify(gsa.project_roles || [])}, ` +
+      `keys user-managed=${gsa.keys?.user_managed ?? "—"} / system-managed=${gsa.keys?.system_managed ?? "—"}.`
+    );
+    out.push(
+      `- Folders & projects: ${(status.folders || []).length} folder — ${(status.folders || []).map((f) => `${f.display_name} (${f.projects_count} projects; info@ folderAdmin/folderEditor)`).join(", ")}; ` +
+      `${(status.projects || []).length} projects directly under the organization, including the-lord-sea (#${status.project_summary?.the_lord_sea?.project_number || "274550704572"}, ${status.project_summary?.the_lord_sea?.lifecycle_state || "—"}, ${status.project_summary?.the_lord_sea_iam_bindings ?? "—"} IAM bindings).`
+    );
+    out.push(
+      `- Org policies (${policies.total} total): ${policies.enforced_count} enforced — ${(policies.enforced_constraints || []).join(", ")}; ` +
+      `${policies.reset_to_default_count} reset to default — ${(policies.reset_to_default_constraints || []).join(", ")}. ` +
+      `${policies.api} enabled on the-lord-sea=${policies.api_enabled_on_the_lord_sea === true} (enabled once during setup so the gcloud org-policies CLI works; the live sync itself is read-only).`
+    );
+    out.push(
+      `- Billing: ${status.billing?.visible_accounts ?? "—"} billing accounts visible / ${status.billing?.open_accounts ?? "—"} open; ` +
+      `${String(status.billing?.note || "project billing is disabled").replace(/\.$/, "")}.`
+    );
+    out.push(
+      `- Safety: read_only_snapshot=${impl.read_only_snapshot === true}, iam_modified_by_sync=${impl.iam_modified_by_sync === true}, ` +
+      `org_policies_modified_by_sync=${impl.org_policies_modified_by_sync === true}, folders_or_projects_modified_by_sync=${impl.folders_or_projects_modified_by_sync === true}; ` +
+      `testIamPermissions is a read-only probe; no OAuth token, key or secret is stored.`
+    );
+    if (/(not|limit|doesn|block|gtm|adagio|billing|workspace|chrome|mainnet|honest)/i.test(ql)) {
+      out.push(`- Limits: ${(status.limits || []).join(" ")}`);
+    }
+    out.push("Note: deterministic local analyst fallback grounded in data/governance/info-org-status.json. No token or secret is printed or stored.");
+    return out.join("\n");
   }
 
   // Adagio / monetization questions (read-only org + partner + ads.txt sync).

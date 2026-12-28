@@ -323,6 +323,23 @@ A 2-column responsive grid of cards:
    (`data/build_dataset.py` recomputes signatures/hashes), 2 Deterministic
    access logic (no model guessing), 3 Gemini explanation layer with strict
    system prompt and offline fallback.
+9. **Google Cloud organization authority — info-org** (full width, optional if
+   `/data/governance/info-org-status.json` is served) — read-only panel backed
+   by `data/governance/info-org-status.json`: organization `info-org`
+   (`organizations/125155450397`), both Organization Administrator principals
+   (`info@fancythreadshouse.com`, `faysaljahangir666@gmail.com`) with their
+   read-only `testIamPermissions` 14/14 results, Org Policy admins, folder
+   `deploy-666` (0 projects), 8 projects under the org, 8 org policies (7
+   enforced, 1 reset to default), governance service account
+   `org-governance-manager@the-lord-sea.iam.gserviceaccount.com` (0
+   user-managed keys), billing accounts visible 0, and explicit limits: no IAM
+   or org-policy mutations by the sync, no token/secret stored, org admin does
+   not grant Workspace/Chrome Admin, GTM, Adagio, billing or mainnet.
+10. **Adagio monetization sync — org 1959** (full width, optional if
+    `/data/monetization/adagio-status.json` is served) — read-only panel with
+    org 1959 / publisher `pub-1841947605974196`, 14 bidding partners, live
+    `ads.txt` check and limits; no ad tag/Prebid slot is installed in the PWA
+    and no revenue/fill/impressions are claimed.
 
 ## 7. Server route — POST `/api/explain`
 - Runs server-side only. Use the Gemini API with the AI Studio-injected
@@ -420,6 +437,32 @@ cryptographically authorized device actions.
       copy exact lines from the Adagio dashboard.
     - The organization status `Approved` is recorded locally, not confirmed by
       a live Adagio API response.
+
+11. **Google Cloud organization authority (read-only snapshot).** Local metadata
+    for Google Cloud organization `info-org` (`organizations/125155450397`)
+    lives in `data/governance/info-org-status.json` and is shown in the
+    Evidence & Limits tab. When organization context is supplied, cite its
+    exact counts and fields.
+    - Both `info@fancythreadshouse.com` and `faysaljahangir666@gmail.com`
+      already hold `roles/resourcemanager.organizationAdmin` (Organization
+      Administrator) at the organization level; no IAM grant was made.
+      `organizations.testIamPermissions` (read-only) confirmed 14/14 org-level
+      permissions for each principal, including `organizations.setIamPolicy`,
+      `folders.create`, `projects.create`, `projects.move`,
+      `projects.setIamPolicy` and `orgpolicy.policies.list`.
+    - The organization has 1 folder (`deploy-666`, 0 projects), 8 projects
+      directly under the org (including `the-lord-sea` #274550704572) and 8 org
+      policies (7 enforced, 1 reset to default: `iam.disableServiceAccountKeyCreation`).
+      `orgpolicy.googleapis.com` was enabled once on `the-lord-sea` so the
+      gcloud org-policies CLI works; the snapshot sync itself is read-only.
+    - `org-governance-manager@the-lord-sea.iam.gserviceaccount.com` has org
+      role `orgpolicy.policyAdmin` and only SYSTEM_MANAGED keys (0 user-managed).
+    - **0 billing accounts are visible** and project billing is disabled.
+    - Organization Administrator does **NOT** grant Google Workspace Admin
+      console, Chrome Browser Management, Google Tag Manager container rights,
+      Adagio dashboard access, Play Console, billing accounts, KMS/HSM custody
+      or mainnet access. Never claim IAM/org policies were changed by the sync
+      or that org admin is a security audit.
 ```
 
 ## 9. Quality bar / acceptance tests

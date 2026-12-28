@@ -7,6 +7,7 @@ Sources of truth stay in the repo:
   data/evidence-chain.json   -> /data/evidence-chain.json
   data/web3/*                -> /data/web3/* (Sepolia testnet ZK proof + ledger anchors)
   data/monetization/*        -> /data/monetization/* (Adagio org 1959 + bidding-partner sync status)
+  data/governance/*          -> /data/governance/* (Google Cloud info-org authority snapshot, read-only)
   private-app/assetlinks.json-> /.well-known/assetlinks.json
   private-app/ads.txt        -> /ads.txt
 
@@ -48,6 +49,10 @@ MONETIZATION_FILES = [
     "adagio-status.json",
     "adagio-partners.json",
 ]
+GOVERNANCE_FILES = [
+    "info-org-status.json",
+    "info-org.json",
+]
 ICON_FILES = [
     "icons/icon-192.png",
     "icons/icon-512.png",
@@ -73,6 +78,9 @@ def main() -> None:
     for name in MONETIZATION_FILES:
         if not (ROOT / "data" / "monetization" / name).is_file():
             fail(f"missing data/monetization/{name}")
+    for name in GOVERNANCE_FILES:
+        if not (ROOT / "data" / "governance" / name).is_file():
+            fail(f"missing data/governance/{name}")
 
     try:
         manifest = json.loads((APP / "manifest.webmanifest").read_text(encoding="utf-8"))
@@ -82,11 +90,16 @@ def main() -> None:
         monetization_status = json.loads(
             (ROOT / "data" / "monetization" / "adagio-status.json").read_text(encoding="utf-8")
         )
+        org_status = json.loads(
+            (ROOT / "data" / "governance" / "info-org-status.json").read_text(encoding="utf-8")
+        )
         for name in WEB3_FILES:
             if name.endswith(".json"):
                 json.loads((ROOT / "data" / "web3" / name).read_text(encoding="utf-8"))
         for name in MONETIZATION_FILES:
             json.loads((ROOT / "data" / "monetization" / name).read_text(encoding="utf-8"))
+        for name in GOVERNANCE_FILES:
+            json.loads((ROOT / "data" / "governance" / name).read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
         fail(f"invalid JSON: {exc}")
 
@@ -113,6 +126,29 @@ def main() -> None:
 
     # Public Web3/ZK artifacts must never carry private keys. mainnet must remain
     # explicitly not deployed/claimed until a real mainnet deployment exists.
+    # Organization authority metadata: read-only snapshot only; never ship
+    # tokens, service-account keys or secrets, and never allow IAM mutations.
+    org_schema = org_status.get("schema")
+    if org_schema != "pakeeza.info-org-status/v1":
+        fail("data/governance/info-org-status.json schema must be pakeeza.info-org-status/v1")
+    org_impl = org_status.get("implementation", {})
+    if (
+        org_impl.get("read_only_snapshot") is not True
+        or org_impl.get("iam_modified_by_sync") is not False
+        or org_impl.get("org_policies_modified_by_sync") is not False
+        or org_impl.get("folders_or_projects_modified_by_sync") is not False
+    ):
+        fail("info-org status must be read-only with no IAM / org policy / folder / project mutations")
+    org_summary = org_status.get("summary", {})
+    if org_summary.get("organization_id") != "125155450397" or org_summary.get("organization_admin_verified") is not True:
+        fail("info-org status must record organization 125155450397 with verified Organization Administrator authority")
+    for name in GOVERNANCE_FILES:
+        text = (ROOT / "data" / "governance" / name).read_text(encoding="utf-8")
+        if "PRIVATE KEY-----" in text or '"private_key"' in text or '"client_secret"' in text:
+            fail(f"data/governance/{name} appears to contain private key or client secret material")
+        if re.search(r"Bearer\s+[A-Za-z0-9._-]{16,}", text) or re.search(r"ya29\.[A-Za-z0-9._-]{10,}", text):
+            fail(f"data/governance/{name} appears to contain an OAuth bearer token")
+
     for name in WEB3_FILES:
         text = (ROOT / "data" / "web3" / name).read_text(encoding="utf-8")
         if "PRIVATE KEY-----" in text or '"private_key"' in text:
@@ -143,6 +179,7 @@ def main() -> None:
     (OUT / "icons").mkdir(parents=True)
     (OUT / "data" / "web3").mkdir(parents=True)
     (OUT / "data" / "monetization").mkdir(parents=True)
+    (OUT / "data" / "governance").mkdir(parents=True)
     (OUT / ".well-known").mkdir(parents=True)
 
     for rel in APP_FILES:
@@ -155,6 +192,8 @@ def main() -> None:
         shutil.copy2(ROOT / "data" / "web3" / name, OUT / "data" / "web3" / name)
     for name in MONETIZATION_FILES:
         shutil.copy2(ROOT / "data" / "monetization" / name, OUT / "data" / "monetization" / name)
+    for name in GOVERNANCE_FILES:
+        shutil.copy2(ROOT / "data" / "governance" / name, OUT / "data" / "governance" / name)
     shutil.copy2(ROOT / "private-app" / "assetlinks.json", OUT / ".well-known" / "assetlinks.json")
     shutil.copy2(ROOT / "private-app" / "ads.txt", OUT / "ads.txt")
 
@@ -176,6 +215,13 @@ def main() -> None:
         f" pending comment {mon_summary.get('pending_whitelisting_recorded_in_ads_txt')},"
         f" not listed {mon_summary.get('not_listed_in_ads_txt')})"
         " | no ad tags in PWA | no revenue claimed"
+    )
+    print(
+        "  governance/info-org:"
+        f" {org_status.get('organization', {}).get('display_name')} ({org_summary.get('organization_id')})"
+        f" | org admins {org_summary.get('org_admin_principals')}, probes {org_summary.get('permission_probes_passed')}"
+        f" | folder {org_summary.get('folders')}, projects {org_summary.get('projects')}, policies {org_summary.get('org_policies')}"
+        " | read-only, no IAM/org-policy changes, no secrets"
     )
     print(f"  assetlinks fingerprints: {len(fingerprints)}")
     for fp in fingerprints:

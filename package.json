@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.mjs",
     "dev": "node server.mjs",
-    "check": "node --check server.mjs && node --check app/app.js && node --check app/web3-zk.js && node --check app/firebase-config.js && node --check app/sw.js && node --check mcp/server.mjs && node --check tools/ai/evidence.mjs && node --check tools/ai/federation.mjs && node --check tools/ai/ask.mjs && node --check tools/ai/github-assist.mjs && node --check tools/evidence_chain.mjs && node --check tools/build_chain.mjs && node --check tools/verify.mjs && node --check tools/web3_zk.mjs && node --check tools/adagio_status.mjs && node --check cloudflare/worker.mjs",
+    "check": "node --check server.mjs && node --check app/app.js && node --check app/web3-zk.js && node --check app/firebase-config.js && node --check app/sw.js && node --check mcp/server.mjs && node --check tools/ai/evidence.mjs && node --check tools/ai/federation.mjs && node --check tools/ai/ask.mjs && node --check tools/ai/github-assist.mjs && node --check tools/evidence_chain.mjs && node --check tools/build_chain.mjs && node --check tools/verify.mjs && node --check tools/web3_zk.mjs && node --check tools/adagio_status.mjs && node --check tools/org_authority.mjs && node --check cloudflare/worker.mjs",
     "validate": "python3 tools/validate_dataset.py",
     "prompt": "python3 tools/build_prompt.py",
     "build:hosting": "python3 tools/build_hosting.py",
@@ -21,7 +21,10 @@
     "web3:status": "node tools/web3_zk.mjs --write",
     "adagio:check": "node tools/adagio_status.mjs --check",
     "adagio:status": "node tools/adagio_status.mjs --live --write",
-    "adagio:local": "node tools/adagio_status.mjs"
+    "adagio:local": "node tools/adagio_status.mjs",
+    "org:check": "node tools/org_authority.mjs --check",
+    "org:status": "node tools/org_authority.mjs --live --write",
+    "org:local": "node tools/org_authority.mjs"
   },
   "engines": {
     "node": ">=18"

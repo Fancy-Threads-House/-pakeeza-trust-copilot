@@ -55,6 +55,7 @@ jobs:
           node --check tools/verify.mjs
           node --check tools/web3_zk.mjs
           node --check tools/adagio_status.mjs
+          node --check tools/org_authority.mjs
           node --check cloudflare/worker.mjs
 
       - name: Python syntax check
@@ -115,6 +116,37 @@ jobs:
           print(f"Adagio sync OK: org 1959 / 14 partners (5 active, 7 pending comment, 2 not listed); {len(r['checks'])} checks; ads.txt sha256 {r['ads_txt_sha256'][:16]}…; no ad tags in PWA / no revenue claimed")
           PY
 
+      - name: Verify Google Cloud info-org authority snapshot (read-only)
+        run: |
+          node tools/org_authority.mjs --check --json > /tmp/org-check.json
+          python3 - <<'PY'
+          import json
+          r = json.load(open('/tmp/org-check.json'))
+          assert r['ok'] is True, r
+          checks = r['checks']
+          assert len(checks) >= 20 and all(c['ok'] for c in checks), checks
+          org = r['organization']
+          assert org['id'] == '125155450397' and org['display_name'] == 'info-org', org
+          assert org['lifecycle_state'] == 'ACTIVE', org
+          admin = r['administrator_authority']
+          assert admin['role'] == 'roles/resourcemanager.organizationAdmin', admin['role']
+          assert len(admin['principals']) == 2, admin['principals']
+          for p in admin['principals']:
+              t = p['permission_test']
+              assert p['is_org_admin'] is True, p
+              assert t['http_status'] == 200 and t['granted_count'] == 14 and t['missing'] == [], t
+              assert 'read-only' in t['method'], t
+          s = r['summary']
+          assert s['organization_admin_verified'] is True and s['org_admin_principals'] == 2, s
+          assert s['folders'] == 1 and s['projects'] == 8 and s['org_policies'] == 8, s
+          assert s['org_policies_enforced'] == 7 and s['org_policies_reset_to_default'] == 1, s
+          assert s['governance_service_account_user_managed_keys'] == 0, s
+          assert s['billing_accounts_visible'] == 0, s
+          assert s['read_only_snapshot'] is True and s['iam_modified_by_sync'] is False, s
+          assert s['org_policies_modified_by_sync'] is False, s
+          print(f"info-org authority OK: 2 org-admin principals x 14 read-only permissions, 1 folder, 8 projects, 8 org policies, 0 billing accounts; {len(checks)} checks")
+          PY
+
       - name: Build Firebase Hosting bundle
         run: python3 tools/build_hosting.py
 
@@ -128,18 +160,20 @@ jobs:
             '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"pakeeza_verify_evidence","arguments":{}}}' \
             '{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"pakeeza_verify_web3_zk","arguments":{}}}' \
             '{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"pakeeza_adagio_status","arguments":{}}}' \
+            '{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"pakeeza_info_org_status","arguments":{}}}' \
             | node mcp/server.mjs > /tmp/mcp-out.jsonl 2>/tmp/mcp-err.log
           python3 - <<'PY'
           import json
           lines = [json.loads(l) for l in open('/tmp/mcp-out.jsonl') if l.strip()]
-          assert len(lines) == 6, lines
+          assert len(lines) == 7, lines
           # Async tool calls may resolve out of request order: match by JSON-RPC id.
           by_id = {l['id']: l['result'] for l in lines}
           assert by_id[1]['protocolVersion'] == '2025-06-18'
           tools = [t['name'] for t in by_id[2]['tools']]
           assert 'pakeeza_check_access' in tools and 'pakeeza_search_events' in tools, tools
           assert 'pakeeza_verify_evidence' in tools and 'pakeeza_verify_web3_zk' in tools, tools
-          assert 'pakeeza_adagio_status' in tools and len(tools) == 7, tools
+          assert 'pakeeza_adagio_status' in tools and 'pakeeza_info_org_status' in tools, tools
+          assert len(tools) == 8, tools
           result = by_id[3]
           assert result['isError'] is False, result
           assert result['structuredContent']['deterministic_verdict'] == 'ALLOWED', result
@@ -155,5 +189,12 @@ jobs:
           assert a['organization']['organization_id'] == '1959' and a['organization']['publisher_id'] == 'pub-1841947605974196', a['organization']
           assert a['partner_summary']['total'] == 14 and a['partner_summary']['active_ads_txt_lines'] == 5, a['partner_summary']
           assert a['integration']['adagio_ad_tag_installed_in_pwa'] is False and a['integration']['revenue_claimed'] is False, a['integration']
+          org = by_id[7]
+          assert org['isError'] is False, org
+          o = org['structuredContent']
+          assert o['organization']['id'] == '125155450397' and o['organization']['display_name'] == 'info-org', o['organization']
+          assert o['summary']['organization_admin_verified'] is True and o['summary']['org_admin_principals'] == 2, o['summary']
+          assert o['summary']['permission_probes_passed'] == 2 and o['summary']['permissions_per_probe'] == 14, o['summary']
+          assert o['implementation']['read_only_snapshot'] is True and o['implementation']['iam_modified_by_sync'] is False, o['implementation']
           print('MCP smoke test OK:', tools)
           PY

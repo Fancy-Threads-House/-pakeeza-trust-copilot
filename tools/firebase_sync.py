@@ -72,6 +72,36 @@ def build_snapshot() -> dict:
     chain = json.loads((ROOT / "data" / "evidence-chain.json").read_text(encoding="utf-8"))
     web3_status = json.loads((ROOT / "data" / "web3" / "zk-status.json").read_text(encoding="utf-8"))
     monetization = json.loads((ROOT / "data" / "monetization" / "adagio-status.json").read_text(encoding="utf-8"))
+    org_status = json.loads((ROOT / "data" / "governance" / "info-org-status.json").read_text(encoding="utf-8"))
+    org = org_status.get("organization", {})
+    org_summary = org_status.get("summary", {})
+    org_admin = org_status.get("administrator_authority", {})
+    org_impl = org_status.get("implementation", {})
+    org_folders = org_status.get("folders", [])
+    org_gsa = org_status.get("governance_service_account", {})
+    if org_status.get("schema") != "pakeeza.info-org-status/v1":
+        raise RuntimeError("data/governance/info-org-status.json schema must be pakeeza.info-org-status/v1")
+    if (
+        org_impl.get("read_only_snapshot") is not True
+        or org_impl.get("iam_modified_by_sync") is not False
+        or org_impl.get("org_policies_modified_by_sync") is not False
+        or org_impl.get("folders_or_projects_modified_by_sync") is not False
+    ):
+        raise RuntimeError("refusing to publish: info-org snapshot must be read-only with no IAM/org-policy/folder/project mutations")
+    if (
+        org_summary.get("organization_id") != "125155450397"
+        or org_summary.get("display_name") != "info-org"
+        or org_summary.get("org_admin_principals") != 2
+        or org_summary.get("organization_admin_verified") is not True
+        or org_summary.get("permission_probes_passed") != 2
+        or org_summary.get("permissions_per_probe") != 14
+        or org_summary.get("folders") != 1
+        or org_summary.get("projects") != 8
+        or org_summary.get("org_policies") != 8
+        or org_summary.get("governance_service_account_org_policy_admin") is not True
+        or org_summary.get("governance_service_account_user_managed_keys") != 0
+    ):
+        raise RuntimeError("refusing to publish: info-org status does not match the verified org-admin / folder / project / policy invariants")
     mon_org = monetization.get("organization", {})
     mon_summary = monetization.get("partner_summary", {})
     mon_ads = monetization.get("ads_txt", {})
@@ -209,6 +239,33 @@ def build_snapshot() -> dict:
         "adagio_ad_tag_installed_in_pwa": bool(mon_integration.get("adagio_ad_tag_installed_in_pwa")),
         "adagio_revenue_claimed": bool(mon_integration.get("revenue_claimed")),
         "adagio_checked_at": str(monetization.get("checked_at") or ""),
+        # Google Cloud organization info-org governance snapshot: read-only metadata.
+        # No IAM member email, token, key or secret is written to Firestore.
+        "org_organization_id": str(org.get("id") or ""),
+        "org_display_name": str(org.get("display_name") or ""),
+        "org_lifecycle_state": str(org.get("lifecycle_state") or ""),
+        "org_admin_role": str(org_admin.get("role") or ""),
+        "org_admin_principals": int(org_summary.get("org_admin_principals") or 0),
+        "org_admin_expected_principals": int(org_summary.get("org_admin_expected_principals") or 0),
+        "org_admin_permission_probes_passed": int(org_summary.get("permission_probes_passed") or 0),
+        "org_admin_permissions_per_probe": int(org_summary.get("permissions_per_probe") or 0),
+        "org_admin_verified": bool(org_summary.get("organization_admin_verified")),
+        "org_folders": int(org_summary.get("folders") or 0),
+        "org_folder_name": str((org_folders[0] if org_folders else {}).get("display_name") or ""),
+        "org_projects": int(org_summary.get("projects") or 0),
+        "org_policies": int(org_summary.get("org_policies") or 0),
+        "org_policies_enforced": int(org_summary.get("org_policies_enforced") or 0),
+        "org_policies_reset_to_default": int(org_summary.get("org_policies_reset_to_default") or 0),
+        "org_policy_api_enabled": bool(org_summary.get("org_policy_api_enabled")),
+        "org_governance_service_account": str(org_summary.get("governance_service_account") or ""),
+        "org_governance_service_account_org_policy_admin": bool(org_summary.get("governance_service_account_org_policy_admin")),
+        "org_governance_service_account_user_managed_keys": int(org_summary.get("governance_service_account_user_managed_keys") or 0),
+        "org_billing_accounts_visible": int(org_summary.get("billing_accounts_visible") or 0),
+        "org_read_only_snapshot": bool(org_summary.get("read_only_snapshot")),
+        "org_iam_modified_by_sync": bool(org_summary.get("iam_modified_by_sync")),
+        "org_org_policies_modified_by_sync": bool(org_summary.get("org_policies_modified_by_sync")),
+        "org_no_secrets": bool(org_summary.get("no_secrets")),
+        "org_checked_at": str(org_status.get("checked_at") or ""),
         "published_at": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
         "publisher": "tools/firebase_sync.py (gcloud admin)",
     }

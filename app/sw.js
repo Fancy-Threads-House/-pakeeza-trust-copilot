@@ -4,7 +4,7 @@
  * is cached at runtime on first fetch so install is never blocked by a large
  * JSON download.
  */
-const CACHE_NAME = "pakeeza-trust-copilot-v7";
+const CACHE_NAME = "pakeeza-trust-copilot-v8";
 const SHELL = [
   "/",
   "/index.html",

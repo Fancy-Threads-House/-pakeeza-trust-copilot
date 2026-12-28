@@ -323,6 +323,23 @@ A 2-column responsive grid of cards:
    (`data/build_dataset.py` recomputes signatures/hashes), 2 Deterministic
    access logic (no model guessing), 3 Gemini explanation layer with strict
    system prompt and offline fallback.
+9. **Google Cloud organization authority — info-org** (full width, optional if
+   `/data/governance/info-org-status.json` is served) — read-only panel backed
+   by `data/governance/info-org-status.json`: organization `info-org`
+   (`organizations/125155450397`), both Organization Administrator principals
+   (`info@fancythreadshouse.com`, `faysaljahangir666@gmail.com`) with their
+   read-only `testIamPermissions` 14/14 results, Org Policy admins, folder
+   `deploy-666` (0 projects), 8 projects under the org, 8 org policies (7
+   enforced, 1 reset to default), governance service account
+   `org-governance-manager@the-lord-sea.iam.gserviceaccount.com` (0
+   user-managed keys), billing accounts visible 0, and explicit limits: no IAM
+   or org-policy mutations by the sync, no token/secret stored, org admin does
+   not grant Workspace/Chrome Admin, GTM, Adagio, billing or mainnet.
+10. **Adagio monetization sync — org 1959** (full width, optional if
+    `/data/monetization/adagio-status.json` is served) — read-only panel with
+    org 1959 / publisher `pub-1841947605974196`, 14 bidding partners, live
+    `ads.txt` check and limits; no ad tag/Prebid slot is installed in the PWA
+    and no revenue/fill/impressions are claimed.
 
 ## 7. Server route — POST `/api/explain`
 - Runs server-side only. Use the Gemini API with the AI Studio-injected

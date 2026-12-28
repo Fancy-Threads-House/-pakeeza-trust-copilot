@@ -12,7 +12,7 @@ claim.
 | --- | --- | --- |
 | Hosted app | `app/` → Firebase Hosting `the-lord-sea` at `/` | Installable PWA, 10,000-event timeline, deterministic Access Check, Evidence & Limits, chain manifest panel, read-only Firestore snapshot panel, browser Gemini via **Firebase AI Logic + App Check** (limited-use tokens; no Gemini key in the client); works without an account |
 | Local/cloud-agnostic Node server | `server.mjs` (Node built-ins only) | Same app plus `POST /api/explain`, `GET /api/verify`, `GET /api/health`; can run on any VM/container/cloud with Node 18+ |
-| Static artifacts | `data/trust-events.json`, `data/evidence-chain.json`, `data/monetization/*`, `private-app/assetlinks.json`, `private-app/ads.txt` | Evidence pack, chain manifest, read-only Adagio org/partner sync, TWA Digital Asset Links, preserved ads.txt |
+| Static artifacts | `data/trust-events.json`, `data/evidence-chain.json`, `data/monetization/*`, `data/governance/*`, `private-app/assetlinks.json`, `private-app/ads.txt` | Evidence pack, chain manifest, read-only Adagio org/partner sync, read-only Google Cloud `info-org` authority snapshot, TWA Digital Asset Links, preserved ads.txt |
 | Legacy compatibility | `firebase.json` redirects + `server.mjs` 301 | `/prototype` and `/prototype/**` permanently redirect to `/`; the app itself no longer carries the prototype tag |
 | Security posture | No Gemini/private/secret keys in the browser or repo — only the public Firebase web config (web API key + App Check site key), protected by API-target + HTTP-referrer restrictions and reCAPTCHA Enterprise App Check; server-side keys redacted from errors; `nosniff` / frame-deny / referrer / permissions headers on Node + Hosting; path allow-list in `server.mjs`; request caps (1 MB body, 4000-char question); only Node built-ins | Small attack surface, zero npm dependency tree; Firestore rules make `pakeeza_copilot/*` read-only public and keep internal collections off public reads |
 
@@ -149,11 +149,13 @@ app/ (PWA, hosted) ──► Firebase AI Logic + App Check (browser Gemini, one-
      │                      └── /api/verify ──► tools/evidence_chain.mjs
      └── /data/evidence-chain.json (static panel)
 
-mcp/server.mjs ──► evidence.mjs + evidence_chain.mjs + web3_zk.mjs   (7 tools, stdio)
+mcp/server.mjs ──► evidence.mjs + evidence_chain.mjs + web3_zk.mjs   (8 tools, stdio)
 data/web3/* ──► tools/web3_zk.mjs / app/web3-zk.js ──► Sepolia testnet verifier + PGL anchors (read-only; mainnet NOT deployed/claimed)
              └─► cloudflare/worker.mjs (edge mirror; NOT deployed)
 data/monetization/* ──► tools/adagio_status.mjs ──► Evidence & Limits panel + /api/health + MCP pakeeza_adagio_status + Firestore adagio_* fields
                        (org 1959 / 14 bidding partners / live ads.txt; no ad tags in PWA; no revenue claimed)
+data/governance/* ──► tools/org_authority.mjs ──► Evidence & Limits panel + /api/health + MCP pakeeza_info_org_status + Firestore org_* fields
+                      (info-org 125155450397; 2 org-admin principals × 14 read-only testIamPermissions; read-only, no IAM/org-policy changes)
 tools/ai/ask.mjs ──► federation.mjs                    (CLI)
 GitHub Actions ──► validation, chain check, build, MCP/CLI smoke tests, optional AI triage/digest
 ```

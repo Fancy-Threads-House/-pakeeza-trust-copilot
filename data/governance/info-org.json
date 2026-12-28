@@ -1,0 +1,87 @@
+{
+  "schema": "pakeeza.info-org-config/v1",
+  "organization": {
+    "id": "125155450397",
+    "resource_name": "organizations/125155450397",
+    "display_name": "info-org"
+  },
+  "expected_org_admins": [
+    {
+      "principal": "user:info@fancythreadshouse.com",
+      "email": "info@fancythreadshouse.com",
+      "label": "info@fancythreadshouse.com (info-org administrator)",
+      "role": "roles/resourcemanager.organizationAdmin"
+    },
+    {
+      "principal": "user:faysaljahangir666@gmail.com",
+      "email": "faysaljahangir666@gmail.com",
+      "label": "faysaljahangir666@gmail.com (owner account)",
+      "role": "roles/resourcemanager.organizationAdmin"
+    }
+  ],
+  "expected_org_policy_admins": [
+    "user:info@fancythreadshouse.com",
+    "user:faysaljahangir666@gmail.com",
+    "serviceAccount:org-governance-manager@the-lord-sea.iam.gserviceaccount.com"
+  ],
+  "folder": {
+    "id": "109816005425",
+    "display_name": "deploy-666",
+    "expected_info_account_roles": [
+      "roles/apphub.viewer",
+      "roles/resourcemanager.folderAdmin",
+      "roles/resourcemanager.folderEditor"
+    ]
+  },
+  "project": {
+    "project_id": "the-lord-sea",
+    "project_number": "274550704572",
+    "name": "The Lord Sea"
+  },
+  "governance_service_account": {
+    "email": "org-governance-manager@the-lord-sea.iam.gserviceaccount.com",
+    "expected_org_role": "roles/orgpolicy.policyAdmin",
+    "expected_project_roles": [
+      "roles/iam.accessPolicyAdmin",
+      "roles/iam.serviceAccountAdmin"
+    ]
+  },
+  "expected_org_policy_constraints": [
+    "iam.disableServiceAccountKeyCreation",
+    "storage.uniformBucketLevelAccess",
+    "gcp.restrictTLSVersion",
+    "compute.restrictProtocolForwardingCreationForTypes",
+    "storage.publicAccessPrevention",
+    "iam.disableServiceAccountKeyUpload",
+    "iam.automaticIamGrantsForDefaultServiceAccounts",
+    "compute.setNewProjectDefaultToZonalDNSOnly"
+  ],
+  "expected_enforced_org_policy_constraints": [
+    "storage.uniformBucketLevelAccess",
+    "gcp.restrictTLSVersion",
+    "compute.restrictProtocolForwardingCreationForTypes",
+    "storage.publicAccessPrevention",
+    "iam.disableServiceAccountKeyUpload",
+    "iam.automaticIamGrantsForDefaultServiceAccounts",
+    "compute.setNewProjectDefaultToZonalDNSOnly"
+  ],
+  "expected_reset_org_policy_constraints": [
+    "iam.disableServiceAccountKeyCreation"
+  ],
+  "expected_org_admin_permissions": [
+    "resourcemanager.organizations.get",
+    "resourcemanager.organizations.getIamPolicy",
+    "resourcemanager.organizations.setIamPolicy",
+    "resourcemanager.folders.list",
+    "resourcemanager.folders.create",
+    "resourcemanager.folders.setIamPolicy",
+    "resourcemanager.projects.list",
+    "resourcemanager.projects.get",
+    "resourcemanager.projects.create",
+    "resourcemanager.projects.move",
+    "resourcemanager.projects.setIamPolicy",
+    "orgpolicy.constraints.list",
+    "orgpolicy.policies.list",
+    "orgpolicy.policy.get"
+  ]
+}

@@ -14,6 +14,7 @@
  *   - pakeeza_verify_evidence
  *   - pakeeza_verify_web3_zk
  *   - pakeeza_adagio_status
+ *   - pakeeza_info_org_status
  *
  * Synthetic scale-test events are readable (scope="synthetic") but clearly
  * tagged and never treated as real evidence; the default search scope is real.
@@ -27,6 +28,8 @@ import {
   isSynthetic,
   loadAdagioStatusSync,
   loadDataset,
+  loadOrgStatusSync,
+  orgSummary,
   searchEvents,
 } from "../tools/ai/evidence.mjs";
 import { verifyPack } from "../tools/evidence_chain.mjs";
@@ -118,6 +121,13 @@ const TOOLS = [
       "Return the read-only Adagio monetization sync status from data/monetization/adagio-status.json: organization 1959 / publisher pub-1841947605974196, the 14 connected bidding partners (seats, bidder keys, ads.txt lines/status), the published ads.txt SHA-256 + live verification, Adagio API quota/seat probe results, DNS checks and blockers. Honest limits: no Adagio/Prebid ad tag or slot is installed in the PWA, no revenue/fill/impressions are claimed, partner seat status comes from the Darogha UI export + ads.txt comments (the seats API returns 403), and pakeeza.io / js.adagio.io do not resolve.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
   },
+  {
+    name: "pakeeza_info_org_status",
+    title: "Pakeeza Google Cloud info-org authority status",
+    description:
+      "Return the read-only Google Cloud organization governance snapshot from data/governance/info-org-status.json: organization info-org (organizations/125155450397), the 2 human principals holding roles/resourcemanager.organizationAdmin (Organization Administrator) and their read-only testIamPermissions results (14 org-level permissions each, including organizations.setIamPolicy, folders.create, projects.create/move, projects.setIamPolicy, orgpolicy.policies.list), Org Policy admins, folder deploy-666, the 8 projects under the org, the 8 org policies (7 enforced, 1 reset to default), the org-governance-manager service account (orgpolicy.policyAdmin, 0 user-managed keys), billing visibility (0 accounts) and limits. The snapshot sync itself is read-only (no IAM/org policy/folder/project mutations); org admin does not grant Workspace/Chrome Admin, GTM, Adagio, billing or mainnet access.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+  },
 ];
 
 function send(message) {
@@ -178,6 +188,14 @@ function runTool(name, args = {}) {
         note: "Read-only Adagio org/partner sync. No ad tag or placement is installed in the PWA and no revenue is claimed. Seats API returns 403; partner seats come from the Darogha UI export and whitelisting status only from ads.txt comments.",
       });
     }
+    case "pakeeza_info_org_status": {
+      const status = loadOrgStatusSync();
+      if (!status) return toolResult({ error: "data/governance/info-org-status.json is missing; run node tools/org_authority.mjs --live --write" }, true);
+      return toolResult({
+        ...orgSummary(status),
+        note: "Read-only Google Cloud organization authority snapshot. The sync does not modify IAM, org policies, folders or projects; testIamPermissions is a read-only probe. Organization Administrator does not grant Workspace/Chrome Admin, Tag Manager, Adagio, billing accounts, KMS/HSM custody or mainnet access.",
+      });
+    }
     default:
       return null;
   }
@@ -193,7 +211,7 @@ async function handleRequest(msg) {
       capabilities: { tools: { listChanged: false } },
       serverInfo: SERVER_INFO,
       instructions:
-        "Pakeeza Trust Copilot evidence server. The pack has 20 real evidence events plus synthetic scale-test events (synthetic=true, load-test only). Use scope='real' (default) for grounded answers; never cite synthetic events as proof. Never claim MDM enrollment, TPM/HSM custody or mainnet anchoring. Access checks are deterministic scope checks, not live TLS handshakes. Web3/ZK artifacts are Ethereum Sepolia testnet only (chainId 11155111): use pakeeza_verify_web3_zk; mainnet is NOT deployed or claimed. Adagio monetization sync (org 1959, 14 connected bidding partners, live ads.txt) is read-only via pakeeza_adagio_status; no ad tags are installed in the PWA and no revenue is claimed.",
+        "Pakeeza Trust Copilot evidence server. The pack has 20 real evidence events plus synthetic scale-test events (synthetic=true, load-test only). Use scope='real' (default) for grounded answers; never cite synthetic events as proof. Never claim MDM enrollment, TPM/HSM custody or mainnet anchoring. Access checks are deterministic scope checks, not live TLS handshakes. Web3/ZK artifacts are Ethereum Sepolia testnet only (chainId 11155111): use pakeeza_verify_web3_zk; mainnet is NOT deployed or claimed. Adagio monetization sync (org 1959, 14 connected bidding partners, live ads.txt) is read-only via pakeeza_adagio_status; no ad tags are installed in the PWA and no revenue is claimed. Google Cloud organization info-org (organizations/125155450397) administrator authority is a read-only snapshot via pakeeza_info_org_status: 2 Organization Administrator principals verified with 14 read-only testIamPermissions each, 8 org policies, 1 folder, 8 projects, org-governance-manager service account, 0 billing accounts. The sync does not modify IAM or org policies; org admin does not grant GTM, Adagio, Workspace/Chrome Admin or mainnet access.",
     });
   }
   if (method === "ping") return ok(id, {});

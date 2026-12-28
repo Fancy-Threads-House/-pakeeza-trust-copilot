@@ -78,3 +78,29 @@ cryptographically authorized device actions.
       copy exact lines from the Adagio dashboard.
     - The organization status `Approved` is recorded locally, not confirmed by
       a live Adagio API response.
+
+11. **Google Cloud organization authority (read-only snapshot).** Local metadata
+    for Google Cloud organization `info-org` (`organizations/125155450397`)
+    lives in `data/governance/info-org-status.json` and is shown in the
+    Evidence & Limits tab. When organization context is supplied, cite its
+    exact counts and fields.
+    - Both `info@fancythreadshouse.com` and `faysaljahangir666@gmail.com`
+      already hold `roles/resourcemanager.organizationAdmin` (Organization
+      Administrator) at the organization level; no IAM grant was made.
+      `organizations.testIamPermissions` (read-only) confirmed 14/14 org-level
+      permissions for each principal, including `organizations.setIamPolicy`,
+      `folders.create`, `projects.create`, `projects.move`,
+      `projects.setIamPolicy` and `orgpolicy.policies.list`.
+    - The organization has 1 folder (`deploy-666`, 0 projects), 8 projects
+      directly under the org (including `the-lord-sea` #274550704572) and 8 org
+      policies (7 enforced, 1 reset to default: `iam.disableServiceAccountKeyCreation`).
+      `orgpolicy.googleapis.com` was enabled once on `the-lord-sea` so the
+      gcloud org-policies CLI works; the snapshot sync itself is read-only.
+    - `org-governance-manager@the-lord-sea.iam.gserviceaccount.com` has org
+      role `orgpolicy.policyAdmin` and only SYSTEM_MANAGED keys (0 user-managed).
+    - **0 billing accounts are visible** and project billing is disabled.
+    - Organization Administrator does **NOT** grant Google Workspace Admin
+      console, Chrome Browser Management, Google Tag Manager container rights,
+      Adagio dashboard access, Play Console, billing accounts, KMS/HSM custody
+      or mainnet access. Never claim IAM/org policies were changed by the sync
+      or that org admin is a security audit.

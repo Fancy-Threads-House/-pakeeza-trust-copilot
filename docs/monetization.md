@@ -112,10 +112,10 @@ and `pakeeza.io, 1959, DIRECT`, both valid.
   `/data/monetization/adagio-partners.json` (copied to Firebase Hosting by
   `tools/build_hosting.py`; served by `server.mjs` locally).
 - **Node server:** `/api/health` includes a `monetization` summary.
-- **MCP:** tool `pakeeza_adagio_status` (7 tools total).
+- **MCP:** tool `pakeeza_adagio_status` (8 tools total).
 - **CLI / offline analyst:** `node tools/ai/ask.mjs --offline "What is the Adagio org and bidding partner status?"`.
 - **Firestore snapshot:** `tools/firebase_sync.py` adds `adagio_*` fields to
-  `pakeeza_copilot/public_status` (87 fields total) and refuses to publish if
+  `pakeeza_copilot/public_status` (112 fields total including 25 `org_*` governance fields after the org-authority sync) and refuses to publish if
   in-PWA ad tags or revenue claims are flagged true, or if the partner count is
   not 14.
 

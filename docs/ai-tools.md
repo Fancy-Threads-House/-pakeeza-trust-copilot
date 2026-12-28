@@ -20,6 +20,7 @@ client can query the live evidence pack instead of guessing.
 | `pakeeza_verify_evidence` | Recompute the SHA-256 policy-ledger chain, policy-to-ledger binding and derived real-evidence chain via `tools/evidence_chain.mjs` |
 | `pakeeza_verify_web3_zk` | Verify the Sepolia testnet Web3/ZK artifacts in `data/web3/` via `tools/web3_zk.mjs`: 21 offline checks (circuit/proof/bundle/attestation hashes, 85-leaf Merkle root, Sepolia-only chain consistency, mainnet NOT deployed/claimed). Optional `{ "live": true }` adds 11 read-only Sepolia RPC checks (`eth_call verifyTx`, verifier code, receipts, anchor calldata). Never signs or sends transactions. |
 | `pakeeza_adagio_status` | Read-only Adagio monetization sync from `data/monetization/adagio-status.json`: org `1959` / publisher `pub-1841947605974196`, 14 connected bidding partners (seats, bidder keys, `ads.txt` status), published `ads.txt` SHA-256 + live check, API quota/seat probe results, DNS checks, blockers. No ad tag is installed in the PWA and no revenue is claimed. |
+| `pakeeza_info_org_status` | Read-only Google Cloud organization governance snapshot from `data/governance/info-org-status.json`: org `info-org` (`organizations/125155450397`), the 2 Organization Administrator principals (`roles/resourcemanager.organizationAdmin`) and their read-only `organizations.testIamPermissions` results (14/14 org-level permissions each), Org Policy admins, folder `deploy-666`, 8 projects under the org (incl. `the-lord-sea`), 8 org policies (7 enforced, 1 reset to default), `org-governance-manager` service account (0 user-managed keys), 0 visible billing accounts, limits. The snapshot sync is read-only (no IAM/org-policy/folder/project mutations); org admin does not grant Workspace/Chrome Admin, GTM, Adagio, billing or mainnet. |
 
 Already wired for common clients:
 
@@ -59,15 +60,24 @@ Provider selection (first live match; keys stay in the Node process):
 | Offline local analyst | no key, or `--offline`, or automatic fallback if live providers fail |
 
 The offline analyst also answers Web3/ZK questions from `data/web3/zk-status.json`
-(Sepolia testnet only; mainnet NOT deployed/claimed) and Adagio monetization
+(Sepolia testnet only; mainnet NOT deployed/claimed), Adagio monetization
 questions from `data/monetization/adagio-status.json` (org 1959, 14 bidding
 partners, live-verified `ads.txt`; no ad tags in the PWA, no revenue claimed),
-and the MCP server exposes **7 tools** in total. CLI: `node tools/web3_zk.mjs --check`
+and Google Cloud organization authority questions from
+`data/governance/info-org-status.json` (org `info-org` `125155450397`, 2
+Organization Administrator principals verified with 14 read-only
+`testIamPermissions` each, 1 folder, 8 projects, 8 org policies, 0 billing
+accounts; no IAM/org-policy mutations), and the MCP server exposes **8 tools**
+in total. CLI: `node tools/web3_zk.mjs --check`
 (offline), `--live`, `--write` (regenerate `zk-status.json`); `npm run web3:check`
 / `web3:live` / `web3:status`. Adagio CLI: `node tools/adagio_status.mjs --check`
 (offline, 21 checks; `npm run adagio:check`), `ADAGIO_API_KEY=... node
 tools/adagio_status.mjs --live --write` (`npm run adagio:status`; key stays in
-env), and `npm run adagio:local`. See [`monetization.md`](monetization.md).
+env), and `npm run adagio:local`. Org authority CLI:
+`node tools/org_authority.mjs --check` (offline, 26 checks; `npm run org:check`),
+`node tools/org_authority.mjs --live --write` (`npm run org:status`; read-only
+`gcloud`/REST collection, tokens stay in memory), and `npm run org:local`.
+See [`monetization.md`](monetization.md) and [`governance.md`](governance.md).
 
 Live providers run through **`tools/ai/federation.mjs`**, one provider-agnostic
 inference surface shared by the CLI and `server.mjs`:

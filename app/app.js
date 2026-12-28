@@ -38,6 +38,13 @@
       data: null,
       error: null,
     },
+    // Google Cloud organization info-org authority snapshot (read-only
+    // governance metadata; no IAM or org policy changes are made by the app).
+    governance: {
+      status: "idle",
+      data: null,
+      error: null,
+    },
     // Firebase browser integration: App Check (reCAPTCHA Enterprise), Firebase AI
     // Logic (Gemini Developer API, one-time App Check tokens) and the read-only
     // Firestore public status snapshot. All fields are non-secret.
@@ -704,6 +711,24 @@
     render();
   }
 
+  // ---------- Google Cloud organization authority (read-only metadata) ----------
+  async function initGovernance() {
+    state.governance.status = "loading";
+    try {
+      const res = await fetch("/data/governance/info-org-status.json", { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const doc = await res.json();
+      if (!doc || doc.schema !== "pakeeza.info-org-status/v1") throw new Error("unexpected organization status schema");
+      state.governance.data = doc;
+      state.governance.status = "ready";
+      state.governance.error = null;
+    } catch (err) {
+      state.governance.status = "error";
+      state.governance.error = String(err?.message || err);
+    }
+    render();
+  }
+
   async function runWeb3Offline() {
     const w = state.web3;
     const w3 = W3();
@@ -1229,6 +1254,7 @@
     "Never claim ChromeOS/Chrome enterprise enrollment or MDM as a trust anchor, TPM/HSM/KMS/hardware-backed key custody, or a mainnet/on-chain anchor.",
     "Web3/ZK layer: Ethereum Sepolia TESTNET ONLY (chainId 11155111), stored in data/web3 and the Web3 & ZK tab; mainnet is NOT deployed and NOT claimed. Cite exact verifier/anchor token IDs/tx hashes/Merkle root from the web3_zk context or say not in evidence. No TPM/HSM/KMS custody and no independent audit; the Groth16 pairing check runs on the deployed verifier via read-only eth_call, not in the browser.",
     "Monetization/Adagio sync: org 1959 / publisher pub-1841947605974196, 14 connected bidding partners from the Darogha UI export. ads.txt is live at /ads.txt and matches the local SHA-256, but NO Adagio/Prebid ad tag or slot is installed in this PWA and NO revenue, fill rate or impressions are claimed. Partner seat API returns 403; whitelisting status is read only from ads.txt comments. pakeeza.io and js.adagio.io do not resolve; Adkernel and Admatic have no ads.txt lines yet.",
+    "Google Cloud organization authority: info-org (organizations/125155450397) is read-only metadata from data/governance/info-org-status.json. Both user:info@fancythreadshouse.com and user:faysaljahangir666@gmail.com hold roles/resourcemanager.organizationAdmin at the org; 14 org-level permissions each were confirmed via read-only testIamPermissions (no IAM changed). The org has 1 folder (deploy-666, 0 projects), 8 projects (including the-lord-sea #274550704572), 8 org policies (7 enforced, 1 reset to default), org-governance-manager@the-lord-sea.iam.gserviceaccount.com as orgpolicy.policyAdmin with 0 user-managed keys, and 0 visible billing accounts. orgpolicy.googleapis.com was enabled once on the-lord-sea during setup; the sync and snapshot are read-only. Organization Administrator does NOT grant Workspace/Chrome Admin, Tag Manager, Adagio, billing or mainnet access.",
     "Legacy caveat: mTLS log entries before 2026-12-24T00:42:11Z predate signed policy bundle v2; flag them as historical and evaluate current authorization against the current bundle. saddar-device-01's 2026-12-21 GET /fleet/summary log conflicts with its current scopes (health:read, telemetry:write — missing fleet:read). Synthetic events are excluded from historical-log conflict checks.",
     "Access checks: compare the device's scopes with the route's required_scope and role/actions with required_action. State ALLOWED or DENIED first, then the exact missing scope if denied.",
     "Style: concise; lead with a one-line verdict, then 2-4 bullets of evidence, then a short caveat if needed. No markdown tables. If asked in Urdu (or with 'Urdu'), answer in Urdu; otherwise English.",
@@ -2028,6 +2054,10 @@
             ${snap && snap.adagio_organization_id ? kv("Adagio org (snapshot)", `${snap.adagio_organization_id} · ${snap.adagio_publisher_id || "—"} · ${snap.adagio_seller_type || "—"}`, true) : ""}
             ${snap && snap.adagio_partners_total !== undefined ? kv("Adagio partners (snapshot)", `${snap.adagio_partners_total} connected · ${snap.adagio_partners_active_ads_txt ?? "—"} active ads.txt · ${snap.adagio_partners_pending_whitelisting ?? "—"} pending comment · ${snap.adagio_partners_not_listed ?? "—"} not listed`) : ""}
             ${snap && snap.adagio_ads_txt_sha256 ? kv("Adagio ads.txt (snapshot)", `${snap.adagio_ads_txt_live_verified ? "live ✓" : "not live-verified"} · sha256 ${String(snap.adagio_ads_txt_sha256).slice(0, 16)}…`, true) : ""}
+            ${snap && snap.org_organization_id ? kv("Google Cloud org (snapshot)", `${snap.org_display_name || "info-org"} · organizations/${snap.org_organization_id} · ${snap.org_lifecycle_state || "—"}`, true) : ""}
+            ${snap && snap.org_admin_principals !== undefined ? kv("Org admins (snapshot)", `${snap.org_admin_principals} Organization Administrator principals · probes ${snap.org_admin_permission_probes_passed ?? "—"}/${snap.org_admin_principals} × ${snap.org_admin_permissions_per_probe ?? "—"} permissions · ${snap.org_admin_verified ? "verified ✓" : "not verified"}`, true) : ""}
+            ${snap && snap.org_projects !== undefined ? kv("Org inventory (snapshot)", `${snap.org_folders ?? "—"} folder (${snap.org_folder_name || "—"}) · ${snap.org_projects} projects · ${snap.org_policies} org policies (${snap.org_policies_enforced ?? "—"} enforced, ${snap.org_policies_reset_to_default ?? "—"} reset)`, true) : ""}
+            ${snap && snap.org_governance_service_account ? kv("Org governance SA (snapshot)", `${snap.org_governance_service_account} · orgpolicy.policyAdmin=${snap.org_governance_service_account_org_policy_admin === true} · user-managed keys=${snap.org_governance_service_account_user_managed_keys ?? "—"} · billing accounts=${snap.org_billing_accounts_visible ?? "—"}`, true) : ""}
             ${kvWide("Dataset SHA-256 (from snapshot)", snap ? (snap.dataset_sha256 || "—") : "—", true)}
             ${kvWide("Evidence chain tip (from snapshot)", snap ? (snap.chain_tip || "—") : "—", true)}
           </div>
@@ -2109,6 +2139,96 @@
             <strong>Read-only and honest:</strong> no Adagio ad tag, Prebid bundle or ad slot is installed in this PWA, and <strong>no revenue, fill rate or impressions are claimed</strong>. The org/partner list comes from the local Darogha UI export (<code>data/monetization/adagio-partners.json</code>) because the Adagio API returns <code>403 Forbidden</code> for partner seats with the available key; whitelisting status is read only from the "Pending Bidder Whitelisting" comments in <code>ads.txt</code>. <code>pakeeza.io</code> and <code>js.adagio.io</code> do not resolve, and Adkernel / Admatic have no ads.txt lines yet — copy exact seller lines from the Adagio dashboard (never guess).
           </div>
           <div style="margin-top:10px"><strong style="font-size:12.5px">Bidding partners (${(doc.bidding_partners || []).length})</strong>${partnerRows}</div>
+          <div class="note-box" style="margin-top:10px"><strong>Limits:</strong> ${(doc.limits || []).map((x) => esc(x)).join(" ")}</div>
+        </div>
+      </div>`;
+  }
+
+  // ---------- rendering: Google Cloud organization authority panel ----------
+  function governancePanelHtml() {
+    const g = state.governance;
+    const doc = g.data;
+    const loading = g.status === "loading" || g.status === "idle";
+    const pill = doc
+      ? `<span class="pill ok">read-only · Organization Administrator verified</span>`
+      : `<span class="pill ${g.status === "error" ? "warn" : "info"}">${loading ? "loading…" : "unavailable"}</span>`;
+    if (!doc) {
+      return `
+        <div class="panel span-2">
+          <div class="panel-head"><span class="panel-title">Google Cloud organization authority — info-org</span>${pill}</div>
+          <div class="panel-body"><div class="note-box">${g.status === "error" ? `Organization status not loaded: ${esc(g.error || "unknown error")}.` : "Loading the read-only Google Cloud organization / administrator-authority snapshot…"}</div></div>
+        </div>`;
+    }
+    const org = doc.organization || {};
+    const admin = doc.administrator_authority || {};
+    const summary = doc.summary || {};
+    const impl = doc.implementation || {};
+    const policies = doc.org_policies || {};
+    const gsa = doc.governance_service_account || {};
+    const billing = doc.billing || {};
+    const principals = admin.principals || [];
+    const tests = admin.permissions_tested || [];
+    const principalRows = principals.map((p) => {
+      const t = p.permission_test || {};
+      const folderRoles = Object.entries(p.folder_roles || {})
+        .map(([folder, roles]) => `${folder}: ${roles.join(", ")}`)
+        .join(" · ");
+      return `
+        <div class="anchor-row">
+          <div class="anchor-seq">${t.ok ? "✓" : "!"}</div>
+          <div class="anchor-body">
+            <div><strong style="color:var(--text)">${esc(p.email || p.principal)}</strong> <span class="pill ${p.is_org_admin ? "ok" : "deny"}" style="font-size:10px;padding:1px 7px">Organization Administrator</span> <span class="pill info" style="font-size:10px;padding:1px 7px">${esc(String(p.role_count_at_org ?? "—"))} org roles</span></div>
+            <div style="margin-top:3px;font-size:11.5px">testIamPermissions (read-only) HTTP ${esc(String(t.http_status ?? "—"))} · ${esc(String(t.granted_count ?? 0))}/${esc(String(t.requested_count ?? tests.length))} permissions granted · missing: ${esc((t.missing || []).join(", ") || "none")}</div>
+            ${folderRoles ? `<div style="margin-top:2px;font-size:11.5px">Folder roles — ${esc(folderRoles)}</div>` : ""}
+          </div>
+        </div>`;
+    }).join("");
+    const policyRows = (policies.policies || []).map((p) => {
+      let ruleText = "unspecified";
+      if (p.mode === "reset") ruleText = "reset to default (no rules)";
+      else if (p.mode === "boolean") {
+        const v = (p.rules || []).map((r) => r.enforce).find((x) => typeof x === "boolean");
+        ruleText = `enforce=${v === true ? "true" : v === false ? "false" : "—"}`;
+      } else if (p.mode === "list") ruleText = JSON.stringify((p.rules || [])[0]?.values || {});
+      const badgeClass = p.state === "enforced" ? "ok" : p.state === "reset_to_default" ? "warn" : "info";
+      return `
+        <div class="anchor-row">
+          <div class="anchor-seq">${p.state === "enforced" ? "✓" : "–"}</div>
+          <div class="anchor-body">
+            <div><strong style="color:var(--text)">${esc(p.constraint)}</strong> <span class="pill ${badgeClass}" style="font-size:10px;padding:1px 7px">${esc(p.state)}</span></div>
+            <div style="margin-top:2px;font-size:11.5px"><code>${esc(ruleText)}</code></div>
+          </div>
+        </div>`;
+    }).join("");
+    return `
+      <div class="panel span-2">
+        <div class="panel-head"><span class="panel-title">Google Cloud organization authority — ${esc(org.display_name || "info-org")} (${esc(org.id || "125155450397")})</span>${pill}</div>
+        <div class="panel-body">
+          <div class="kv-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+            ${kv("Organization", `${org.display_name || "info-org"} · organizations/${org.id || "—"}`, true)}
+            ${kv("Lifecycle / created", `${org.lifecycle_state || "—"} · ${fmtTs(org.created_at)}`)}
+            ${kv("Snapshot collected as", doc.collected_as || "—", true)}
+            ${kv("Organization Administrator role", `${admin.role_title || "Organization Administrator"} · ${admin.role || "—"}`, true)}
+            ${kv("Org admin principals", `${summary.org_admin_principals ?? principals.length} · expected ${summary.org_admin_expected_principals ?? "—"} · bindings match=${summary.org_admin_bindings_match_expected === true}`)}
+            ${kv("Read-only permission probes", `${summary.permission_probes_passed ?? "—"}/${summary.org_admin_expected_principals ?? "—"} passed · ${tests.length} permissions each`, true)}
+            ${kv("Org Policy admins", `${(admin.org_policy_admins || []).length} principals (2 users + org-governance-manager SA)`)}
+            ${kv("Folder", (doc.folders || []).map((f) => `${f.display_name} (${f.projects_count} projects)`).join(", ") || "none")}
+            ${kv("Projects under org", `${(doc.projects || []).length} · the-lord-sea #${doc.project_summary?.the_lord_sea_present ? "274550704572" : "—"}`, true)}
+            ${kv("Governance service account", gsa.email || "—", true)}
+            ${kv("SA org / project roles", `${(gsa.org_roles || []).join(", ") || "—"} · ${(gsa.project_roles || []).join(", ") || "—"}`)}
+            ${kv("SA keys", `user-managed ${gsa.keys?.user_managed ?? "—"} · system-managed ${gsa.keys?.system_managed ?? "—"}`)}
+            ${kv("Org policies", `${policies.total ?? "—"} total · ${policies.enforced_count ?? "—"} enforced · ${policies.reset_to_default_count ?? "—"} reset to default`)}
+            ${kv("Org Policy API", `${policies.api || "orgpolicy.googleapis.com"} enabled on the-lord-sea=${policies.api_enabled_on_the_lord_sea === true}`, true)}
+            ${kv("Billing accounts visible", `${billing.visible_accounts ?? "—"} visible · ${billing.open_accounts ?? "—"} open`)}
+            ${kvWide("Projects", (doc.projects || []).map((p) => `${p.project_id} (#${p.project_number})`).join(" · ") || "—")}
+            ${kv("Checked at", doc.checked_at || "—")}
+          </div>
+          <div class="note-box warn" style="margin-top:10px">
+            <strong>Read-only and honest:</strong> the sync collects organization metadata with the user's <code>gcloud</code> OAuth session and <strong>does not modify IAM, org policies, folders or projects</strong>. The 14-permission check uses <code>organizations.testIamPermissions</code>, a read-only probe; it confirmed write-capable permissions such as <code>organizations.setIamPolicy</code>, <code>folders.create</code>, <code>projects.create</code>/<code>move</code> and <code>projects.setIamPolicy</code> without executing them. The only setup write was enabling <code>orgpolicy.googleapis.com</code> on <code>the-lord-sea</code> so <code>gcloud org-policies list --organization=...</code> works. No OAuth token, service-account key or secret is stored.
+            <br/><strong>What org admin does NOT grant:</strong> Google Workspace / Chrome Admin console, Google Tag Manager container rights, Adagio dashboard access, a billing account (0 visible; billing disabled), KMS/HSM custody, or a funded mainnet signer. The snapshot is governance metadata, not a security audit.
+          </div>
+          <div style="margin-top:10px"><strong style="font-size:12.5px">Organization Administrator principals (${principals.length})</strong>${principalRows}</div>
+          <div style="margin-top:10px"><strong style="font-size:12.5px">Organization policies (${(policies.policies || []).length})</strong>${policyRows}</div>
           <div class="note-box" style="margin-top:10px"><strong>Limits:</strong> ${(doc.limits || []).map((x) => esc(x)).join(" ")}</div>
         </div>
       </div>`;
@@ -2217,6 +2337,8 @@
         ${chainPanel}
 
         ${firebasePanelHtml()}
+
+        ${governancePanelHtml()}
 
         ${monetizationPanelHtml()}
 
@@ -2432,6 +2554,7 @@
     initFirebase();
     initWeb3();
     initMonetization();
+    initGovernance();
     render();
   }
 
