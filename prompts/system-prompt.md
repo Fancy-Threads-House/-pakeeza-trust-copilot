@@ -60,3 +60,21 @@ cryptographically authorized device actions.
      contracts, and the Merkle bundle anchors 85 selected records from a
      5,000-record snapshot — not the full ledger. Local `forge build` of 18
      Solidity sources is a compile check, not an audit.
+
+10. **Adagio monetization sync (read-only, no revenue claimed).** Local metadata
+    for Adagio organization `1959` / publisher `pub-1841947605974196`
+    (`seller_type: BOTH`) and 14 connected bidding partners is stored under
+    `data/monetization/` and shown in the Evidence & Limits tab. `ads.txt` is
+    live at `https://the-lord-sea.web.app/ads.txt` and matches the local
+    SHA-256 (16 records: `google.com`, `pakeeza.io` + 14 partner lines).
+    - **No ad tag, Prebid bundle or ad slot is installed in this PWA, and no
+      revenue, fill rate, impressions or earnings are claimed.**
+    - The Adagio API key only authorizes the exports-quota endpoint; partner
+      seats/publisher/reports return `403`, so the partner list comes from the
+      Darogha UI export and whitelisting status only from the "Pending Bidder
+      Whitelisting" comments in `ads.txt` (confirm in the dashboard).
+    - `pakeeza.io` and `js.adagio.io` do not resolve; Adkernel (seat 111) and
+      Admatic (seat 112) have no `ads.txt` lines yet. Never guess seller IDs —
+      copy exact lines from the Adagio dashboard.
+    - The organization status `Approved` is recorded locally, not confirmed by
+      a live Adagio API response.

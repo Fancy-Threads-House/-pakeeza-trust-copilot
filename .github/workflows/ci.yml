@@ -54,6 +54,7 @@ jobs:
           node --check tools/build_chain.mjs
           node --check tools/verify.mjs
           node --check tools/web3_zk.mjs
+          node --check tools/adagio_status.mjs
           node --check cloudflare/worker.mjs
 
       - name: Python syntax check
@@ -97,6 +98,23 @@ jobs:
           print(f"Web3/ZK offline OK: {sum(1 for c in off['checks'] if c['ok'])}/{len(off['checks'])} checks; mainnet not deployed/claimed")
           PY
 
+      - name: Verify Adagio monetization sync (org 1959 + 14 bidding partners + ads.txt)
+        run: |
+          node tools/adagio_status.mjs --check --json > /tmp/adagio-check.json
+          python3 - <<'PY'
+          import json
+          r = json.load(open('/tmp/adagio-check.json'))
+          assert r['ok'] is True, r
+          assert len(r['checks']) >= 13 and all(c['ok'] for c in r['checks']), r['checks']
+          assert r['organization']['organization_id'] == '1959', r['organization']
+          assert r['organization']['publisher_id'] == 'pub-1841947605974196', r['organization']
+          s = r['partner_summary']
+          assert s['total'] == 14 and s['active_ads_txt_lines'] == 5, s
+          assert s['pending_whitelisting_recorded_in_ads_txt'] == 7 and s['not_listed_in_ads_txt'] == 2, s
+          assert r['ads_txt_sha256'] == 'e885695788525a4e6958a9d53b9dc7c6f7364824306212a3e1114443ec299038', r
+          print(f"Adagio sync OK: org 1959 / 14 partners (5 active, 7 pending comment, 2 not listed); {len(r['checks'])} checks; ads.txt sha256 {r['ads_txt_sha256'][:16]}…; no ad tags in PWA / no revenue claimed")
+          PY
+
       - name: Build Firebase Hosting bundle
         run: python3 tools/build_hosting.py
 
@@ -109,17 +127,19 @@ jobs:
             '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"pakeeza_check_access","arguments":{"device":"penguin-sovereign-01","route":"GET /fleet/summary"}}}' \
             '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"pakeeza_verify_evidence","arguments":{}}}' \
             '{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"pakeeza_verify_web3_zk","arguments":{}}}' \
+            '{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"pakeeza_adagio_status","arguments":{}}}' \
             | node mcp/server.mjs > /tmp/mcp-out.jsonl 2>/tmp/mcp-err.log
           python3 - <<'PY'
           import json
           lines = [json.loads(l) for l in open('/tmp/mcp-out.jsonl') if l.strip()]
-          assert len(lines) == 5, lines
+          assert len(lines) == 6, lines
           # Async tool calls may resolve out of request order: match by JSON-RPC id.
           by_id = {l['id']: l['result'] for l in lines}
           assert by_id[1]['protocolVersion'] == '2025-06-18'
           tools = [t['name'] for t in by_id[2]['tools']]
           assert 'pakeeza_check_access' in tools and 'pakeeza_search_events' in tools, tools
-          assert 'pakeeza_verify_evidence' in tools and 'pakeeza_verify_web3_zk' in tools and len(tools) == 6, tools
+          assert 'pakeeza_verify_evidence' in tools and 'pakeeza_verify_web3_zk' in tools, tools
+          assert 'pakeeza_adagio_status' in tools and len(tools) == 7, tools
           result = by_id[3]
           assert result['isError'] is False, result
           assert result['structuredContent']['deterministic_verdict'] == 'ALLOWED', result
@@ -129,5 +149,11 @@ jobs:
           assert web3['isError'] is False and web3['structuredContent']['ok'] is True, web3
           assert web3['structuredContent']['summary']['mainnet']['deployed'] is False, web3
           assert web3['structuredContent']['summary']['mainnet']['claimed'] is False, web3
+          adagio = by_id[6]
+          assert adagio['isError'] is False, adagio
+          a = adagio['structuredContent']
+          assert a['organization']['organization_id'] == '1959' and a['organization']['publisher_id'] == 'pub-1841947605974196', a['organization']
+          assert a['partner_summary']['total'] == 14 and a['partner_summary']['active_ads_txt_lines'] == 5, a['partner_summary']
+          assert a['integration']['adagio_ad_tag_installed_in_pwa'] is False and a['integration']['revenue_claimed'] is False, a['integration']
           print('MCP smoke test OK:', tools)
           PY

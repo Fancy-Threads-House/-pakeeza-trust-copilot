@@ -6,6 +6,7 @@ Sources of truth stay in the repo:
   data/trust-events.json     -> /data/trust-events.json
   data/evidence-chain.json   -> /data/evidence-chain.json
   data/web3/*                -> /data/web3/* (Sepolia testnet ZK proof + ledger anchors)
+  data/monetization/*        -> /data/monetization/* (Adagio org 1959 + bidding-partner sync status)
   private-app/assetlinks.json-> /.well-known/assetlinks.json
   private-app/ads.txt        -> /ads.txt
 
@@ -15,6 +16,7 @@ Deploy with: firebase deploy --only hosting --project the-lord-sea
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -42,6 +44,10 @@ WEB3_FILES = [
     "mainnet-status.json",
     "zk-status.json",
 ]
+MONETIZATION_FILES = [
+    "adagio-status.json",
+    "adagio-partners.json",
+]
 ICON_FILES = [
     "icons/icon-192.png",
     "icons/icon-512.png",
@@ -64,17 +70,46 @@ def main() -> None:
     for name in WEB3_FILES:
         if not (ROOT / "data" / "web3" / name).is_file():
             fail(f"missing data/web3/{name}")
+    for name in MONETIZATION_FILES:
+        if not (ROOT / "data" / "monetization" / name).is_file():
+            fail(f"missing data/monetization/{name}")
 
     try:
         manifest = json.loads((APP / "manifest.webmanifest").read_text(encoding="utf-8"))
         dataset = json.loads((ROOT / "data" / "trust-events.json").read_text(encoding="utf-8"))
         assetlinks = json.loads((ROOT / "private-app" / "assetlinks.json").read_text(encoding="utf-8"))
         web3_status = json.loads((ROOT / "data" / "web3" / "zk-status.json").read_text(encoding="utf-8"))
+        monetization_status = json.loads(
+            (ROOT / "data" / "monetization" / "adagio-status.json").read_text(encoding="utf-8")
+        )
         for name in WEB3_FILES:
             if name.endswith(".json"):
                 json.loads((ROOT / "data" / "web3" / name).read_text(encoding="utf-8"))
+        for name in MONETIZATION_FILES:
+            json.loads((ROOT / "data" / "monetization" / name).read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
         fail(f"invalid JSON: {exc}")
+
+    # Monetization metadata: Adagio org/partner sync only. No ad tags are
+    # installed in the PWA and no revenue is claimed; never ship credentials.
+    mon_schema = monetization_status.get("schema")
+    if mon_schema != "pakeeza.adagio-status/v1":
+        fail("data/monetization/adagio-status.json schema must be pakeeza.adagio-status/v1")
+    mon_integration = monetization_status.get("integration", {})
+    if (
+        mon_integration.get("adagio_ad_tag_installed_in_pwa") is not False
+        or mon_integration.get("placements_rendered_in_pwa") is not False
+        or mon_integration.get("revenue_claimed") is not False
+    ):
+        fail("Adagio status must record ad_tag_installed=false, placements_rendered=false and revenue_claimed=false")
+    if monetization_status.get("partner_summary", {}).get("total") != 14:
+        fail("Adagio status must record the 14 connected bidding partners")
+    for name in MONETIZATION_FILES:
+        text = (ROOT / "data" / "monetization" / name).read_text(encoding="utf-8")
+        if "PRIVATE KEY-----" in text or '"private_key"' in text:
+            fail(f"data/monetization/{name} appears to contain private key material")
+        if re.search(r"Bearer\s+[A-Za-z0-9._-]{16,}", text):
+            fail(f"data/monetization/{name} appears to contain a bearer token")
 
     # Public Web3/ZK artifacts must never carry private keys. mainnet must remain
     # explicitly not deployed/claimed until a real mainnet deployment exists.
@@ -107,6 +142,7 @@ def main() -> None:
         shutil.rmtree(OUT)
     (OUT / "icons").mkdir(parents=True)
     (OUT / "data" / "web3").mkdir(parents=True)
+    (OUT / "data" / "monetization").mkdir(parents=True)
     (OUT / ".well-known").mkdir(parents=True)
 
     for rel in APP_FILES:
@@ -117,6 +153,8 @@ def main() -> None:
     shutil.copy2(ROOT / "data" / "evidence-chain.json", OUT / "data" / "evidence-chain.json")
     for name in WEB3_FILES:
         shutil.copy2(ROOT / "data" / "web3" / name, OUT / "data" / "web3" / name)
+    for name in MONETIZATION_FILES:
+        shutil.copy2(ROOT / "data" / "monetization" / name, OUT / "data" / "monetization" / name)
     shutil.copy2(ROOT / "private-app" / "assetlinks.json", OUT / ".well-known" / "assetlinks.json")
     shutil.copy2(ROOT / "private-app" / "ads.txt", OUT / "ads.txt")
 
@@ -129,6 +167,15 @@ def main() -> None:
         f" ({len(web3_status.get('offline', {}).get('checks', []))} checks)"
         f" | live ok={(web3_status.get('live') or {}).get('ok')}"
         " | mainnet deployed/claimed=false"
+    )
+    mon_summary = monetization_status.get("partner_summary", {})
+    print(
+        "  monetization/adagio:"
+        f" org {monetization_status.get('organization', {}).get('organization_id')}"
+        f" | partners {mon_summary.get('total')} (active ads.txt {mon_summary.get('active_ads_txt_lines')},"
+        f" pending comment {mon_summary.get('pending_whitelisting_recorded_in_ads_txt')},"
+        f" not listed {mon_summary.get('not_listed_in_ads_txt')})"
+        " | no ad tags in PWA | no revenue claimed"
     )
     print(f"  assetlinks fingerprints: {len(fingerprints)}")
     for fp in fingerprints:

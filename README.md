@@ -10,7 +10,7 @@ Built for **Cloud DevFest 2026 – Buildathon (Islamabad)** as a solo entry.
 
 **Public repo:** <https://github.com/Fancy-Threads-House/-pakeeza-trust-copilot>
 
-> **Status (28 Dec 2026):** the live app at <https://the-lord-sea.web.app/> (root path, no prototype prefix) serves the scaled **10,000-event** pack (20 real evidence events + 9,980 clearly-labelled synthetic load-test events) with pagination, scope filters, search, the evidence-chain panel, deterministic local analyst, **Firebase integration** (browser Gemini via **Firebase AI Logic + App Check** — reCAPTCHA Enterprise, one-time tokens, no Gemini API key in the client — plus a read-only **Firestore** status snapshot `pakeeza_copilot/public_status` published from `gcloud` admin), and a **Web3 & ZK** tab for real **Ethereum Sepolia testnet** artifacts (ZoKrates Groth16 BN128 proof + deployed verifier, 85-record ledger Merkle bundle anchored as PGL token #2 and proof digest as token #3, offline browser recomputation and read-only live Sepolia checks). **Mainnet is NOT deployed and NOT claimed.** The repo adds a provider-agnostic **AI federation** (`Gemini → OpenAI-compatible → deterministic offline`, with timeout/retry/circuit breaker), an **offline evidence verifier** and SHA-256 **evidence chain** over the 20 real events, an MCP evidence server (6 tools), and GitHub AI workflows. The **AI Studio Build step (public app), Play private-app upload and official submission still need the participant's own Google login/browser** — see [`docs/submission.md`](docs/submission.md), [`docs/firebase.md`](docs/firebase.md), [`docs/web3-zk.md`](docs/web3-zk.md), [`docs/ai-tools.md`](docs/ai-tools.md) and [`docs/architecture.md`](docs/architecture.md).
+> **Status (28 Dec 2026):** the live app at <https://the-lord-sea.web.app/> (root path, no prototype prefix) serves the scaled **10,000-event** pack (20 real evidence events + 9,980 clearly-labelled synthetic load-test events) with pagination, scope filters, search, the evidence-chain panel, deterministic local analyst, **Firebase integration** (browser Gemini via **Firebase AI Logic + App Check** — reCAPTCHA Enterprise, one-time tokens, no Gemini API key in the client — plus a read-only **Firestore** status snapshot `pakeeza_copilot/public_status` published from `gcloud` admin), a **Web3 & ZK** tab for real **Ethereum Sepolia testnet** artifacts (ZoKrates Groth16 BN128 proof + deployed verifier, 85-record ledger Merkle bundle anchored as PGL token #2 and proof digest as token #3, offline browser recomputation and read-only live Sepolia checks), and a read-only **Adagio monetization sync** panel (org 1959, 14 connected bidding partners, live-verified `ads.txt` — no ad tags in the PWA and no revenue claimed). **Mainnet is NOT deployed and NOT claimed.** The repo adds a provider-agnostic **AI federation** (`Gemini → OpenAI-compatible → deterministic offline`, with timeout/retry/circuit breaker), an **offline evidence verifier** and SHA-256 **evidence chain** over the 20 real events, an MCP evidence server (7 tools), and GitHub AI workflows. The **AI Studio Build step (public app), Play private-app upload and official submission still need the participant's own Google login/browser** — see [`docs/submission.md`](docs/submission.md), [`docs/firebase.md`](docs/firebase.md), [`docs/web3-zk.md`](docs/web3-zk.md), [`docs/monetization.md`](docs/monetization.md), [`docs/ai-tools.md`](docs/ai-tools.md) and [`docs/architecture.md`](docs/architecture.md).
 
 ---
 
@@ -54,6 +54,7 @@ GEMINI_API_KEY='your-key' node server.mjs
 - **Health:** `GET /api/health` reports `{ ok, mode: "federation" | "local-fallback", model, federation }` without secrets.
 - **Offline verifier:** `GET /api/verify` recomputes the policy-ledger chain, policy-to-ledger binding and derived real-evidence chain; returns HTTP 500 if any check fails.
 - **Web3/ZK verifier:** `GET /api/web3/verify` runs offline artifact checks (Sepolia testnet only); `?live=1` adds read-only Sepolia JSON-RPC checks. `/api/health` includes a `web3` summary (`mainnet_deployed=false`, `mainnet_claimed=false`). CLI: `npm run web3:check` (offline), `npm run web3:live`, `npm run web3:status` (regenerate `data/web3/zk-status.json`).
+- **Adagio monetization sync (org 1959):** `GET /data/monetization/adagio-status.json` is the read-only org/bidding-partner/`ads.txt` sync shown in the **Evidence & Limits** tab; `/api/health` includes a `monetization` summary. CLI: `npm run adagio:check` (offline, 21 checks), `ADAGIO_API_KEY=... npm run adagio:status` (live read-only API quota/DNS/`ads.txt` checks + regenerate status; key stays in env), `npm run adagio:local`. **No Adagio tag/Prebid slot is installed in the PWA and no revenue is claimed** — see [`docs/monetization.md`](docs/monetization.md).
 - **Static hosting (Firebase AI Logic):** the same `app/` loads on Firebase Hosting at `/`. In the browser it initializes **App Check** (reCAPTCHA Enterprise) + **Firebase AI Logic** (`gemini-3.5-flash-lite`, limited-use App Check tokens, no Gemini API key in the client) and reads a read-only Firestore status snapshot; if live AI is unavailable it falls back to the deterministic local analyst. `/api/*` is only available from the local Node server or an AI Studio backend. Details: [`docs/firebase.md`](docs/firebase.md).
 
 Useful checks / rebuilds:
@@ -124,7 +125,8 @@ pakeeza-trust-copilot/
 │   ├── scale_events.py           # deterministic synthetic scale-test generator (9,980 events)
 │   ├── trust-events.json         # generated evidence pack (10,000 events: 20 real + 9,980 synthetic, 4 devices)
 │   ├── evidence-chain.json       # derived SHA-256 chain over the 20 real events, linked to ledger tip
-│   └── web3/                     # Sepolia testnet artifacts: quality_check.zok, proof.json, ledger proof bundle (85 records), receipts, manifest, zk-status.json, mainnet-status.json
+│   ├── web3/                     # Sepolia testnet artifacts: quality_check.zok, proof.json, ledger proof bundle (85 records), receipts, manifest, zk-status.json, mainnet-status.json
+│   └── monetization/             # Adagio org 1959 / 14 bidding-partner export (adagio-partners.json) + sync status (adagio-status.json, no secrets)
 ├── app/
 │   ├── index.html                # installable PWA shell at /
 │   ├── styles.css
@@ -143,6 +145,7 @@ pakeeza-trust-copilot/
 │   ├── build_chain.mjs           # build/check data/evidence-chain.json
 │   ├── verify.mjs                # offline verifier utility (exit 0/1, --json)
 │   ├── web3_zk.mjs               # Web3/ZK verifier CLI: 21 offline checks + optional 11 live read-only Sepolia checks
+│   ├── adagio_status.mjs         # Adagio org 1959 / 14-partner / ads.txt sync CLI: offline checks + read-only live quota/DNS/ads.txt probes
 │   ├── build_prompt.py           # embeds 20 real events + scale metadata into the spec
 │   ├── build_hosting.py          # assembles private-app/hosting/ for Firebase Hosting
 │   ├── firebase_sync.py          # publishes the read-only Firestore public_status snapshot via gcloud admin
@@ -164,6 +167,7 @@ pakeeza-trust-copilot/
 │   ├── architecture.md           # faceless utility, AI federation, mathematical evidence chain + limits
 │   ├── firebase.md               # Firebase/gcloud integration: App Check, AI Logic, Firestore snapshot, GTM, verification + limits
 │   ├── web3-zk.md                # Sepolia testnet Web3/ZK layer: artifacts, deployed verifier/anchors, checks, limits, Cloudflare status
+│   ├── monetization.md           # Adagio org 1959 / 14 bidding partners / ads.txt sync, live checks, blockers, limits
 │   ├── research-alignment.md     # curated agentic-systems papers + synced OpenAIRE/DOI paper mapped to current state
 │   ├── ai-tools.md               # MCP, CLI, federation, verifier, Actions, Copilot
 │   ├── demo-script.md            # ~3 minute video/shooting script and checklist
@@ -182,8 +186,10 @@ The app is deployed as an installable PWA at **<https://the-lord-sea.web.app/>**
 Digital Asset Links at `/.well-known/assetlinks.json`. Legacy `/prototype` and
 `/prototype/**` URLs permanently redirect to `/`. Hosting serves the static UI with the
 scaled timeline (scope chips, filters, search, 50/page pagination), the chain manifest
-panel, deterministic local analyst fallback, and the **Web3 & ZK** tab (artifacts at
-`/data/web3/*` and `/web3-zk.js`, service worker cache `pakeeza-trust-copilot-v7`). Browser answers use **Firebase AI Logic**
+panel, deterministic local analyst fallback, the **Web3 & ZK** tab (artifacts at
+`/data/web3/*` and `/web3-zk.js`, service worker cache `pakeeza-trust-copilot-v7`), and the
+read-only **Adagio monetization sync** panel in Evidence & Limits (org 1959, 14 bidding
+partners, `/data/monetization/adagio-status.json`; no ad tags installed, no revenue claimed). Browser answers use **Firebase AI Logic**
 (Gemini Developer API, model `gemini-3.5-flash-lite`) protected by **App Check**
 (reCAPTCHA Enterprise, limited-use tokens) — no Gemini API key ships in the client — and
 the Evidence & Limits panel reads a read-only **Firestore** snapshot published by
@@ -203,7 +209,7 @@ See [`docs/ai-tools.md`](docs/ai-tools.md) for setup and verification details.
 
 - **MCP evidence server** (`mcp/server.mjs`, zero dependencies, stdio JSON-RPC): tools
   `pakeeza_dataset_stats`, `pakeeza_search_events`, `pakeeza_get_event`,
-  `pakeeza_check_access`, `pakeeza_verify_evidence`, `pakeeza_verify_web3_zk`. Configured for Claude Code (`.mcp.json`),
+  `pakeeza_check_access`, `pakeeza_verify_evidence`, `pakeeza_verify_web3_zk`, `pakeeza_adagio_status`. Configured for Claude Code (`.mcp.json`),
   Cursor (`.cursor/mcp.json`), VS Code / Copilot agent mode (`.vscode/mcp.json`) and
   Gemini CLI (`.gemini/settings.json`).
 - **Grounded CLI + AI federation** (`tools/ai/ask.mjs`, `tools/ai/federation.mjs`):
@@ -272,13 +278,15 @@ Full checklist, copy-paste description text and public GitHub instructions: [`do
 
 - `npm run check` (Node syntax for server, PWA, `web3-zk.js`, service worker, MCP, AI scripts, Web3 CLI and Cloudflare Worker) passes.
 - `python3 tools/validate_dataset.py` passes: 10,000 events = 20 real (16 verified, 1 denied, 3 warnings) + 9,980 synthetic (6,178 simulated verified, 3,802 simulated denied), all metrics and honesty tags consistent.
-- MCP smoke test passes for all 6 tools; `pakeeza_check_access` returns `saddar-device-01 → GET /fleet/summary` = DENIED with 1 real historical conflict, `penguin-sovereign-01 → GET /fleet/summary` = ALLOWED (synthetic events excluded from conflicts).
+- MCP smoke test passes for all 7 tools; `pakeeza_check_access` returns `saddar-device-01 → GET /fleet/summary` = DENIED with 1 real historical conflict, `penguin-sovereign-01 → GET /fleet/summary` = ALLOWED (synthetic events excluded from conflicts).
 - `node tools/ai/ask.mjs --offline "..."` returns grounded answers; `github-assist.mjs` exits cleanly with a notice when no AI secret is configured.
 - `node tools/verify.mjs` passes: 2-entry SHA-256 policy ledger, policy-to-ledger binding and derived chain over 20 real events (9,980 synthetic excluded) all recompute; `node tools/build_chain.mjs --check` confirms the manifest is in sync.
-- MCP now exposes 6 tools including `pakeeza_verify_evidence` and `pakeeza_verify_web3_zk`; `pakeeza_check_access` returns `saddar-device-01 → GET /fleet/summary` = DENIED with 1 real historical conflict.
+- MCP now exposes 7 tools including `pakeeza_verify_evidence`, `pakeeza_verify_web3_zk` and `pakeeza_adagio_status`; `pakeeza_check_access` returns `saddar-device-01 → GET /fleet/summary` = DENIED with 1 real historical conflict.
+- Adagio monetization sync (`node tools/adagio_status.mjs --check`): **21/21 offline checks pass** — org `1959` / publisher `pub-1841947605974196` / seller type `BOTH`; 14 unique bidding-partner seats (12 with `ads.txt` lines: 5 active, 7 pending-whitelisting comments; 2 not listed: Adkernel seat 111, Admatic seat 112); `private-app/ads.txt` = 16 records (2 publisher + 14 partner), SHA-256 `e8856957…99038`; no credentials in status/`ads.txt`. Live read-only checks recorded `2026-12-28T02:04:53Z`: `https://the-lord-sea.web.app/ads.txt` HTTP 200 and SHA-256 matches local; Adagio exports quota HTTP 200 (`3/500`), seats/publisher/reports HTTP 403 with the available key (partner list is from the Darogha UI export); DNS: `pakeeza.io`, `fancythreadshouse.com` and `js.adagio.io` do not resolve while `api.adagio.io`, `adagio.io` and `the-lord-sea.web.app` resolve. **No Adagio tag/Prebid bundle/ad slot is installed in the PWA; no revenue/fill/impressions are claimed.** Headless Chrome test (2026-12-28) on the local server confirmed the Evidence & Limits "Adagio monetization sync — org 1959" panel renders with all 14 partner rows, live `ads.txt` check, quota/DNS details and limits; 0 uncaught exceptions.
 - Web3/ZK verifier (`node tools/web3_zk.mjs --check`, offline): **21/21 checks pass** — circuit/proof/bundle SHA-256, proof Keccak-256, public inputs `[10,1]`, all 85 bundle leaves recomputed to Merkle root `0xb7c79fe9…67f406`, attestation message SHA-256, Sepolia-only chain consistency, `mainnet_deployed=false` / `mainnet_claimed=false` / 0 mainnet transactions, no private key material. Live read-only Sepolia checks (recorded `2026-12-28T01:42:34Z`): **11/11 pass** — chainId 11155111, verifier runtime 3,880 bytes with selector `0x43cd76fc`, `verifyTx([10,1])→true`, `[10,0]→false`, `[1,1]→false`, deploy + anchor receipts `0x1` with ERC-721 `Transfer` to the signer, anchor tx inputs carry root + CID, signer balance read (`0.018686 ETH`).
 - Browser test (headless Chrome, 2026-12-28, local Node server **and** hosted `https://the-lord-sea.web.app/`): Web3 & ZK tab renders; offline recomputation **14/14** in-browser checks pass (plus 21 recorded offline + 11 recorded live check rows displayed); clicking **Verify live on Sepolia (read-only)** returns **11/11** checks passed (local server `/api/web3/verify?live=1` locally; direct `sepolia.gateway.tenderly.co` JSON-RPC on the static hosted site); the Web3 copilot answers "Is this on mainnet?" with `chainId 11155111 — mainnet NOT deployed and NOT claimed` via the local analyst fallback (Firebase AI Logic unavailable in the headless session); no uncaught exceptions. The Firestore SDK logged a headless offline-mode warning (no App Check token in headless); the published snapshot was verified separately via admin REST (`65` fields, `web3_*` values present).
 - Hosted Web3/ZK live check after deploy (2026-12-28): `/`, `/sw.js` (`pakeeza-trust-copilot-v7`), `/web3-zk.js` and all 8 `/data/web3/*` files return HTTP 200 and match local SHA-256; `/prototype` still `301 → /`; `pakeeza_copilot/public_status` published with 65 fields (`web3_mainnet_deployed=false`, `web3_mainnet_claimed=false`, offline 21/21, live 11/11) and read back with the gcloud admin token; unauthenticated Firestore REST read without App Check returns `403` as enforced.
+- Hosted Adagio sync after deploy (2026-12-28): `/data/monetization/adagio-status.json` and `/data/monetization/adagio-partners.json` serve HTTP 200 and match local SHA-256; the hosted Evidence & Limits tab renders the Adagio panel (org 1959, 14 partner rows, live `ads.txt` match, quota/DNS details); `pakeeza_copilot/public_status` republished with **87 fields** (65 previous + 22 `adagio_*`) and read back via admin REST (`adagio_organization_id=1959`, `adagio_partners_total=14`, `adagio_ads_txt_live_verified=true`, `adagio_ad_tag_installed_in_pwa=false`, `adagio_revenue_claimed=false`).
 - Cloudflare Worker (`cloudflare/worker.mjs`) tested locally in Node against the local server: offline 10/10 checks and live 11/11 checks pass; **not deployed** (no Cloudflare credentials, zone or DNS record available). `wrangler` is not installed here.
 - `/api/health` reports `local-fallback` without keys and the local Node server serves the app at `/`; `/api/verify` returns the verifier report; old `/prototype/` requests 301 to `/`.
 - The public web app at `/` was exercised via the Node VM harness (24 checks: boot, 10,000-event / 50-per-page pagination, scope chips, synthetic detail, search, filters, chain panel, Access Check with 1 real legacy conflict, `/api/explain` fallback answer) — 24/24 pass.

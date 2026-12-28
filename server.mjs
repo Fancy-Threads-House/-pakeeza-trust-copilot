@@ -8,7 +8,8 @@
  *   /api/explain            POST {question, context} -> federated AI answer (Gemini -> OpenAI-compatible -> offline analyst)
  *   /api/verify             GET -> offline evidence-chain + policy-ledger verification report
  *   /api/web3/verify        GET -> Web3/ZK artifact verification (offline; ?live=1 adds read-only Sepolia RPC)
- *   /api/health             GET -> live federation/fallback + Web3/ZK status (no secrets)
+ *   /data/monetization/*    Adagio org 1959 / bidding-partner sync status (read-only metadata, no secrets)
+ *   /api/health             GET -> live federation/fallback + Web3/ZK + Adagio sync status (no secrets)
  *
  * Run:
  *   GEMINI_API_KEY=... node server.mjs
@@ -72,6 +73,8 @@ const ROUTES = new Map([
   ["/data/web3/deployment-manifest.json", path.join(__dirname, "data", "web3", "deployment-manifest.json")],
   ["/data/web3/mainnet-status.json", path.join(__dirname, "data", "web3", "mainnet-status.json")],
   ["/data/web3/quality_check.zok", path.join(__dirname, "data", "web3", "quality_check.zok")],
+  ["/data/monetization/adagio-status.json", path.join(__dirname, "data", "monetization", "adagio-status.json")],
+  ["/data/monetization/adagio-partners.json", path.join(__dirname, "data", "monetization", "adagio-partners.json")],
   ["/.well-known/assetlinks.json", path.join(__dirname, "private-app", "assetlinks.json")],
   ["/ads.txt", path.join(__dirname, "private-app", "ads.txt")],
 ]);
@@ -104,6 +107,34 @@ function getWeb3Health() {
       .catch((err) => ({ error: String(err?.message || err) }));
   }
   return web3HealthPromise;
+}
+
+let monetizationHealthPromise = null;
+function getMonetizationHealth() {
+  if (!monetizationHealthPromise) {
+    monetizationHealthPromise = readFile(path.join(__dirname, "data", "monetization", "adagio-status.json"), "utf8")
+      .then((raw) => {
+        const doc = JSON.parse(raw);
+        const org = doc.organization || {};
+        const s = doc.partner_summary || {};
+        const integ = doc.integration || {};
+        return {
+          organization_id: org.organization_id || null,
+          publisher_id: org.publisher_id || null,
+          seller_type: org.seller_type || null,
+          partners_total: s.total ?? null,
+          partners_active_ads_txt: s.active_ads_txt_lines ?? null,
+          partners_pending_whitelisting_recorded: s.pending_whitelisting_recorded_in_ads_txt ?? null,
+          partners_not_listed: s.not_listed_in_ads_txt ?? null,
+          ads_txt_live_verified: integ.ads_txt_live_verified === true,
+          ad_tag_installed_in_pwa: integ.adagio_ad_tag_installed_in_pwa === true,
+          revenue_claimed: integ.revenue_claimed === true,
+          checked_at: doc.checked_at || null,
+        };
+      })
+      .catch((err) => ({ error: String(err?.message || err) }));
+  }
+  return monetizationHealthPromise;
 }
 
 function sendJson(res, status, obj) {
@@ -145,12 +176,14 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && (url.pathname === "/healthz" || url.pathname === "/api/health")) {
       const status = federation.status();
       const web3 = await getWeb3Health();
+      const monetization = await getMonetizationHealth();
       return sendJson(res, 200, {
         ok: true,
         mode: status.live ? "federation" : "local-fallback",
         model: "pakeeza-ai-federation",
         federation: status,
         web3,
+        monetization,
       });
     }
 

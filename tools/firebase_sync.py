@@ -71,6 +71,24 @@ def build_snapshot() -> dict:
     dataset = json.loads((ROOT / "data" / "trust-events.json").read_text(encoding="utf-8"))
     chain = json.loads((ROOT / "data" / "evidence-chain.json").read_text(encoding="utf-8"))
     web3_status = json.loads((ROOT / "data" / "web3" / "zk-status.json").read_text(encoding="utf-8"))
+    monetization = json.loads((ROOT / "data" / "monetization" / "adagio-status.json").read_text(encoding="utf-8"))
+    mon_org = monetization.get("organization", {})
+    mon_summary = monetization.get("partner_summary", {})
+    mon_ads = monetization.get("ads_txt", {})
+    mon_ads_live = mon_ads.get("live") or {}
+    mon_api = monetization.get("api") or {}
+    mon_quota = mon_api.get("quota") or {}
+    mon_integration = monetization.get("integration", {})
+    if monetization.get("schema") != "pakeeza.adagio-status/v1":
+        raise RuntimeError("data/monetization/adagio-status.json schema must be pakeeza.adagio-status/v1")
+    if (
+        mon_integration.get("adagio_ad_tag_installed_in_pwa") is not False
+        or mon_integration.get("placements_rendered_in_pwa") is not False
+        or mon_integration.get("revenue_claimed") is not False
+    ):
+        raise RuntimeError("refusing to publish: Adagio status must keep no tags/placements in PWA and revenue_claimed=false")
+    if mon_summary.get("total") != 14:
+        raise RuntimeError("refusing to publish: Adagio status must record 14 connected bidding partners")
     web3_summary = web3_status.get("summary", {})
     web3_offline = web3_status.get("offline", {})
     web3_live = web3_status.get("live") or {}
@@ -167,6 +185,30 @@ def build_snapshot() -> dict:
         "web3_attestation_verified": bool(web3_attestation.get("verified_recorded")),
         "web3_zk_eth_call_tests": "verifyTx([10,1])=true, [10,0]=false, [1,1]=false",
         "web3_contracts": "18 Solidity sources in fancy-threads/contracts; local forge build passed (solc 0.8.24); PakeezaCertificateHardened.sol gates mintCertificate with IZKVerifier.verifyTx + usedProofs replay protection",
+        # Adagio monetization sync: org 1959 / publisher pub-1841947605974196, 14 connected
+        # bidding partners. Read-only metadata; no ad tags in the PWA, no revenue claimed.
+        "adagio_organization_id": str(mon_org.get("organization_id") or ""),
+        "adagio_publisher_id": str(mon_org.get("publisher_id") or ""),
+        "adagio_seller_type": str(mon_org.get("seller_type") or ""),
+        "adagio_status_recorded_locally": str(mon_org.get("status_recorded_locally") or ""),
+        "adagio_status_source": str(mon_org.get("status_source") or ""),
+        "adagio_partners_total": int(mon_summary.get("total") or 0),
+        "adagio_partners_with_ads_txt": int(mon_summary.get("with_ads_txt_lines") or 0),
+        "adagio_partners_active_ads_txt": int(mon_summary.get("active_ads_txt_lines") or 0),
+        "adagio_partners_pending_whitelisting": int(mon_summary.get("pending_whitelisting_recorded_in_ads_txt") or 0),
+        "adagio_partners_not_listed": int(mon_summary.get("not_listed_in_ads_txt") or 0),
+        "adagio_ads_txt_records": int(mon_ads.get("records_total") or 0),
+        "adagio_ads_txt_sha256": str(mon_ads.get("sha256") or ""),
+        "adagio_ads_txt_live_verified": bool(mon_integration.get("ads_txt_live_verified")),
+        "adagio_ads_txt_live_http_status": int(mon_ads_live.get("http_status") or 0),
+        "adagio_api_quota_http_status": int(mon_quota.get("http_status") or 0),
+        "adagio_api_monthly_quota": int(mon_quota.get("monthly_quota") or 0),
+        "adagio_api_current_count": int(mon_quota.get("current_count") or 0),
+        "adagio_api_seats_http_status": int((mon_api.get("seats") or {}).get("http_status") or 0),
+        "adagio_pakeeza_io_resolves": bool((monetization.get("domains") or {}).get("pakeeza.io", {}).get("resolves")),
+        "adagio_ad_tag_installed_in_pwa": bool(mon_integration.get("adagio_ad_tag_installed_in_pwa")),
+        "adagio_revenue_claimed": bool(mon_integration.get("revenue_claimed")),
+        "adagio_checked_at": str(monetization.get("checked_at") or ""),
         "published_at": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
         "publisher": "tools/firebase_sync.py (gcloud admin)",
     }

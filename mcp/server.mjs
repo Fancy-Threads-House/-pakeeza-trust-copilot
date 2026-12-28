@@ -13,6 +13,7 @@
  *   - pakeeza_check_access
  *   - pakeeza_verify_evidence
  *   - pakeeza_verify_web3_zk
+ *   - pakeeza_adagio_status
  *
  * Synthetic scale-test events are readable (scope="synthetic") but clearly
  * tagged and never treated as real evidence; the default search scope is real.
@@ -20,9 +21,11 @@
 import readline from "node:readline";
 import {
   DATASET_PATH,
+  adagioSummary,
   datasetStats,
   evaluateAccess,
   isSynthetic,
+  loadAdagioStatusSync,
   loadDataset,
   searchEvents,
 } from "../tools/ai/evidence.mjs";
@@ -108,6 +111,13 @@ const TOOLS = [
       additionalProperties: false,
     },
   },
+  {
+    name: "pakeeza_adagio_status",
+    title: "Pakeeza Adagio org and bidding-partner status",
+    description:
+      "Return the read-only Adagio monetization sync status from data/monetization/adagio-status.json: organization 1959 / publisher pub-1841947605974196, the 14 connected bidding partners (seats, bidder keys, ads.txt lines/status), the published ads.txt SHA-256 + live verification, Adagio API quota/seat probe results, DNS checks and blockers. Honest limits: no Adagio/Prebid ad tag or slot is installed in the PWA, no revenue/fill/impressions are claimed, partner seat status comes from the Darogha UI export + ads.txt comments (the seats API returns 403), and pakeeza.io / js.adagio.io do not resolve.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+  },
 ];
 
 function send(message) {
@@ -160,6 +170,14 @@ function runTool(name, args = {}) {
       return verifyPack().then((report) => toolResult(report, !report.ok));
     case "pakeeza_verify_web3_zk":
       return verifyWeb3({ live: args.live === true }).then((report) => toolResult(report, !report.ok));
+    case "pakeeza_adagio_status": {
+      const status = loadAdagioStatusSync();
+      if (!status) return toolResult({ error: "data/monetization/adagio-status.json is missing; run node tools/adagio_status.mjs --live --write" }, true);
+      return toolResult({
+        ...adagioSummary(status),
+        note: "Read-only Adagio org/partner sync. No ad tag or placement is installed in the PWA and no revenue is claimed. Seats API returns 403; partner seats come from the Darogha UI export and whitelisting status only from ads.txt comments.",
+      });
+    }
     default:
       return null;
   }
@@ -175,7 +193,7 @@ async function handleRequest(msg) {
       capabilities: { tools: { listChanged: false } },
       serverInfo: SERVER_INFO,
       instructions:
-        "Pakeeza Trust Copilot evidence server. The pack has 20 real evidence events plus synthetic scale-test events (synthetic=true, load-test only). Use scope='real' (default) for grounded answers; never cite synthetic events as proof. Never claim MDM enrollment, TPM/HSM custody or mainnet anchoring. Access checks are deterministic scope checks, not live TLS handshakes. Web3/ZK artifacts are Ethereum Sepolia testnet only (chainId 11155111): use pakeeza_verify_web3_zk; mainnet is NOT deployed or claimed.",
+        "Pakeeza Trust Copilot evidence server. The pack has 20 real evidence events plus synthetic scale-test events (synthetic=true, load-test only). Use scope='real' (default) for grounded answers; never cite synthetic events as proof. Never claim MDM enrollment, TPM/HSM custody or mainnet anchoring. Access checks are deterministic scope checks, not live TLS handshakes. Web3/ZK artifacts are Ethereum Sepolia testnet only (chainId 11155111): use pakeeza_verify_web3_zk; mainnet is NOT deployed or claimed. Adagio monetization sync (org 1959, 14 connected bidding partners, live ads.txt) is read-only via pakeeza_adagio_status; no ad tags are installed in the PWA and no revenue is claimed.",
     });
   }
   if (method === "ping") return ok(id, {});

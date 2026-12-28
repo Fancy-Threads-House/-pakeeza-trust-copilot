@@ -1,0 +1,472 @@
+{
+  "schema": "pakeeza.adagio-status/v1",
+  "checked_at": "2026-12-28T02:04:53Z",
+  "organization": {
+    "organization_id": "1959",
+    "publisher_id": "pub-1841947605974196",
+    "seller_type": "BOTH",
+    "prebid_bidder": "adagio",
+    "status_recorded_locally": "Approved",
+    "status_source": "local darogha_config.json / Darogha UI notes (not a live API response)"
+  },
+  "sites": [
+    {
+      "domain": "pakeeza.io",
+      "role": "sellers_domain (darogha_config.json) / in-content ad unit site",
+      "site_ids_recorded": [
+        "1217753"
+      ],
+      "resolves": false
+    },
+    {
+      "domain": "fancythreadshouse.com",
+      "role": "header/sidebar ad unit site in adagio-adunits.js",
+      "site_ids_recorded": [
+        "1234088",
+        "1217754",
+        "1258162"
+      ],
+      "resolves": false
+    }
+  ],
+  "ad_units": {
+    "source_note": "Recorded from local ~/adagio-adunits.js (Prebid ad units) and pakeeza-recovery/monetization/adagio-prebid.html (template); neither file is loaded by the trust-copilot PWA.",
+    "in_pwa": false,
+    "template_placement": {
+      "site": "pakeeza.io",
+      "placement": "homepage_banner",
+      "sizes": "[[300,250],[320,50]]"
+    },
+    "recorded_units": [
+      {
+        "code": "div-gpt-ad-header",
+        "site": "fancythreadshouse.com",
+        "site_id": "1234088",
+        "placement": "header_ATF",
+        "bidder": "adagio",
+        "bid_floor": 0.75,
+        "support_ad_refresh": true,
+        "pagination": false
+      },
+      {
+        "code": "div-gpt-ad-sidebar",
+        "site": "fancythreadshouse.com",
+        "site_id": "1258162",
+        "placement": "sidebar_BTF",
+        "bidder": "adagio",
+        "bid_floor": 0.5,
+        "support_ad_refresh": true,
+        "pagination": false
+      },
+      {
+        "code": "div-gpt-ad-in-content",
+        "site": "pakeeza.io",
+        "site_id": "1217753",
+        "placement": "in_content",
+        "bidder": "adagio",
+        "bid_floor": 0.6,
+        "support_ad_refresh": true,
+        "pagination": true
+      }
+    ]
+  },
+  "bidding_partners": [
+    {
+      "seat_id": 3,
+      "bidder_key": "improvedigital",
+      "partner": "Improve Digital",
+      "shared": true,
+      "ads_txt_domains": [
+        "improvedigital.com"
+      ],
+      "ads_txt_lines": [
+        {
+          "domain": "improvedigital.com",
+          "seller_id": "1790",
+          "relationship": "RESELLER",
+          "cert_authority_id": "",
+          "pending_whitelisting_comment": false
+        }
+      ],
+      "ads_txt_status": "active_ads_txt_line"
+    },
+    {
+      "seat_id": 5,
+      "bidder_key": "onetag",
+      "partner": "Onetag",
+      "shared": true,
+      "ads_txt_domains": [
+        "onetag.com"
+      ],
+      "ads_txt_lines": [
+        {
+          "domain": "onetag.com",
+          "seller_id": "6b859b96c564fbe",
+          "relationship": "RESELLER",
+          "cert_authority_id": "",
+          "pending_whitelisting_comment": true
+        }
+      ],
+      "ads_txt_status": "pending_bidder_whitelisting"
+    },
+    {
+      "seat_id": 6,
+      "bidder_key": "pubmatic",
+      "partner": "Pubmatic",
+      "shared": true,
+      "ads_txt_domains": [
+        "pubmatic.com"
+      ],
+      "ads_txt_lines": [
+        {
+          "domain": "pubmatic.com",
+          "seller_id": "159110",
+          "relationship": "RESELLER",
+          "cert_authority_id": "5d62403b186f2ace",
+          "pending_whitelisting_comment": true
+        }
+      ],
+      "ads_txt_status": "pending_bidder_whitelisting"
+    },
+    {
+      "seat_id": 8,
+      "bidder_key": "rubicon",
+      "partner": "Magnite (Rubicon)",
+      "shared": true,
+      "ads_txt_domains": [
+        "rubiconproject.com"
+      ],
+      "ads_txt_lines": [
+        {
+          "domain": "rubiconproject.com",
+          "seller_id": "19116",
+          "relationship": "RESELLER",
+          "cert_authority_id": "0bfd66d529a55807",
+          "pending_whitelisting_comment": false
+        }
+      ],
+      "ads_txt_status": "active_ads_txt_line"
+    },
+    {
+      "seat_id": 9,
+      "bidder_key": "smart",
+      "partner": "Equativ (Smart)",
+      "shared": true,
+      "ads_txt_domains": [
+        "smartadserver.com",
+        "sharethrough.com"
+      ],
+      "ads_txt_lines": [
+        {
+          "domain": "smartadserver.com",
+          "seller_id": "3554",
+          "relationship": "RESELLER",
+          "cert_authority_id": "",
+          "pending_whitelisting_comment": true
+        },
+        {
+          "domain": "sharethrough.com",
+          "seller_id": "3554",
+          "relationship": "RESELLER",
+          "cert_authority_id": "d53b998a7bd4ecd2",
+          "pending_whitelisting_comment": true
+        }
+      ],
+      "ads_txt_status": "pending_bidder_whitelisting"
+    },
+    {
+      "seat_id": 11,
+      "bidder_key": "sovrn",
+      "partner": "Sovrn",
+      "shared": true,
+      "ads_txt_domains": [
+        "lijit.com"
+      ],
+      "ads_txt_lines": [
+        {
+          "domain": "lijit.com",
+          "seller_id": "367236",
+          "relationship": "RESELLER",
+          "cert_authority_id": "fafdf38b16bf6b2b",
+          "pending_whitelisting_comment": true
+        }
+      ],
+      "ads_txt_status": "pending_bidder_whitelisting"
+    },
+    {
+      "seat_id": 15,
+      "bidder_key": "openx",
+      "partner": "OpenX",
+      "shared": true,
+      "ads_txt_domains": [
+        "openx.com"
+      ],
+      "ads_txt_lines": [
+        {
+          "domain": "openx.com",
+          "seller_id": "558899373",
+          "relationship": "RESELLER",
+          "cert_authority_id": "6a698e2ec38604c6",
+          "pending_whitelisting_comment": true
+        }
+      ],
+      "ads_txt_status": "pending_bidder_whitelisting"
+    },
+    {
+      "seat_id": 25,
+      "bidder_key": "triplelift",
+      "partner": "Triplelift",
+      "shared": true,
+      "ads_txt_domains": [
+        "triplelift.com"
+      ],
+      "ads_txt_lines": [
+        {
+          "domain": "triplelift.com",
+          "seller_id": "13482",
+          "relationship": "RESELLER",
+          "cert_authority_id": "6c33edb13117fd86",
+          "pending_whitelisting_comment": true
+        }
+      ],
+      "ads_txt_status": "pending_bidder_whitelisting"
+    },
+    {
+      "seat_id": 31,
+      "bidder_key": "unruly",
+      "partner": "Nexxen (Unruly)",
+      "shared": true,
+      "ads_txt_domains": [
+        "video.unrulymedia.com"
+      ],
+      "ads_txt_lines": [
+        {
+          "domain": "video.unrulymedia.com",
+          "seller_id": "5672421953199218469",
+          "relationship": "RESELLER",
+          "cert_authority_id": "",
+          "pending_whitelisting_comment": true
+        }
+      ],
+      "ads_txt_status": "pending_bidder_whitelisting"
+    },
+    {
+      "seat_id": 71,
+      "bidder_key": "rtbhouse",
+      "partner": "RTB House",
+      "shared": true,
+      "ads_txt_domains": [
+        "rtbhouse.com"
+      ],
+      "ads_txt_lines": [
+        {
+          "domain": "rtbhouse.com",
+          "seller_id": "XPSLDtnX92XNGGFB6ith",
+          "relationship": "RESELLER",
+          "cert_authority_id": "4f3b94578e85950c",
+          "pending_whitelisting_comment": false
+        }
+      ],
+      "ads_txt_status": "active_ads_txt_line"
+    },
+    {
+      "seat_id": 111,
+      "bidder_key": "adkernel",
+      "partner": "Madopi (Adkernel)",
+      "shared": true,
+      "ads_txt_domains": [],
+      "ads_txt_lines": [],
+      "ads_txt_status": "not_listed_in_ads_txt"
+    },
+    {
+      "seat_id": 112,
+      "bidder_key": "admatic",
+      "partner": "Adtarget Teknoloji (Admatic)",
+      "shared": true,
+      "ads_txt_domains": [],
+      "ads_txt_lines": [],
+      "ads_txt_status": "not_listed_in_ads_txt"
+    },
+    {
+      "seat_id": 114,
+      "bidder_key": "freewheeltv",
+      "partner": "Freewheel",
+      "shared": true,
+      "ads_txt_domains": [
+        "freewheel.tv"
+      ],
+      "ads_txt_lines": [
+        {
+          "domain": "freewheel.tv",
+          "seller_id": "536359-r-524565",
+          "relationship": "RESELLER",
+          "cert_authority_id": "",
+          "pending_whitelisting_comment": false
+        },
+        {
+          "domain": "freewheel.tv",
+          "seller_id": "536359-r-523319",
+          "relationship": "RESELLER",
+          "cert_authority_id": "",
+          "pending_whitelisting_comment": false
+        }
+      ],
+      "ads_txt_status": "active_ads_txt_line"
+    },
+    {
+      "seat_id": 116,
+      "bidder_key": "adform",
+      "partner": "Adform",
+      "shared": true,
+      "ads_txt_domains": [
+        "adform.com"
+      ],
+      "ads_txt_lines": [
+        {
+          "domain": "adform.com",
+          "seller_id": "3354",
+          "relationship": "RESELLER",
+          "cert_authority_id": "9f5210a2f0999e32",
+          "pending_whitelisting_comment": false
+        }
+      ],
+      "ads_txt_status": "active_ads_txt_line"
+    }
+  ],
+  "partner_summary": {
+    "total": 14,
+    "with_ads_txt_lines": 12,
+    "active_ads_txt_lines": 5,
+    "pending_whitelisting_recorded_in_ads_txt": 7,
+    "not_listed_in_ads_txt": 2,
+    "partner_ads_txt_records": 14
+  },
+  "ads_txt": {
+    "local_path": "private-app/ads.txt",
+    "sha256": "e885695788525a4e6958a9d53b9dc7c6f7364824306212a3e1114443ec299038",
+    "records_total": 16,
+    "publisher_records": 2,
+    "partner_records": 14,
+    "unknown_records": 0,
+    "google_line_valid": true,
+    "pakeeza_line_valid": true,
+    "published_url": "https://the-lord-sea.web.app/ads.txt",
+    "live": {
+      "url": "https://the-lord-sea.web.app/ads.txt",
+      "http_status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "bytes": 1190,
+      "sha256": "e885695788525a4e6958a9d53b9dc7c6f7364824306212a3e1114443ec299038",
+      "matches_local": true,
+      "checked_at": "2026-12-28T02:04:53Z"
+    }
+  },
+  "api": {
+    "base_url": "https://api.adagio.io",
+    "key_present": true,
+    "key_stored_in_repo": false,
+    "checked_at": "2026-12-28T02:04:53Z",
+    "quota": {
+      "endpoint": "/api/v1/publishers/1959/exports/quota",
+      "http_status": 200,
+      "monthly_quota": 500,
+      "current_count": 3
+    },
+    "seats": {
+      "endpoint": "/api/v1/publishers/1959/seats",
+      "http_status": 403
+    },
+    "publisher": {
+      "endpoint": "/api/v1/publishers/1959",
+      "http_status": 403
+    },
+    "reports": {
+      "endpoint": "/api/v1/publishers/1959/reports",
+      "http_status": 403
+    },
+    "note": "Read-only GET checks. Partner seat status cannot be confirmed via API: the available key only authorizes the exports quota endpoint (seats/publisher/reports return 403 Forbidden). Partner list/status is from the Darogha UI export + ads.txt comments."
+  },
+  "domains": {
+    "pakeeza.io": {
+      "resolves": false,
+      "a": [],
+      "error": "ENOTFOUND"
+    },
+    "fancythreadshouse.com": {
+      "resolves": false,
+      "a": [],
+      "error": "ENOTFOUND"
+    },
+    "js.adagio.io": {
+      "resolves": false,
+      "a": [],
+      "error": "ENODATA"
+    },
+    "api.adagio.io": {
+      "resolves": true,
+      "a": [
+        "192.178.174.121"
+      ]
+    },
+    "adagio.io": {
+      "resolves": true,
+      "a": [
+        "172.67.146.200",
+        "104.21.39.169"
+      ]
+    },
+    "the-lord-sea.web.app": {
+      "resolves": true,
+      "a": [
+        "199.36.158.100"
+      ]
+    }
+  },
+  "external_checks": {
+    "checked_at": "2026-12-28T02:04:53Z",
+    "template_script_url": {
+      "url": "https://js.adagio.io/adagio.js",
+      "http_status": null,
+      "ok": false,
+      "error": "ENOTFOUND"
+    },
+    "pakeeza_ads_txt": {
+      "url": "https://pakeeza.io/ads.txt",
+      "http_status": null,
+      "ok": false,
+      "error": "ENOTFOUND"
+    },
+    "adagio_ads_txt": {
+      "url": "https://adagio.io/ads.txt",
+      "http_status": 200,
+      "ok": true,
+      "content_type": "text/plain"
+    }
+  },
+  "integration": {
+    "adagio_ad_tag_installed_in_pwa": false,
+    "prebid_installed_in_pwa": false,
+    "placements_rendered_in_pwa": false,
+    "revenue_claimed": false,
+    "earnings": "none claimed (no tags, no traffic verified)",
+    "ads_txt_live_verified": true,
+    "adagio_template_script_resolves": false,
+    "status": "ads.txt live at https://the-lord-sea.web.app/ads.txt (matches local SHA-256); pakeeza.io does NOT resolve; js.adagio.io template URL does NOT resolve; no ad tags/placements in PWA; no revenue claimed",
+    "local_checks_passed": 13,
+    "local_checks_total": 13
+  },
+  "blockers": [
+    "pakeeza.io has no A record in DNS; https://pakeeza.io/ads.txt cannot serve until the domain resolves and hosting is attached.",
+    "js.adagio.io (the script URL used by the local adagio-prebid.html template) has no A record; use the official tag from the Adagio dashboard instead of the template URL.",
+    "No Adagio tag, Prebid bundle or ad slot is installed in the PWA; ads.txt alone does not serve ads or earn revenue.",
+    "Adkernel (seat 111) and Admatic (seat 112) have no ads.txt lines in the current private-app/ads.txt; copy their exact seller lines from the Adagio dashboard (not guessed).",
+    "Adagio dashboard placement creation, site/domain verification, traffic, and payout/tax/banking setup require Adagio dashboard login."
+  ],
+  "limits": [
+    "Partner seat IDs and bidder keys come from the Darogha UI export (data/monetization/adagio-partners.json), not from an Adagio API response; /api/v1/publishers/1959/seats returns 403 Forbidden with the available API key.",
+    "Whitelisting status is read only from the 'Pending Bidder Whitelisting' comments in private-app/ads.txt (recorded 18 Dec 2026); confirm each partner's real status in the Adagio dashboard.",
+    "Organization status 'Approved' and seller_type 'BOTH' are recorded from local darogha_config.json / Darogha UI notes, not confirmed by a live Adagio API response.",
+    "No earnings, bid requests, fill rate, impressions or revenue are claimed. No Adagio tag, Prebid bundle or ad placement is installed in the trust-copilot PWA.",
+    "No API key, token or secret is stored in the status file or repo. The key used for the quota read came from the ADAGIO_API_KEY environment variable; the previously exposed key should be rotated."
+  ]
+}

@@ -31,6 +31,13 @@
       offline: null,
       live: null,
     },
+    // Adagio monetization sync (org 1959): read-only org/partner/ads.txt
+    // metadata. No ad tags are installed in this PWA and no revenue is claimed.
+    monetization: {
+      status: "idle",
+      data: null,
+      error: null,
+    },
     // Firebase browser integration: App Check (reCAPTCHA Enterprise), Firebase AI
     // Logic (Gemini Developer API, one-time App Check tokens) and the read-only
     // Firestore public status snapshot. All fields are non-secret.
@@ -679,6 +686,24 @@
     return lines.join("\n");
   }
 
+  // ---------- Adagio monetization sync (read-only metadata; no ad tags here) ----------
+  async function initMonetization() {
+    state.monetization.status = "loading";
+    try {
+      const res = await fetch("/data/monetization/adagio-status.json", { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const doc = await res.json();
+      if (!doc || doc.schema !== "pakeeza.adagio-status/v1") throw new Error("unexpected monetization status schema");
+      state.monetization.data = doc;
+      state.monetization.status = "ready";
+      state.monetization.error = null;
+    } catch (err) {
+      state.monetization.status = "error";
+      state.monetization.error = String(err?.message || err);
+    }
+    render();
+  }
+
   async function runWeb3Offline() {
     const w = state.web3;
     const w3 = W3();
@@ -1203,6 +1228,7 @@
     "Honesty labels: VERIFIED = cryptographic check performed; RECORDED LOG = gateway log only (mTLS handshake log lines do not contain a per-request action signature); CONTEXT SIGNAL = telemetry (Chrome Reporting, DePIN node status), not a trust anchor; SYNTHETIC SCALE TEST = events with synthetic:true / evidence_class synthetic_scale_test are load-test data only, NOT recorded gateway logs and NOT cryptographic evidence; INFERRED = your own reasoning.",
     "Never claim ChromeOS/Chrome enterprise enrollment or MDM as a trust anchor, TPM/HSM/KMS/hardware-backed key custody, or a mainnet/on-chain anchor.",
     "Web3/ZK layer: Ethereum Sepolia TESTNET ONLY (chainId 11155111), stored in data/web3 and the Web3 & ZK tab; mainnet is NOT deployed and NOT claimed. Cite exact verifier/anchor token IDs/tx hashes/Merkle root from the web3_zk context or say not in evidence. No TPM/HSM/KMS custody and no independent audit; the Groth16 pairing check runs on the deployed verifier via read-only eth_call, not in the browser.",
+    "Monetization/Adagio sync: org 1959 / publisher pub-1841947605974196, 14 connected bidding partners from the Darogha UI export. ads.txt is live at /ads.txt and matches the local SHA-256, but NO Adagio/Prebid ad tag or slot is installed in this PWA and NO revenue, fill rate or impressions are claimed. Partner seat API returns 403; whitelisting status is read only from ads.txt comments. pakeeza.io and js.adagio.io do not resolve; Adkernel and Admatic have no ads.txt lines yet.",
     "Legacy caveat: mTLS log entries before 2026-12-24T00:42:11Z predate signed policy bundle v2; flag them as historical and evaluate current authorization against the current bundle. saddar-device-01's 2026-12-21 GET /fleet/summary log conflicts with its current scopes (health:read, telemetry:write — missing fleet:read). Synthetic events are excluded from historical-log conflict checks.",
     "Access checks: compare the device's scopes with the route's required_scope and role/actions with required_action. State ALLOWED or DENIED first, then the exact missing scope if denied.",
     "Style: concise; lead with a one-line verdict, then 2-4 bullets of evidence, then a short caveat if needed. No markdown tables. If asked in Urdu (or with 'Urdu'), answer in Urdu; otherwise English.",
@@ -1999,6 +2025,9 @@
             ${snap ? kv("Web3/ZK mainnet", snap.web3_mainnet_deployed ? "deployed" : "NOT deployed · NOT claimed", false, snap.web3_mainnet_deployed ? "" : "ok") : kv("Web3/ZK mainnet", "—")}
             ${snap ? kv("Web3/ZK checks", `offline ${snap.web3_offline_checks_passed ?? "—"}/${snap.web3_offline_checks_total ?? "—"} · live ${snap.web3_live_checks_passed ?? "—"}/${snap.web3_live_checks_total ?? "—"}`) : kv("Web3/ZK checks", "—")}
             ${kvWide("Web3 verifier (Sepolia testnet, from snapshot)", snap ? (snap.web3_zk_verifier_address || "—") : "—", true)}
+            ${snap && snap.adagio_organization_id ? kv("Adagio org (snapshot)", `${snap.adagio_organization_id} · ${snap.adagio_publisher_id || "—"} · ${snap.adagio_seller_type || "—"}`, true) : ""}
+            ${snap && snap.adagio_partners_total !== undefined ? kv("Adagio partners (snapshot)", `${snap.adagio_partners_total} connected · ${snap.adagio_partners_active_ads_txt ?? "—"} active ads.txt · ${snap.adagio_partners_pending_whitelisting ?? "—"} pending comment · ${snap.adagio_partners_not_listed ?? "—"} not listed`) : ""}
+            ${snap && snap.adagio_ads_txt_sha256 ? kv("Adagio ads.txt (snapshot)", `${snap.adagio_ads_txt_live_verified ? "live ✓" : "not live-verified"} · sha256 ${String(snap.adagio_ads_txt_sha256).slice(0, 16)}…`, true) : ""}
             ${kvWide("Dataset SHA-256 (from snapshot)", snap ? (snap.dataset_sha256 || "—") : "—", true)}
             ${kvWide("Evidence chain tip (from snapshot)", snap ? (snap.chain_tip || "—") : "—", true)}
           </div>
@@ -2008,6 +2037,79 @@
             <br/><strong>What is NOT exposed:</strong> no Gemini API key, service-account key or OAuth token ships in the client. The Firebase web API key is a public project identifier protected by API-target and HTTP-referrer restrictions.
             <br/><strong>Billing-free scope:</strong> <code>the-lord-sea</code> has billing disabled, so Cloud Functions/Cloud Run/Vertex AI server endpoints are not used; browser Gemini goes through Firebase AI Logic, and the local Node server keeps <code>/api/explain</code> (AI federation) and <code>/api/verify</code> for local/self-hosted use. When Firebase AI is unavailable, the deterministic local analyst answers.
           </div>
+        </div>
+      </div>`;
+  }
+
+  // ---------- rendering: Adagio monetization sync panel ----------
+  function monetizationPanelHtml() {
+    const m = state.monetization;
+    const doc = m.data;
+    const loading = m.status === "loading" || m.status === "idle";
+    const pill = doc
+      ? `<span class="pill warn">read-only · no ad tags in PWA</span>`
+      : `<span class="pill ${m.status === "error" ? "warn" : "info"}">${loading ? "loading…" : "unavailable"}</span>`;
+    if (!doc) {
+      return `
+        <div class="panel span-2">
+          <div class="panel-head"><span class="panel-title">Adagio monetization sync — org 1959</span>${pill}</div>
+          <div class="panel-body"><div class="note-box">${m.status === "error" ? `Monetization status not loaded: ${esc(m.error || "unknown error")}.` : "Loading read-only Adagio organization, bidding-partner and ads.txt status…"}</div></div>
+        </div>`;
+    }
+    const org = doc.organization || {};
+    const s = doc.partner_summary || {};
+    const ads = doc.ads_txt || {};
+    const live = ads.live || {};
+    const api = doc.api || {};
+    const quota = api.quota || {};
+    const integ = doc.integration || {};
+    const domains = doc.domains || {};
+    const dnsText = (host) => {
+      const d = domains[host];
+      if (!d) return "not checked";
+      return d.resolves ? `resolves · ${(d.a || []).join(", ")}` : `does NOT resolve (${d.error || "no A record"})`;
+    };
+    const badge = (st) => st === "active_ads_txt_line"
+      ? `<span class="pill ok" style="font-size:10px;padding:1px 7px">active ads.txt line</span>`
+      : st === "pending_bidder_whitelisting"
+        ? `<span class="pill warn" style="font-size:10px;padding:1px 7px">pending whitelisting · ads.txt comment</span>`
+        : `<span class="pill deny" style="font-size:10px;padding:1px 7px">not listed in ads.txt</span>`;
+    const partnerRows = (doc.bidding_partners || []).map((p) => {
+      const lines = (p.ads_txt_lines || []).map((l) => `<code>${esc(l.domain)}, ${esc(l.seller_id)}, ${esc(l.relationship)}${l.cert_authority_id ? `, ${esc(l.cert_authority_id)}` : ""}</code>`).join(" · ");
+      return `
+        <div class="anchor-row">
+          <div class="anchor-seq">${esc(String(p.seat_id))}</div>
+          <div class="anchor-body">
+            <div><strong style="color:var(--text)">${esc(p.partner || p.bidder_key)}</strong> · bidder <code>${esc(p.bidder_key)}</code> ${badge(p.ads_txt_status)}</div>
+            <div style="margin-top:3px;font-size:11.5px">${lines || "no ads.txt line in the local file — copy the exact seller line from the Adagio dashboard (not guessed)"}</div>
+          </div>
+        </div>`;
+    }).join("");
+    return `
+      <div class="panel span-2">
+        <div class="panel-head"><span class="panel-title">Adagio monetization sync — org ${esc(org.organization_id || "1959")}</span>${pill}</div>
+        <div class="panel-body">
+          <div class="kv-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+            ${kv("Organization", `${org.organization_id || "—"} · publisher ${org.publisher_id || "—"}`, true)}
+            ${kv("Seller type / Prebid bidder", `${org.seller_type || "—"} · ${org.prebid_bidder || "adagio"}`)}
+            ${kv("Status (recorded locally)", org.status_recorded_locally || "—")}
+            ${kv("Connected bidding partners", `${s.total ?? "—"} seats · ${s.with_ads_txt_lines ?? "—"} with ads.txt lines`, true)}
+            ${kv("ads.txt status", `${s.active_ads_txt_lines ?? "—"} active · ${s.pending_whitelisting_recorded_in_ads_txt ?? "—"} pending comment · ${s.not_listed_in_ads_txt ?? "—"} not listed`)}
+            ${kv("ads.txt records", `${ads.records_total ?? "—"} total · ${ads.publisher_records ?? "—"} publisher · ${ads.partner_records ?? "—"} partner`)}
+            ${kv("ads.txt SHA-256 (local)", `${String(ads.sha256 || "—").slice(0, 32)}…`, true)}
+            ${kv("ads.txt live", `${live.http_status === 200 && live.matches_local ? "HTTP 200 · matches local SHA-256 ✓" : live.http_status ? `HTTP ${live.http_status} · matches=${live.matches_local}` : "not verified"}`)}
+            ${kv("Adagio API quota (exports)", `${quota.http_status === 200 ? `HTTP 200 · ${quota.current_count}/${quota.monthly_quota}` : quota.http_status ? `HTTP ${quota.http_status}` : "not checked"}`)}
+            ${kv("Partner seat API", `${api.seats?.http_status === 403 ? "HTTP 403 — partners from Darogha UI export" : api.seats?.http_status ? `HTTP ${api.seats.http_status}` : "not checked"}`)}
+            ${kv("pakeeza.io DNS", dnsText("pakeeza.io"))}
+            ${kv("js.adagio.io DNS", dnsText("js.adagio.io"))}
+            ${kvWide("Integration status", integ.status || "—")}
+            ${kv("Checked at", doc.checked_at || "—")}
+          </div>
+          <div class="note-box warn" style="margin-top:10px">
+            <strong>Read-only and honest:</strong> no Adagio ad tag, Prebid bundle or ad slot is installed in this PWA, and <strong>no revenue, fill rate or impressions are claimed</strong>. The org/partner list comes from the local Darogha UI export (<code>data/monetization/adagio-partners.json</code>) because the Adagio API returns <code>403 Forbidden</code> for partner seats with the available key; whitelisting status is read only from the "Pending Bidder Whitelisting" comments in <code>ads.txt</code>. <code>pakeeza.io</code> and <code>js.adagio.io</code> do not resolve, and Adkernel / Admatic have no ads.txt lines yet — copy exact seller lines from the Adagio dashboard (never guess).
+          </div>
+          <div style="margin-top:10px"><strong style="font-size:12.5px">Bidding partners (${(doc.bidding_partners || []).length})</strong>${partnerRows}</div>
+          <div class="note-box" style="margin-top:10px"><strong>Limits:</strong> ${(doc.limits || []).map((x) => esc(x)).join(" ")}</div>
         </div>
       </div>`;
   }
@@ -2115,6 +2217,8 @@
         ${chainPanel}
 
         ${firebasePanelHtml()}
+
+        ${monetizationPanelHtml()}
 
         <div class="panel">
           <div class="panel-head"><span class="panel-title">Provenance — source artifacts</span><span class="pill info">no private keys copied</span></div>
@@ -2327,6 +2431,7 @@
     // parallel; any failure keeps the deterministic local analyst active.
     initFirebase();
     initWeb3();
+    initMonetization();
     render();
   }
 

@@ -8,7 +8,7 @@ Cloud, how it was configured, how to verify it, and what it deliberately does
 
 | Surface | Implementation | Notes |
 | --- | --- | --- |
-| **Firebase Hosting** | `firebase.json` → site `the-lord-sea`, root `/` | Serves `app/` + dataset + chain manifest + Sepolia Web3/ZK artifacts (`/web3-zk.js`, `/data/web3/*`); `/prototype` and `/prototype/**` return `301 → /`; security headers applied. |
+| **Firebase Hosting** | `firebase.json` → site `the-lord-sea`, root `/` | Serves `app/` + dataset + chain manifest + Sepolia Web3/ZK artifacts (`/web3-zk.js`, `/data/web3/*`) + Adagio sync metadata (`/data/monetization/*`); `/prototype` and `/prototype/**` return `301 → /`; security headers applied. |
 | **Public web config** | `app/firebase-config.js` (`window.PAKEEZA_FIREBASE`) | Project ID, app ID, web API key, Auth domain, App Check site key, AI model, status doc path. These are **public project identifiers**, not secrets. |
 | **Firebase App Check** | `firebase-app-check.js` v13.5.1, `ReCaptchaEnterpriseProvider` | Site key `6LcM_Y8tAAAAAO_jyb8ir50RLcxr-hwf2GiwatTE`; auto token refresh enabled. Firebase AI Logic calls use **limited-use (one-time) App Check tokens** (`useLimitedUseAppCheckTokens: true`). |
 | **Firebase AI Logic** | `firebase-ai.js` v13.5.1 → `firebasevertexai.googleapis.com`, backend `googleai` | Model `gemini-3.5-flash-lite`; grounded system instruction + per-question evidence JSON; no Gemini API key is present in the browser. |
@@ -96,14 +96,24 @@ but the live container currently has no tag sending to it.
   (`firebaseappcheck.googleapis.com`), reCAPTCHA Enterprise, Firestore. The
   project also has 170+ other enabled APIs; the snapshot records only counts and
   selected public API names.
-- **Firestore snapshot**: `pakeeza_copilot/public_status` (65 fields after the
-  Web3/ZK update, no secrets, no IAM member emails, no service-account keys, no
-  tokens). `web3_*` fields summarize the Sepolia testnet layer: network, chain
-  id, offline/live check counts, verifier address + deploy tx, proof/circuit
-  hashes, anchor token ids/txs, ledger bundle/Merkle root, attestation signer and
-  explicit `web3_mainnet_deployed=false`, `web3_mainnet_claimed=false`,
-  `web3_testnet_only=true`. `tools/firebase_sync.py` refuses to publish if the
-  offline Web3 checks fail or mainnet flags are not false.
+- **Firestore snapshot**: `pakeeza_copilot/public_status` (**87 fields** after
+  the Adagio monetization sync: 65 previous + 22 `adagio_*`; no secrets, no IAM
+  member emails, no service-account keys, no tokens). `web3_*` fields summarize
+  the Sepolia testnet layer: network, chain id, offline/live check counts,
+  verifier address + deploy tx, proof/circuit hashes, anchor token ids/txs,
+  ledger bundle/Merkle root, attestation signer and explicit
+  `web3_mainnet_deployed=false`, `web3_mainnet_claimed=false`,
+  `web3_testnet_only=true`. `adagio_*` fields summarize the read-only Adagio
+  sync: organization `1959` / publisher `pub-1841947605974196` / seller type
+  `BOTH` / status `Approved` (recorded locally), 14 connected bidding partners
+  (12 with `ads.txt` lines — 5 active, 7 pending-whitelisting comments — 2 not
+  listed), `ads.txt` records + SHA-256 + live-verified flag, exports quota
+  (`200`, 500/month, count 3), seats API status (`403`), `pakeeza.io` DNS
+  (`false`), and explicit `adagio_ad_tag_installed_in_pwa=false`,
+  `adagio_revenue_claimed=false`. `tools/firebase_sync.py` refuses to publish if
+  the offline Web3 checks fail, mainnet flags are not false, the Adagio status
+  schema is wrong, partner count is not 14, or in-PWA ad tags / revenue claims
+  are flagged true.
 
 ## Sync the public snapshot
 
@@ -113,11 +123,15 @@ python3 tools/firebase_sync.py             # publish via gcloud admin OAuth
 ```
 
 `tools/firebase_sync.py` reads `data/trust-events.json`,
-`data/evidence-chain.json`, and `app/firebase-config.js`, queries project
-metadata with `gcloud --project=the-lord-sea`, and PATCHes the single Firestore
-document using the local admin access token with
-`x-goog-user-project: the-lord-sea`. Re-run it whenever the dataset, chain, or
-service counts change.
+`data/evidence-chain.json`, `data/web3/zk-status.json`,
+`data/monetization/adagio-status.json`, and `app/firebase-config.js`, queries
+project metadata with `gcloud --project=the-lord-sea`, and PATCHes the single
+Firestore document using the local admin access token with
+`x-goog-user-project: the-lord-sea`. Re-run it whenever the dataset, chain,
+Web3/ZK or Adagio status, or service counts change. The read-only Adagio sync
+itself is documented in [`monetization.md`](monetization.md): org 1959, 14
+bidding partners, live-verified `ads.txt`, no ad tags installed in the PWA and
+no revenue claimed.
 
 Deploy flow:
 
@@ -132,13 +146,19 @@ python3 tools/firebase_sync.py
 
 - **Firestore public snapshot**: REST read of `pakeeza_copilot/public_status`
   from the hosted referer with App Check returned HTTP 200 (30 fields before the
-  Web3/ZK update). After publishing the Web3/ZK update on 2026-12-28 it has
-  **65 fields**; an admin REST read returned HTTP 200 with
-  `web3_mainnet_deployed=false`, `web3_mainnet_claimed=false`,
-  `web3_offline_checks_passed=21`, `web3_live_checks_passed=11` and the verifier
-  address/Merkle root. An unauthenticated REST read without App Check returns
-  `403 PERMISSION_DENIED` (App Check enforcement applies to public clients; the
-  hosted Firebase SDK obtains a token via reCAPTCHA Enterprise).
+  Web3/ZK update). After publishing the Web3/ZK update on 2026-12-28 it had 65
+  fields; after the Adagio monetization sync (published `2026-12-28T02:16:49Z`)
+  it has **87 fields** (65 + 22 `adagio_*`). An admin REST read returned HTTP
+  200 with `web3_mainnet_deployed=false`, `web3_mainnet_claimed=false`,
+  `web3_offline_checks_passed=21`, `web3_live_checks_passed=11`, the verifier
+  address/Merkle root, `adagio_organization_id=1959`,
+  `adagio_publisher_id=pub-1841947605974196`, `adagio_partners_total=14`,
+  `adagio_partners_active_ads_txt=5`, `adagio_partners_pending_whitelisting=7`,
+  `adagio_partners_not_listed=2`, `adagio_ads_txt_live_verified=true`,
+  `adagio_ad_tag_installed_in_pwa=false` and `adagio_revenue_claimed=false`.
+  An unauthenticated REST read without App Check returns `403 PERMISSION_DENIED`
+  (App Check enforcement applies to public clients; the hosted Firebase SDK
+  obtains a token via reCAPTCHA Enterprise).
 - **Firestore rules**: unauthenticated list of `agents` (internal collection)
   returned `403 PERMISSION_DENIED`; unauthenticated PATCH to
   `pakeeza_copilot/public_status` returned `403 PERMISSION_DENIED`; the public

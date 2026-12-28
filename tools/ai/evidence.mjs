@@ -17,6 +17,7 @@ export const REPO_ROOT = path.resolve(HERE, "../..");
 export const DATASET_PATH = path.join(REPO_ROOT, "data", "trust-events.json");
 export const SYSTEM_PROMPT_PATH = path.join(REPO_ROOT, "prompts", "system-prompt.md");
 export const WEB3_STATUS_PATH = path.join(REPO_ROOT, "data", "web3", "zk-status.json");
+export const ADAGIO_STATUS_PATH = path.join(REPO_ROOT, "data", "monetization", "adagio-status.json");
 
 /** Load the recorded Web3/ZK status synchronously for deterministic offline answers. */
 export function loadWeb3StatusSync() {
@@ -25,6 +26,61 @@ export function loadWeb3StatusSync() {
   } catch {
     return null;
   }
+}
+
+/** Load the recorded Adagio org/partner/ads.txt sync status (read-only, no secrets). */
+export function loadAdagioStatusSync() {
+  try {
+    return JSON.parse(readFileSync(ADAGIO_STATUS_PATH, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+/** Compact Adagio summary for AI context / MCP (keeps partner + ads.txt details). */
+export function adagioSummary(status) {
+  if (!status) return null;
+  const org = status.organization || {};
+  const ads = status.ads_txt || {};
+  return {
+    schema: status.schema,
+    checked_at: status.checked_at,
+    organization: {
+      organization_id: org.organization_id,
+      publisher_id: org.publisher_id,
+      seller_type: org.seller_type,
+      prebid_bidder: org.prebid_bidder,
+      status_recorded_locally: org.status_recorded_locally,
+      status_source: org.status_source,
+    },
+    partner_summary: status.partner_summary || {},
+    ads_txt: {
+      local_path: ads.local_path,
+      sha256: ads.sha256,
+      records_total: ads.records_total,
+      publisher_records: ads.publisher_records,
+      partner_records: ads.partner_records,
+      google_line_valid: ads.google_line_valid,
+      pakeeza_line_valid: ads.pakeeza_line_valid,
+      published_url: ads.published_url,
+      live: ads.live || null,
+    },
+    api: status.api || null,
+    domains: status.domains || null,
+    external_checks: status.external_checks || null,
+    integration: status.integration || null,
+    bidding_partners: (status.bidding_partners || []).map((p) => ({
+      seat_id: p.seat_id,
+      bidder_key: p.bidder_key,
+      partner: p.partner,
+      shared: p.shared,
+      ads_txt_domains: p.ads_txt_domains || [],
+      ads_txt_lines: p.ads_txt_lines || [],
+      ads_txt_status: p.ads_txt_status,
+    })),
+    blockers: status.blockers || [],
+    limits: status.limits || [],
+  };
 }
 
 export function isSynthetic(event) {
@@ -291,6 +347,7 @@ export function buildAskContext(dataset) {
       note: "Synthetic load-test events (synthetic: true) are NOT real evidence. Only a sample is included here.",
       sample_events: syntheticEvents.slice(0, 2).map(summarizeEvent),
     },
+    monetization: adagioSummary(loadAdagioStatusSync()),
   };
 }
 
@@ -369,6 +426,59 @@ export function offlineAnswer(dataset, question) {
       }
       return out.join("\n");
     }
+  }
+
+  // Adagio / monetization questions (read-only org + partner + ads.txt sync).
+  const adagioQ = /(adagio|darogha|bidding\s*partners?|ads\.txt|monetiz|monetis|pub-1841947605974196|org(?:anization)?\s*1959|prebid|whitelist)/i.test(ql);
+  if (adagioQ) {
+    const status = loadAdagioStatusSync();
+    if (!status) {
+      out.push("**Adagio monetization status is not in this repo.** Expected `data/monetization/adagio-status.json` (run `node tools/adagio_status.mjs --live --write`).");
+      return out.join("\n");
+    }
+    const org = status.organization || {};
+    const s = status.partner_summary || {};
+    const ads = status.ads_txt || {};
+    const live = ads.live || {};
+    const api = status.api || {};
+    const quota = api.quota || {};
+    const integ = status.integration || {};
+    const partners = status.bidding_partners || [];
+    const byStatus = (st) => partners.filter((p) => p.ads_txt_status === st);
+    const names = (list) => list.map((p) => `${p.partner} (seat ${p.seat_id}, \`${p.bidder_key}\`)`).join(", ") || "none";
+    const domains = status.domains || {};
+    const dns = (h) => (domains[h] ? (domains[h].resolves ? "resolves" : `does NOT resolve (${domains[h].error || "no A record"})`) : "not checked");
+    out.push(
+      `**Adagio org ${org.organization_id} / publisher ${org.publisher_id} — ${s.total} connected bidding partners; status synced ${status.checked_at}.** ` +
+      `Read-only sync from local Darogha config + Darogha UI partner export + \`ads.txt\`; nothing is earned or installed in the PWA.`
+    );
+    out.push(
+      `- Organization: seller type \`${org.seller_type}\`, Prebid bidder \`${org.prebid_bidder || "adagio"}\`; status \`${org.status_recorded_locally}\` is recorded locally from Darogha UI notes, not confirmed by a live Adagio API response.`
+    );
+    out.push(
+      `- ads.txt: ${ads.records_total} records (${ads.publisher_records} publisher + ${ads.partner_records} partner), SHA-256 \`${ads.sha256}\`; live at ${ads.published_url || "https://the-lord-sea.web.app/ads.txt"} — ` +
+      (live.http_status === 200 && live.matches_local ? `HTTP 200 and matches the local SHA-256.` : `not verified live (HTTP ${live.http_status ?? "—"}).`) +
+      ` Google line valid=${ads.google_line_valid === true}; pakeeza.io line valid=${ads.pakeeza_line_valid === true}.`
+    );
+    out.push(
+      `- Bidding partners (${s.total}): ${s.active_ads_txt_lines} active ads.txt lines — ${names(byStatus("active_ads_txt_line"))}; ` +
+      `${s.pending_whitelisting_recorded_in_ads_txt} pending whitelisting as recorded in ads.txt comments — ${names(byStatus("pending_bidder_whitelisting"))}; ` +
+      `${s.not_listed_in_ads_txt} not listed in ads.txt — ${names(byStatus("not_listed_in_ads_txt"))}. Whitelisting status comes only from the "Pending Bidder Whitelisting" comments in the local ads.txt; confirm in the Adagio dashboard.`
+    );
+    out.push(
+      `- Adagio API: exports quota endpoint HTTP ${quota.http_status ?? "—"} (currentCount ${quota.current_count ?? "—"} / monthlyQuota ${quota.monthly_quota ?? "—"}); seats HTTP ${api.seats?.http_status ?? "—"}, publisher HTTP ${api.publisher?.http_status ?? "—"}, reports HTTP ${api.reports?.http_status ?? "—"} — the available key is not permitted to list partner seats, so partner seats come from the Darogha UI export, not the API.`
+    );
+    out.push(
+      `- DNS: pakeeza.io ${dns("pakeeza.io")}; fancythreadshouse.com ${dns("fancythreadshouse.com")}; js.adagio.io ${dns("js.adagio.io")}; api.adagio.io ${dns("api.adagio.io")}; adagio.io ${dns("adagio.io")}.`
+    );
+    out.push(
+      `- Integration: ${integ.status || "—"}. No Adagio tag, Prebid bundle or ad slot is installed in this PWA, no placements are rendered, and no revenue, fill rate or impressions are claimed.`
+    );
+    if (/(earn|revenue|enable|install|how to|next|todo|fix|block|whitelist|payout)/i.test(ql)) {
+      out.push(`- To actually serve ads / earn: publish \`ads.txt\` on \`pakeeza.io\` (domain must resolve and attach hosting), install the Adagio tag or Prebid on live pages (not done here), create/verify sites, placements and traffic in the Adagio dashboard, copy exact seller lines for Adkernel and Admatic from that dashboard (never guessed), and complete payout/tax/banking setup in the Adagio dashboard.`);
+    }
+    out.push("Note: deterministic local analyst fallback grounded in data/monetization/adagio-status.json. No API key or secret is printed or stored.");
+    return out.join("\n");
   }
 
   // Access-check questions mentioning a known device and route.

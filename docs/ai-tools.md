@@ -19,6 +19,7 @@ client can query the live evidence pack instead of guessing.
 | `pakeeza_check_access` | Deterministic device → route scope check + real legacy-log conflict detection (synthetic excluded) |
 | `pakeeza_verify_evidence` | Recompute the SHA-256 policy-ledger chain, policy-to-ledger binding and derived real-evidence chain via `tools/evidence_chain.mjs` |
 | `pakeeza_verify_web3_zk` | Verify the Sepolia testnet Web3/ZK artifacts in `data/web3/` via `tools/web3_zk.mjs`: 21 offline checks (circuit/proof/bundle/attestation hashes, 85-leaf Merkle root, Sepolia-only chain consistency, mainnet NOT deployed/claimed). Optional `{ "live": true }` adds 11 read-only Sepolia RPC checks (`eth_call verifyTx`, verifier code, receipts, anchor calldata). Never signs or sends transactions. |
+| `pakeeza_adagio_status` | Read-only Adagio monetization sync from `data/monetization/adagio-status.json`: org `1959` / publisher `pub-1841947605974196`, 14 connected bidding partners (seats, bidder keys, `ads.txt` status), published `ads.txt` SHA-256 + live check, API quota/seat probe results, DNS checks, blockers. No ad tag is installed in the PWA and no revenue is claimed. |
 
 Already wired for common clients:
 
@@ -58,10 +59,15 @@ Provider selection (first live match; keys stay in the Node process):
 | Offline local analyst | no key, or `--offline`, or automatic fallback if live providers fail |
 
 The offline analyst also answers Web3/ZK questions from `data/web3/zk-status.json`
-(Sepolia testnet only; mainnet NOT deployed/claimed), and the MCP server exposes
-**6 tools** in total. CLI: `node tools/web3_zk.mjs --check` (offline),
-`--live`, `--write` (regenerate `zk-status.json`); `npm run web3:check` /
-`web3:live` / `web3:status`.
+(Sepolia testnet only; mainnet NOT deployed/claimed) and Adagio monetization
+questions from `data/monetization/adagio-status.json` (org 1959, 14 bidding
+partners, live-verified `ads.txt`; no ad tags in the PWA, no revenue claimed),
+and the MCP server exposes **7 tools** in total. CLI: `node tools/web3_zk.mjs --check`
+(offline), `--live`, `--write` (regenerate `zk-status.json`); `npm run web3:check`
+/ `web3:live` / `web3:status`. Adagio CLI: `node tools/adagio_status.mjs --check`
+(offline, 21 checks; `npm run adagio:check`), `ADAGIO_API_KEY=... node
+tools/adagio_status.mjs --live --write` (`npm run adagio:status`; key stays in
+env), and `npm run adagio:local`. See [`monetization.md`](monetization.md).
 
 Live providers run through **`tools/ai/federation.mjs`**, one provider-agnostic
 inference surface shared by the CLI and `server.mjs`:

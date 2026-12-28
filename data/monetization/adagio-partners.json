@@ -1,0 +1,28 @@
+{
+  "schema": "pakeeza.adagio-partners/v1",
+  "organization_id": "1959",
+  "publisher_id": "pub-1841947605974196",
+  "seller_type": "BOTH",
+  "source": "Darogha UI seat/partnership export (prebid-config.json / darogha_partnerships) — not an Adagio API response",
+  "partners": [
+    { "seat_id": 3, "bidder_key": "improvedigital", "partner": "Improve Digital", "shared": true, "ads_txt_domains": ["improvedigital.com"] },
+    { "seat_id": 5, "bidder_key": "onetag", "partner": "Onetag", "shared": true, "ads_txt_domains": ["onetag.com"] },
+    { "seat_id": 6, "bidder_key": "pubmatic", "partner": "Pubmatic", "shared": true, "ads_txt_domains": ["pubmatic.com"] },
+    { "seat_id": 8, "bidder_key": "rubicon", "partner": "Magnite (Rubicon)", "shared": true, "ads_txt_domains": ["rubiconproject.com"] },
+    { "seat_id": 9, "bidder_key": "smart", "partner": "Equativ (Smart)", "shared": true, "ads_txt_domains": ["smartadserver.com", "sharethrough.com"] },
+    { "seat_id": 11, "bidder_key": "sovrn", "partner": "Sovrn", "shared": true, "ads_txt_domains": ["lijit.com"] },
+    { "seat_id": 15, "bidder_key": "openx", "partner": "OpenX", "shared": true, "ads_txt_domains": ["openx.com"] },
+    { "seat_id": 25, "bidder_key": "triplelift", "partner": "Triplelift", "shared": true, "ads_txt_domains": ["triplelift.com"] },
+    { "seat_id": 31, "bidder_key": "unruly", "partner": "Nexxen (Unruly)", "shared": true, "ads_txt_domains": ["video.unrulymedia.com"] },
+    { "seat_id": 71, "bidder_key": "rtbhouse", "partner": "RTB House", "shared": true, "ads_txt_domains": ["rtbhouse.com"] },
+    { "seat_id": 111, "bidder_key": "adkernel", "partner": "Madopi (Adkernel)", "shared": true, "ads_txt_domains": [] },
+    { "seat_id": 112, "bidder_key": "admatic", "partner": "Adtarget Teknoloji (Admatic)", "shared": true, "ads_txt_domains": [] },
+    { "seat_id": 114, "bidder_key": "freewheeltv", "partner": "Freewheel", "shared": true, "ads_txt_domains": ["freewheel.tv"] },
+    { "seat_id": 116, "bidder_key": "adform", "partner": "Adform", "shared": true, "ads_txt_domains": ["adform.com"] }
+  ],
+  "notes": [
+    "Partner seat IDs and bidder keys come from the Darogha UI export; the Adagio API returns 403 for /publishers/1959/seats with the available key, so live partner status cannot be confirmed via API.",
+    "ads_txt_domains lists the seller domains recorded in private-app/ads.txt for each partner; empty means no ads.txt line is present and the exact seller domain/seller ID must be copied from the Adagio dashboard (not guessed).",
+    "Whitelisting status is read only from the 'Pending Bidder Whitelisting' comments in private-app/ads.txt; confirm in the Adagio dashboard."
+  ]
+}
