@@ -1,0 +1,88 @@
+{
+ "schema": "pakeeza.zk-verification-receipt/v1",
+ "generated_at_utc": "2026-12-20T20:42:29Z",
+ "chain": {
+  "name": "ethereum-sepolia",
+  "chainId": 11155111
+ },
+ "circuit": {
+  "source": "quality_check.zok",
+  "source_sha256": "74a37d7cbef1f9436ea3f1998301f6998ed26b307876f6b11d7aea0c8df95dd5",
+  "source_text": "def main(private field actual_value, public field threshold) -> bool {\n    return actual_value <= threshold;\n}\n",
+  "description": "ZoKrates Groth16 BN128 circuit: main(private field actual_value, public field threshold) -> bool { return actual_value <= threshold; }",
+  "scheme": "g16",
+  "curve": "bn128"
+ },
+ "proof_artifact": {
+  "file": "zk/proof.json",
+  "sha256": "cfbe7d3b34f1dd6fd7358120232c0eb80bfe656a5b3c322012b7c22b769aee25",
+  "keccak256": "0xe232837f3c77ccd7cb1756cbb6b1ca25a9ad1e496b4d4100e4c36c5cff6af7a9",
+  "public_inputs": [
+   "0x000000000000000000000000000000000000000000000000000000000000000a",
+   "0x0000000000000000000000000000000000000000000000000000000000000001"
+  ],
+  "note": "Public inputs [10, 1] (decimal) represent threshold=10 and result=1 (actual_value <= 10) per proof.json; on-chain verifier returns true only for the matching proof/inputs."
+ },
+ "verifier_contract": {
+  "address": "0xe34f12a2fe169890a040df793abb196b74197d8a",
+  "artifact": "external_agent/artifacts/contracts/verifier.sol/Verifier.json",
+  "artifact_contract_name": "Verifier",
+  "bytecode_sha256": "e2ddb37e87a71c0cc1e83e594f12ad3e424216ca34cdb42ca4341a7b1b751dde",
+  "deployer": "0x20226680EC0747e9FbD295b1C4Faa967458EA6F3",
+  "deployment_transaction": {
+   "transactionHash": "0x0ad9b1151ff61e53b92948700c58ea4d4238a510d4d83e6ee1c35121889cb084",
+   "blockNumber": "0xbce182",
+   "status": "0x1",
+   "gasUsed": "0x5eb9bc",
+   "effectiveGasPrice": "0x30d53",
+   "contractAddress": "0xe34f12a2fe169890a040df793abb196b74197d8a"
+  }
+ },
+ "onchain_verification": {
+  "function": "verifyTx(((uint256,uint256),(uint256[2],uint256[2]),(uint256,uint256)),uint256[2]) returns (bool)",
+  "selector": "0x43cd76fc",
+  "method": "eth_call (view function; no state-changing tx required)",
+  "tests": [
+   {
+    "inputs": [
+     10,
+     1
+    ],
+    "expected": true,
+    "observed": true
+   },
+   {
+    "inputs": [
+     10,
+     0
+    ],
+    "expected": false,
+    "observed": false
+   },
+   {
+    "inputs": [
+     1,
+     1
+    ],
+    "expected": false,
+    "observed": false
+   }
+  ],
+  "proof_valid_on_deployed_verifier": true
+ },
+ "anchor": {
+  "token_id": 3,
+  "contract_address": "0x90d763Fcd493D45B0386e592e2d672800DC63364",
+  "contract_name": "Pakeeza Golden Layer (PGL)",
+  "merkle_root_field": "keccak256(exact bytes of zk/proof.json)",
+  "merkle_root": "0xe232837f3c77ccd7cb1756cbb6b1ca25a9ad1e496b4d4100e4c36c5cff6af7a9",
+  "token_cid": "pakeeza://zk-proof/g16/bn128/sha256/cfbe7d3b34f1dd6fd7358120232c0eb80bfe656a5b3c322012b7c22b769aee25",
+  "transaction": {
+   "transactionHash": "0x29172a5ce16003abb9a63f02591614055497d9c61df2d95d9f596cc225d810c0",
+   "blockNumber": "0xbce18d",
+   "status": "0x1",
+   "gasUsed": "0xc7643",
+   "effectiveGasPrice": "0x15"
+  }
+ }
+}

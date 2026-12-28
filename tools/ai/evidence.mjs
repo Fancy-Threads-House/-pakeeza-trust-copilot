@@ -7,6 +7,7 @@
  *   - Access checks and legacy-log conflict detection use only real events.
  *   - All answers are grounded in data/trust-events.json + prompts/system-prompt.md.
  */
+import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,6 +16,16 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = path.resolve(HERE, "../..");
 export const DATASET_PATH = path.join(REPO_ROOT, "data", "trust-events.json");
 export const SYSTEM_PROMPT_PATH = path.join(REPO_ROOT, "prompts", "system-prompt.md");
+export const WEB3_STATUS_PATH = path.join(REPO_ROOT, "data", "web3", "zk-status.json");
+
+/** Load the recorded Web3/ZK status synchronously for deterministic offline answers. */
+export function loadWeb3StatusSync() {
+  try {
+    return JSON.parse(readFileSync(WEB3_STATUS_PATH, "utf8"));
+  } catch {
+    return null;
+  }
+}
 
 export function isSynthetic(event) {
   return !!(event && (event.synthetic === true || event.evidence_class === "synthetic_scale_test"));
@@ -303,6 +314,60 @@ export function offlineAnswer(dataset, question) {
       out.push("- This is a **synthetic load-test event** (`synthetic: true`, `trust_anchor: false`): generated data only, not a recorded gateway log and not cryptographic evidence.");
     } else {
       out.push(`- Real evidence event; trust_anchor=${idMatch.trust_anchor}. Source: ${idMatch.source}.`);
+    }
+  }
+
+  // Web3 / ZK questions (Sepolia testnet only; mainnet NOT deployed/claimed).
+  const web3Q = /(web3|zero[- ]?knowledge|\bzk\b|zokrates|groth16|bn128|merkle|sepolia|mainnet|blockchain|smart contract|verifier|proof anchor|\bproof\b|\banchor\b)/i.test(ql);
+  if (web3Q) {
+    const status = loadWeb3StatusSync();
+    const summary = status?.summary;
+    if (!summary) {
+      out.push("**Web3/ZK artifacts are not in this evidence pack.** The Web3/ZK layer is stored under data/web3/ and is separate from the 20 real mTLS/receipt events.");
+    } else {
+      const offline = status.offline || {};
+      const live = status.live || {};
+      const offlinePassed = (offline.checks || []).filter((c) => c.ok).length;
+      const livePassed = (live.checks || []).filter((c) => c.ok).length;
+      const bundle = summary.ledger_bundle || {};
+      const verifier = summary.verifier || {};
+      const zkAnchor = summary.zk_anchor || {};
+      const ledgerAnchor = summary.ledger_anchor || {};
+      const att = summary.attestation || {};
+      const mainnetStatus = summary.mainnet || {};
+      out.push(
+        `**${summary.network || "ethereum-sepolia"} testnet only — mainnet NOT deployed and NOT claimed.** ` +
+        `Chain ID ${summary.chain_id || 11155111}; recorded offline checks ${offline.ok ? "passed" : "failed"} (${offlinePassed}/${(offline.checks || []).length}) ` +
+        `and build-time read-only live RPC checks ${live.ok ? "passed" : "unavailable/failed"} (${livePassed}/${(live.checks || []).length}) as of ${status.generated_at || "—"}.`
+      );
+      out.push(
+        `- ZK proof: ZoKrates Groth16 over BN128 (${summary.circuit?.source || "quality_check.zok"}). proof.json SHA-256 \`${summary.proof?.sha256}\`; Keccak-256 \`${summary.proof?.keccak256}\`. Public inputs [threshold, result] = [${(summary.proof?.public_inputs_decimal || []).join(", ")}].`
+      );
+      out.push(
+        `- Deployed verifier: \`${verifier.address}\` (deploy tx \`${verifier.deployment_tx}\`, block ${verifier.deployment_block}). Live/recorded read-only eth_call \`verifyTx\` tests (selector ${verifier.verification_selector}): [10,1] → true, [10,0] → false, [1,1] → false. The pairing check runs on-chain; the local/browser verifier encodes calldata and checks the RPC response.`
+      );
+      out.push(
+        `- ZK proof anchor: token #${zkAnchor.token_id} in Pakeeza Golden Layer (PGL) \`${zkAnchor.contract_address}\` via \`mintDataShard(bytes32,string)\` (selector 0x7cfd5cd5), tx \`${zkAnchor.transaction_hash}\` (block ${zkAnchor.block_number}).`
+      );
+      out.push(
+        `- Ledger bundle anchor: ${bundle.records} records (${Object.entries(bundle.record_roles || {}).map(([k, v]) => `${k} ${v}`).join(", ")}) in token #${ledgerAnchor.token_id}, tx \`${ledgerAnchor.transaction_hash}\` (block ${ledgerAnchor.block_number}). Bundle SHA-256 \`${ledgerAnchor.bundle_sha256}\`; recomputed sorted-pair Merkle root \`${bundle.computed_merkle_root}\` (every leaf keccak256(leaf_preimage) recomputed).`
+      );
+      out.push(
+        `- Attestation: ${att.scheme || "EIP-191 personal_sign"} by \`${att.signer}\`; message SHA-256 \`${att.message_sha256}\`; signature recovery was recorded and independently re-checked with Foundry \`cast wallet verify\` (signer ${att.signer}).`
+      );
+      out.push(
+        `- Mainnet status: deployed=${mainnetStatus.deployed === true}, claimed=${mainnetStatus.claimed === true}, mainnet transactions=${(mainnetStatus.transactions || []).length}. ` +
+          "No mainnet deployment transaction exists; the controlled signer had 0 native gas on checked mainnet chains; funded third-party wallets are not controlled and were not used. No TPM/HSM/KMS custody is claimed."
+      );
+      if (/(contract|solidity|hardened|certificate|mint|replay)/i.test(ql)) {
+        out.push(
+          "- Contracts: 18 Solidity sources in fancy-threads/contracts (solc 0.8.24) compiled locally with `forge build`. `PakeezaCertificateHardened.sol` gates `mintCertificate` with `IZKVerifier.verifyTx(proof, input)` and `usedProofs` replay protection; `verifier.sol` is the Groth16 BN128 pairing verifier. Sources compiled locally; this is not an independent security audit."
+        );
+      }
+      if (/(not claimed|honest|mainnet|limit)/i.test(ql)) {
+        out.push("- What is NOT claimed: no mainnet deployment or mainnet anchor; no funded controllable mainnet signer; no TPM/HSM/KMS custody; no independent audit; no production/value-bearing use. Sepolia is a testnet.");
+      }
+      return out.join("\n");
     }
   }
 

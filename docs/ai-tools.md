@@ -18,6 +18,7 @@ client can query the live evidence pack instead of guessing.
 | `pakeeza_get_event` | Full stored event by id (e.g. `gateway-receipt-20261224`, `mtls-09`, `synthetic-mtls-000001`) |
 | `pakeeza_check_access` | Deterministic device → route scope check + real legacy-log conflict detection (synthetic excluded) |
 | `pakeeza_verify_evidence` | Recompute the SHA-256 policy-ledger chain, policy-to-ledger binding and derived real-evidence chain via `tools/evidence_chain.mjs` |
+| `pakeeza_verify_web3_zk` | Verify the Sepolia testnet Web3/ZK artifacts in `data/web3/` via `tools/web3_zk.mjs`: 21 offline checks (circuit/proof/bundle/attestation hashes, 85-leaf Merkle root, Sepolia-only chain consistency, mainnet NOT deployed/claimed). Optional `{ "live": true }` adds 11 read-only Sepolia RPC checks (`eth_call verifyTx`, verifier code, receipts, anchor calldata). Never signs or sends transactions. |
 
 Already wired for common clients:
 
@@ -55,6 +56,12 @@ Provider selection (first live match; keys stay in the Node process):
 | Gemini API | `GEMINI_API_KEY`, optional `GEMINI_MODEL` (default `gemini-2.5-flash`) |
 | OpenAI-compatible (OpenAI, Groq, OpenRouter, local vLLM, …) | `OPENAI_API_KEY` or `AI_API_KEY`; optional `AI_BASE_URL` / `OPENAI_BASE_URL`, `AI_MODEL` / `OPENAI_MODEL` |
 | Offline local analyst | no key, or `--offline`, or automatic fallback if live providers fail |
+
+The offline analyst also answers Web3/ZK questions from `data/web3/zk-status.json`
+(Sepolia testnet only; mainnet NOT deployed/claimed), and the MCP server exposes
+**6 tools** in total. CLI: `node tools/web3_zk.mjs --check` (offline),
+`--live`, `--write` (regenerate `zk-status.json`); `npm run web3:check` /
+`web3:live` / `web3:status`.
 
 Live providers run through **`tools/ai/federation.mjs`**, one provider-agnostic
 inference surface shared by the CLI and `server.mjs`:

@@ -12,6 +12,7 @@
  *   - pakeeza_get_event
  *   - pakeeza_check_access
  *   - pakeeza_verify_evidence
+ *   - pakeeza_verify_web3_zk
  *
  * Synthetic scale-test events are readable (scope="synthetic") but clearly
  * tagged and never treated as real evidence; the default search scope is real.
@@ -26,6 +27,7 @@ import {
   searchEvents,
 } from "../tools/ai/evidence.mjs";
 import { verifyPack } from "../tools/evidence_chain.mjs";
+import { verifyWeb3 } from "../tools/web3_zk.mjs";
 
 const SERVER_INFO = { name: "pakeeza-evidence", version: "1.0.0" };
 const SUPPORTED_PROTOCOLS = ["2025-06-18", "2025-03-26", "2024-11-05"];
@@ -93,6 +95,19 @@ const TOOLS = [
       "Recompute the SHA-256 hash-chained policy ledger, verify the policy bundle metadata binding to its ledger anchor, and verify the derived real-evidence chain manifest (data/evidence-chain.json) over the 20 real events. Synthetic load-test events are excluded. This is a local tamper-evidence chain, not a blockchain or mainnet anchor; Ed25519 signatures are checked at dataset build time.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
   },
+  {
+    name: "pakeeza_verify_web3_zk",
+    title: "Verify Pakeeza Web3/ZK testnet proofs",
+    description:
+      "Verify the Ethereum Sepolia testnet Web3/ZK artifacts in data/web3: ZoKrates Groth16 BN128 circuit/proof hashes, 85-record ledger proof bundle (every leaf + recomputed sorted-pair Merkle root), EIP-191 attestation message binding, Sepolia deploy/anchor receipts, and the explicit mainnet NOT deployed/NOT claimed status. By default this runs deterministic offline checks only; set live=true to also perform read-only Sepolia JSON-RPC checks (chainId 11155111, verifier runtime code, verifyTx eth_call [10,1]=true / [10,0]=false / [1,1]=false, deployment + anchor transaction receipts, anchor calldata roots). Read-only: never signs or sends transactions. No mainnet deployment or TPM/HSM custody is claimed.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        live: { type: "boolean", default: false, description: "Also run read-only Sepolia JSON-RPC checks (default false: offline checks only)." },
+      },
+      additionalProperties: false,
+    },
+  },
 ];
 
 function send(message) {
@@ -143,6 +158,8 @@ function runTool(name, args = {}) {
     }
     case "pakeeza_verify_evidence":
       return verifyPack().then((report) => toolResult(report, !report.ok));
+    case "pakeeza_verify_web3_zk":
+      return verifyWeb3({ live: args.live === true }).then((report) => toolResult(report, !report.ok));
     default:
       return null;
   }
@@ -158,7 +175,7 @@ async function handleRequest(msg) {
       capabilities: { tools: { listChanged: false } },
       serverInfo: SERVER_INFO,
       instructions:
-        "Pakeeza Trust Copilot evidence server. The pack has 20 real evidence events plus synthetic scale-test events (synthetic=true, load-test only). Use scope='real' (default) for grounded answers; never cite synthetic events as proof. Never claim MDM enrollment, TPM/HSM custody or mainnet anchoring. Access checks are deterministic scope checks, not live TLS handshakes.",
+        "Pakeeza Trust Copilot evidence server. The pack has 20 real evidence events plus synthetic scale-test events (synthetic=true, load-test only). Use scope='real' (default) for grounded answers; never cite synthetic events as proof. Never claim MDM enrollment, TPM/HSM custody or mainnet anchoring. Access checks are deterministic scope checks, not live TLS handshakes. Web3/ZK artifacts are Ethereum Sepolia testnet only (chainId 11155111): use pakeeza_verify_web3_zk; mainnet is NOT deployed or claimed.",
     });
   }
   if (method === "ping") return ok(id, {});

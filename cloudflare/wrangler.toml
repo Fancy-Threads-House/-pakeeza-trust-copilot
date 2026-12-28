@@ -1,0 +1,19 @@
+name = "pakeeza-web3-zk-edge"
+main = "worker.mjs"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+# STATUS: NOT DEPLOYED. There is no Cloudflare API token, account ID, zone or
+# DNS record configured for pakeeza.io / fancythreadshouse.com in this
+# environment. Deploy only after `wrangler login` (or CLOUDFLARE_API_TOKEN +
+# CLOUDFLARE_ACCOUNT_ID are set) and after reviewing the route you attach.
+
+[vars]
+ORIGIN = "https://the-lord-sea.web.app"
+RPC_URL = "https://sepolia.gateway.tenderly.co"
+RPC_TIMEOUT_MS = "10000"
+
+# Optional: attach to a zone you control, for example:
+# routes = [
+#   { pattern = "pakeeza.example/api/web3/*", zone_name = "pakeeza.example" }
+# ]

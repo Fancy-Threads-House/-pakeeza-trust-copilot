@@ -149,7 +149,9 @@ app/ (PWA, hosted) ──► Firebase AI Logic + App Check (browser Gemini, one-
      │                      └── /api/verify ──► tools/evidence_chain.mjs
      └── /data/evidence-chain.json (static panel)
 
-mcp/server.mjs ──► evidence.mjs + evidence_chain.mjs   (5 tools, stdio)
+mcp/server.mjs ──► evidence.mjs + evidence_chain.mjs + web3_zk.mjs   (6 tools, stdio)
+data/web3/* ──► tools/web3_zk.mjs / app/web3-zk.js ──► Sepolia testnet verifier + PGL anchors (read-only; mainnet NOT deployed/claimed)
+             └─► cloudflare/worker.mjs (edge mirror; NOT deployed)
 tools/ai/ask.mjs ──► federation.mjs                    (CLI)
 GitHub Actions ──► validation, chain check, build, MCP/CLI smoke tests, optional AI triage/digest
 ```

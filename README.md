@@ -10,7 +10,7 @@ Built for **Cloud DevFest 2026 – Buildathon (Islamabad)** as a solo entry.
 
 **Public repo:** <https://github.com/Fancy-Threads-House/-pakeeza-trust-copilot>
 
-> **Status (27 Dec 2026):** the live app at <https://the-lord-sea.web.app/> (root path, no prototype prefix) serves the scaled **10,000-event** pack (20 real evidence events + 9,980 clearly-labelled synthetic load-test events) with pagination, scope filters, search, the evidence-chain panel, deterministic local analyst and **Firebase integration**: browser Gemini via **Firebase AI Logic + App Check** (reCAPTCHA Enterprise, one-time tokens, no Gemini API key in the client) plus a read-only **Firestore** status snapshot (`pakeeza_copilot/public_status`) published from `gcloud` admin. The repo adds a provider-agnostic **AI federation** (`Gemini → OpenAI-compatible → deterministic offline`, with timeout/retry/circuit breaker), an **offline evidence verifier** and SHA-256 **evidence chain** over the 20 real events, an MCP evidence server, and GitHub AI workflows. The **AI Studio Build step (public app), Play private-app upload and official submission still need the participant's own Google login/browser** — see [`docs/submission.md`](docs/submission.md), [`docs/firebase.md`](docs/firebase.md), [`docs/ai-tools.md`](docs/ai-tools.md) and [`docs/architecture.md`](docs/architecture.md).
+> **Status (28 Dec 2026):** the live app at <https://the-lord-sea.web.app/> (root path, no prototype prefix) serves the scaled **10,000-event** pack (20 real evidence events + 9,980 clearly-labelled synthetic load-test events) with pagination, scope filters, search, the evidence-chain panel, deterministic local analyst, **Firebase integration** (browser Gemini via **Firebase AI Logic + App Check** — reCAPTCHA Enterprise, one-time tokens, no Gemini API key in the client — plus a read-only **Firestore** status snapshot `pakeeza_copilot/public_status` published from `gcloud` admin), and a **Web3 & ZK** tab for real **Ethereum Sepolia testnet** artifacts (ZoKrates Groth16 BN128 proof + deployed verifier, 85-record ledger Merkle bundle anchored as PGL token #2 and proof digest as token #3, offline browser recomputation and read-only live Sepolia checks). **Mainnet is NOT deployed and NOT claimed.** The repo adds a provider-agnostic **AI federation** (`Gemini → OpenAI-compatible → deterministic offline`, with timeout/retry/circuit breaker), an **offline evidence verifier** and SHA-256 **evidence chain** over the 20 real events, an MCP evidence server (6 tools), and GitHub AI workflows. The **AI Studio Build step (public app), Play private-app upload and official submission still need the participant's own Google login/browser** — see [`docs/submission.md`](docs/submission.md), [`docs/firebase.md`](docs/firebase.md), [`docs/web3-zk.md`](docs/web3-zk.md), [`docs/ai-tools.md`](docs/ai-tools.md) and [`docs/architecture.md`](docs/architecture.md).
 
 ---
 
@@ -20,6 +20,7 @@ Built for **Cloud DevFest 2026 – Buildathon (Islamabad)** as a solo entry.
 |---|---|
 | **Trust Timeline** | Browse the 10,000-event pack with scope chips (**All events 10,000 · Real evidence 20 · Synthetic scale test 9,980**), decision/type filters, live search and 50-per-page pagination. Inspect per-type evidence fields, raw JSON, honesty notes and scope conflicts. Synthetic events are visibly badged and explained as load-test data only. Ask Trust Copilot about any event in English or Urdu. |
 | **Access Check** | Deterministically simulate an authorization check from the signed policy bundle v2 + the gateway route dependency map: device + route → `ALLOWED` / `DENIED` with the exact missing scope. Flags historical logs that conflict with current policy. Ask Copilot to explain the verdict. |
+| **Web3 & ZK** | Separate **Ethereum Sepolia testnet** layer: ZoKrates Groth16 BN128 circuit + proof, deployed verifier `0xe34f…7d8a`, 85-record ledger proof bundle and its sorted-pair Merkle root, PGL token anchors #2/#3, EIP-191 attestation, and local `forge build` of 18 Solidity sources. The browser recomputes SHA-256/Keccak-256/Merkle root offline (no network) and can run **read-only** live Sepolia checks (`eth_call verifyTx` [10,1]→true / [10,0]→false / [1,1]→false, verifier code, receipts, anchor calldata) — no wallet, no signing. Clearly labels **mainnet NOT deployed / NOT claimed**. |
 | **Evidence & Limits** | See the devices, certificate fingerprints, Ed25519 policy verification, hash-chained ledger anchors, the mathematical evidence-chain panel (root/tip/dataset SHA-256 over the 20 real events), the **Firebase & Google Cloud integration** panel (App Check/AI Logic readiness + read-only Firestore snapshot), provenance, what is **real**, what is **NOT claimed**, and context signals that are not trust anchors. |
 
 ### Three demo moments
@@ -27,6 +28,7 @@ Built for **Cloud DevFest 2026 – Buildathon (Islamabad)** as a solo entry.
 1. **Cryptographic proof:** select the `identity.status` gateway receipt — mTLS client identity, Ed25519 signed policy bundle v2, ledger anchor entry 2, and the per-action signature all verify; the receipt explicitly does **not** claim MDM enrollment, TPM/HSM custody, or a mainnet anchor.
 2. **Honest anomaly:** `saddar-device-01` has a 21 Dec 2026 `GET /fleet/summary` handshake log marked verified, but it predates policy bundle v2. Under current policy it lacks `fleet:read`, so the same request is **DENIED** now.
 3. **Grounded explanation:** `penguin-test-client` was denied on `GET /`; the log does not record why, and Copilot says the exact failure reason is not in the evidence pack rather than guessing.
+4. **Testnet Web3/ZK:** open **Web3 & ZK** → offline recomputation passes in the browser (circuit/proof/bundle SHA-256, proof Keccak-256, 85-leaf Merkle root, mainnet `deployed=false/claimed=false`) → **Verify live on Sepolia (read-only)** returns `verifyTx([10,1]) → true`, `[10,0] → false`, `[1,1] → false` from the deployed verifier — and the tab still states no mainnet deployment, no hardware custody and no audit.
 
 ---
 
@@ -51,6 +53,7 @@ GEMINI_API_KEY='your-key' node server.mjs
 - **AI federation:** `POST /api/explain` tries configured live providers in order (Gemini, then any OpenAI-compatible endpoint) with per-call timeout, bounded retries and a circuit breaker. With `GEMINI_API_KEY` it calls Gemini (`gemini-2.5-flash` by default) with the strict system prompt in [`prompts/system-prompt.md`](prompts/system-prompt.md) and only the selected event/access context. If no provider is configured or all fail, it falls back to the deterministic local analyst and labels the route honestly.
 - **Health:** `GET /api/health` reports `{ ok, mode: "federation" | "local-fallback", model, federation }` without secrets.
 - **Offline verifier:** `GET /api/verify` recomputes the policy-ledger chain, policy-to-ledger binding and derived real-evidence chain; returns HTTP 500 if any check fails.
+- **Web3/ZK verifier:** `GET /api/web3/verify` runs offline artifact checks (Sepolia testnet only); `?live=1` adds read-only Sepolia JSON-RPC checks. `/api/health` includes a `web3` summary (`mainnet_deployed=false`, `mainnet_claimed=false`). CLI: `npm run web3:check` (offline), `npm run web3:live`, `npm run web3:status` (regenerate `data/web3/zk-status.json`).
 - **Static hosting (Firebase AI Logic):** the same `app/` loads on Firebase Hosting at `/`. In the browser it initializes **App Check** (reCAPTCHA Enterprise) + **Firebase AI Logic** (`gemini-3.5-flash-lite`, limited-use App Check tokens, no Gemini API key in the client) and reads a read-only Firestore status snapshot; if live AI is unavailable it falls back to the deterministic local analyst. `/api/*` is only available from the local Node server or an AI Studio backend. Details: [`docs/firebase.md`](docs/firebase.md).
 
 Useful checks / rebuilds:
@@ -99,7 +102,7 @@ Verification results computed at build time (`data/trust-events.json` generated 
 
 - **No** ChromeOS/Chrome enterprise enrollment or MDM as a trust anchor (`mdm_managed_claim: false`, `unmanaged_by_design`).
 - **No** TPM, HSM, KMS or hardware-backed key custody (`hardware_backed_claim: false`). GhostLane's `hardware_type: HARDWARE_ENCLAVE` is a self-reported local signer label.
-- **No** mainnet / on-chain transaction or anchor (`mainnet_anchor_claimed: false`). The policy ledger is a local hash chain.
+- **No** mainnet / on-chain transaction or anchor (`mainnet_anchor_claimed: false`). The policy ledger is a local hash chain. The separate **Web3 & ZK** layer has real **Ethereum Sepolia testnet** transactions only (verifier deployment, PGL token anchors #2 and #3); mainnet is **not** deployed and **not** claimed, the controlled signer had 0 native gas on checked mainnet chains, and no TPM/HSM/KMS custody or independent audit is claimed. See [`docs/web3-zk.md`](docs/web3-zk.md).
 - **No** claim that legacy mTLS handshake log lines contain per-request action signatures.
 - **No** claim that synthetic scale-test events are recorded gateway logs, verified handshakes or cryptographic proof. They are generated load-test data only; scope filters and stats keep the 20 real events separate.
 - Chrome Reporting extension/navigation events and DePIN node status are **context only**, not trust anchors and not authorization proofs.
@@ -120,23 +123,26 @@ pakeeza-trust-copilot/
 │   ├── build_dataset.py          # verifies real artifacts → generated dataset
 │   ├── scale_events.py           # deterministic synthetic scale-test generator (9,980 events)
 │   ├── trust-events.json         # generated evidence pack (10,000 events: 20 real + 9,980 synthetic, 4 devices)
-│   └── evidence-chain.json       # derived SHA-256 chain over the 20 real events, linked to ledger tip
+│   ├── evidence-chain.json       # derived SHA-256 chain over the 20 real events, linked to ledger tip
+│   └── web3/                     # Sepolia testnet artifacts: quality_check.zok, proof.json, ledger proof bundle (85 records), receipts, manifest, zk-status.json, mainnet-status.json
 ├── app/
 │   ├── index.html                # installable PWA shell at /
 │   ├── styles.css
-│   ├── app.js                    # timeline (scope chips, search, 50/page), access simulator, local analyst, Firebase AI/App Check, chain panel
+│   ├── app.js                    # timeline (scope chips, search, 50/page), access simulator, Web3/ZK tab, local analyst, Firebase AI/App Check, chain panel
+│   ├── web3-zk.js                # zero-dep Keccak-256, sorted-pair Merkle verification, verifyTx calldata encode/decode (browser + Node + Worker)
 │   ├── firebase-config.js        # public Firebase web config (not secrets; API key is referrer/API-target restricted)
 │   ├── sw.js / manifest.webmanifest / icons/
-├── server.mjs                    # zero-dependency static server + /api/explain (AI federation) + /api/verify
+├── server.mjs                    # zero-dependency static server + /api/explain (AI federation) + /api/verify + /api/web3/verify
 ├── prompts/
 │   ├── system-prompt.md          # strict grounded system instruction for Gemini
 │   ├── ai-studio-prompt-spec.md  # build spec template (includes client-side scale generator)
 │   └── ai-studio-build-prompt.md # generated, copy-paste-ready AI Studio Build prompt
-├── mcp/server.mjs                # MCP stdio evidence server (stats, search, get, access check, verify)
+├── mcp/server.mjs                # MCP stdio evidence server (stats, search, get, access check, verify evidence, verify Web3/ZK)
 ├── tools/
 │   ├── evidence_chain.mjs        # canonical JSON, SHA-256 ledger/policy/chain verification (zero deps)
 │   ├── build_chain.mjs           # build/check data/evidence-chain.json
 │   ├── verify.mjs                # offline verifier utility (exit 0/1, --json)
+│   ├── web3_zk.mjs               # Web3/ZK verifier CLI: 21 offline checks + optional 11 live read-only Sepolia checks
 │   ├── build_prompt.py           # embeds 20 real events + scale metadata into the spec
 │   ├── build_hosting.py          # assembles private-app/hosting/ for Firebase Hosting
 │   ├── firebase_sync.py          # publishes the read-only Firestore public_status snapshot via gcloud admin
@@ -151,11 +157,13 @@ pakeeza-trust-copilot/
 │   ├── assetlinks.json           # Digital Asset Links (upload key fingerprint live)
 │   ├── ads.txt                   # preserved existing site ads.txt
 │   └── twa/                      # Android TWA project (package com.fancythreadshouse.pakeezatrustcopilot)
+├── cloudflare/                   # read-only edge verifier Worker (worker.mjs, wrangler.toml) — prepared, NOT deployed
 ├── firebase.json / .firebaserc   # Firebase Hosting + Firestore rules config for the-lord-sea
 ├── firebase/firestore.rules      # public read-only pakeeza_copilot namespace; other collections restricted
 ├── docs/
 │   ├── architecture.md           # faceless utility, AI federation, mathematical evidence chain + limits
-│   ├── firebase.md               # Firebase/gcloud integration: App Check, AI Logic, Firestore snapshot, verification + limits
+│   ├── firebase.md               # Firebase/gcloud integration: App Check, AI Logic, Firestore snapshot, GTM, verification + limits
+│   ├── web3-zk.md                # Sepolia testnet Web3/ZK layer: artifacts, deployed verifier/anchors, checks, limits, Cloudflare status
 │   ├── research-alignment.md     # curated agentic-systems papers + synced OpenAIRE/DOI paper mapped to current state
 │   ├── ai-tools.md               # MCP, CLI, federation, verifier, Actions, Copilot
 │   ├── demo-script.md            # ~3 minute video/shooting script and checklist
@@ -174,7 +182,8 @@ The app is deployed as an installable PWA at **<https://the-lord-sea.web.app/>**
 Digital Asset Links at `/.well-known/assetlinks.json`. Legacy `/prototype` and
 `/prototype/**` URLs permanently redirect to `/`. Hosting serves the static UI with the
 scaled timeline (scope chips, filters, search, 50/page pagination), the chain manifest
-panel and deterministic local analyst fallback. Browser answers use **Firebase AI Logic**
+panel, deterministic local analyst fallback, and the **Web3 & ZK** tab (artifacts at
+`/data/web3/*` and `/web3-zk.js`, service worker cache `pakeeza-trust-copilot-v7`). Browser answers use **Firebase AI Logic**
 (Gemini Developer API, model `gemini-3.5-flash-lite`) protected by **App Check**
 (reCAPTCHA Enterprise, limited-use tokens) — no Gemini API key ships in the client — and
 the Evidence & Limits panel reads a read-only **Firestore** snapshot published by
@@ -194,7 +203,7 @@ See [`docs/ai-tools.md`](docs/ai-tools.md) for setup and verification details.
 
 - **MCP evidence server** (`mcp/server.mjs`, zero dependencies, stdio JSON-RPC): tools
   `pakeeza_dataset_stats`, `pakeeza_search_events`, `pakeeza_get_event`,
-  `pakeeza_check_access`, `pakeeza_verify_evidence`. Configured for Claude Code (`.mcp.json`),
+  `pakeeza_check_access`, `pakeeza_verify_evidence`, `pakeeza_verify_web3_zk`. Configured for Claude Code (`.mcp.json`),
   Cursor (`.cursor/mcp.json`), VS Code / Copilot agent mode (`.vscode/mcp.json`) and
   Gemini CLI (`.gemini/settings.json`).
 - **Grounded CLI + AI federation** (`tools/ai/ask.mjs`, `tools/ai/federation.mjs`):
@@ -261,12 +270,16 @@ Full checklist, copy-paste description text and public GitHub instructions: [`do
 
 ## Verification summary
 
-- `npm run check` (Node syntax for server, PWA, service worker, MCP and AI scripts) passes.
+- `npm run check` (Node syntax for server, PWA, `web3-zk.js`, service worker, MCP, AI scripts, Web3 CLI and Cloudflare Worker) passes.
 - `python3 tools/validate_dataset.py` passes: 10,000 events = 20 real (16 verified, 1 denied, 3 warnings) + 9,980 synthetic (6,178 simulated verified, 3,802 simulated denied), all metrics and honesty tags consistent.
-- MCP smoke test passes for all 4 tools; `pakeeza_check_access` returns `saddar-device-01 → GET /fleet/summary` = DENIED with 1 real historical conflict, `penguin-sovereign-01 → GET /fleet/summary` = ALLOWED (synthetic events excluded from conflicts).
+- MCP smoke test passes for all 6 tools; `pakeeza_check_access` returns `saddar-device-01 → GET /fleet/summary` = DENIED with 1 real historical conflict, `penguin-sovereign-01 → GET /fleet/summary` = ALLOWED (synthetic events excluded from conflicts).
 - `node tools/ai/ask.mjs --offline "..."` returns grounded answers; `github-assist.mjs` exits cleanly with a notice when no AI secret is configured.
 - `node tools/verify.mjs` passes: 2-entry SHA-256 policy ledger, policy-to-ledger binding and derived chain over 20 real events (9,980 synthetic excluded) all recompute; `node tools/build_chain.mjs --check` confirms the manifest is in sync.
-- MCP now exposes 5 tools including `pakeeza_verify_evidence`; `pakeeza_check_access` returns `saddar-device-01 → GET /fleet/summary` = DENIED with 1 real historical conflict.
+- MCP now exposes 6 tools including `pakeeza_verify_evidence` and `pakeeza_verify_web3_zk`; `pakeeza_check_access` returns `saddar-device-01 → GET /fleet/summary` = DENIED with 1 real historical conflict.
+- Web3/ZK verifier (`node tools/web3_zk.mjs --check`, offline): **21/21 checks pass** — circuit/proof/bundle SHA-256, proof Keccak-256, public inputs `[10,1]`, all 85 bundle leaves recomputed to Merkle root `0xb7c79fe9…67f406`, attestation message SHA-256, Sepolia-only chain consistency, `mainnet_deployed=false` / `mainnet_claimed=false` / 0 mainnet transactions, no private key material. Live read-only Sepolia checks (recorded `2026-12-28T01:42:34Z`): **11/11 pass** — chainId 11155111, verifier runtime 3,880 bytes with selector `0x43cd76fc`, `verifyTx([10,1])→true`, `[10,0]→false`, `[1,1]→false`, deploy + anchor receipts `0x1` with ERC-721 `Transfer` to the signer, anchor tx inputs carry root + CID, signer balance read (`0.018686 ETH`).
+- Browser test (headless Chrome, 2026-12-28, local Node server **and** hosted `https://the-lord-sea.web.app/`): Web3 & ZK tab renders; offline recomputation **14/14** in-browser checks pass (plus 21 recorded offline + 11 recorded live check rows displayed); clicking **Verify live on Sepolia (read-only)** returns **11/11** checks passed (local server `/api/web3/verify?live=1` locally; direct `sepolia.gateway.tenderly.co` JSON-RPC on the static hosted site); the Web3 copilot answers "Is this on mainnet?" with `chainId 11155111 — mainnet NOT deployed and NOT claimed` via the local analyst fallback (Firebase AI Logic unavailable in the headless session); no uncaught exceptions. The Firestore SDK logged a headless offline-mode warning (no App Check token in headless); the published snapshot was verified separately via admin REST (`65` fields, `web3_*` values present).
+- Hosted Web3/ZK live check after deploy (2026-12-28): `/`, `/sw.js` (`pakeeza-trust-copilot-v7`), `/web3-zk.js` and all 8 `/data/web3/*` files return HTTP 200 and match local SHA-256; `/prototype` still `301 → /`; `pakeeza_copilot/public_status` published with 65 fields (`web3_mainnet_deployed=false`, `web3_mainnet_claimed=false`, offline 21/21, live 11/11) and read back with the gcloud admin token; unauthenticated Firestore REST read without App Check returns `403` as enforced.
+- Cloudflare Worker (`cloudflare/worker.mjs`) tested locally in Node against the local server: offline 10/10 checks and live 11/11 checks pass; **not deployed** (no Cloudflare credentials, zone or DNS record available). `wrangler` is not installed here.
 - `/api/health` reports `local-fallback` without keys and the local Node server serves the app at `/`; `/api/verify` returns the verifier report; old `/prototype/` requests 301 to `/`.
 - The public web app at `/` was exercised via the Node VM harness (24 checks: boot, 10,000-event / 50-per-page pagination, scope chips, synthetic detail, search, filters, chain panel, Access Check with 1 real legacy conflict, `/api/explain` fallback answer) — 24/24 pass.
 - Hosted live checks on `https://the-lord-sea.web.app/`: `/`, `/app.js`, `/styles.css`, `/sw.js`, `/manifest.webmanifest`, `/data/evidence-chain.json`, `/.well-known/assetlinks.json`, `/ads.txt` SHA-256 match local files; `/data/trust-events.json` downloads to the exact local SHA-256 (`d954d10a…`) with 10,000 events; `/prototype`, `/prototype/`, `/prototype/app.js` return `301 → /`; root manifest is `id=/`, `start_url=/`, `scope=/`; security headers present.

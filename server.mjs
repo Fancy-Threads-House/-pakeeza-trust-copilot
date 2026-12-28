@@ -7,7 +7,8 @@
  *   /data/trust-events.json the 10,000-event evidence pack
  *   /api/explain            POST {question, context} -> federated AI answer (Gemini -> OpenAI-compatible -> offline analyst)
  *   /api/verify             GET -> offline evidence-chain + policy-ledger verification report
- *   /api/health             GET -> live federation/fallback status (no secrets)
+ *   /api/web3/verify        GET -> Web3/ZK artifact verification (offline; ?live=1 adds read-only Sepolia RPC)
+ *   /api/health             GET -> live federation/fallback + Web3/ZK status (no secrets)
  *
  * Run:
  *   GEMINI_API_KEY=... node server.mjs
@@ -24,6 +25,7 @@ import { fileURLToPath } from "node:url";
 import { createFederation } from "./tools/ai/federation.mjs";
 import { loadDataset } from "./tools/ai/evidence.mjs";
 import { verifyPack } from "./tools/evidence_chain.mjs";
+import { verifyWeb3, loadWeb3Files, SEPOLIA_RPC_URL } from "./tools/web3_zk.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const APP_DIR = path.join(__dirname, "app");
@@ -56,11 +58,20 @@ const ROUTES = new Map([
   ["/index.html", path.join(APP_DIR, "index.html")],
   ["/app.js", path.join(APP_DIR, "app.js")],
   ["/firebase-config.js", path.join(APP_DIR, "firebase-config.js")],
+  ["/web3-zk.js", path.join(APP_DIR, "web3-zk.js")],
   ["/styles.css", path.join(APP_DIR, "styles.css")],
   ["/sw.js", path.join(APP_DIR, "sw.js")],
   ["/manifest.webmanifest", path.join(APP_DIR, "manifest.webmanifest")],
   ["/data/trust-events.json", path.join(__dirname, "data", "trust-events.json")],
   ["/data/evidence-chain.json", path.join(__dirname, "data", "evidence-chain.json")],
+  ["/data/web3/zk-status.json", path.join(__dirname, "data", "web3", "zk-status.json")],
+  ["/data/web3/proof.json", path.join(__dirname, "data", "web3", "proof.json")],
+  ["/data/web3/pakeeza-ledger-proof-bundle.json", path.join(__dirname, "data", "web3", "pakeeza-ledger-proof-bundle.json")],
+  ["/data/web3/zk-verification.json", path.join(__dirname, "data", "web3", "zk-verification.json")],
+  ["/data/web3/anchor-receipt.json", path.join(__dirname, "data", "web3", "anchor-receipt.json")],
+  ["/data/web3/deployment-manifest.json", path.join(__dirname, "data", "web3", "deployment-manifest.json")],
+  ["/data/web3/mainnet-status.json", path.join(__dirname, "data", "web3", "mainnet-status.json")],
+  ["/data/web3/quality_check.zok", path.join(__dirname, "data", "web3", "quality_check.zok")],
   ["/.well-known/assetlinks.json", path.join(__dirname, "private-app", "assetlinks.json")],
   ["/ads.txt", path.join(__dirname, "private-app", "ads.txt")],
 ]);
@@ -70,6 +81,29 @@ let datasetPromise = null;
 function getDataset() {
   if (!datasetPromise) datasetPromise = loadDataset();
   return datasetPromise;
+}
+
+let web3HealthPromise = null;
+function getWeb3Health() {
+  if (!web3HealthPromise) {
+    web3HealthPromise = loadWeb3Files()
+      .then((files) => {
+        const summary = files.mainnetStatus || {};
+        const verified = files.zkVerification?.onchain_verification?.proof_valid_on_deployed_verifier === true;
+        return {
+          network: "ethereum-sepolia",
+          chain_id: summary.testnet?.chain_id || 11155111,
+          mainnet_deployed: summary.mainnet_deployed === true,
+          mainnet_claimed: summary.mainnet_claimed === true,
+          recorded_verifier_verified: verified,
+          verifier_address: files.zkVerification?.verifier_contract?.address || null,
+          ledger_anchor_token_id: files.anchorReceipt?.token_id ?? null,
+          zk_anchor_token_id: files.zkVerification?.anchor?.token_id ?? null,
+        };
+      })
+      .catch((err) => ({ error: String(err?.message || err) }));
+  }
+  return web3HealthPromise;
 }
 
 function sendJson(res, status, obj) {
@@ -110,12 +144,25 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === "GET" && (url.pathname === "/healthz" || url.pathname === "/api/health")) {
       const status = federation.status();
+      const web3 = await getWeb3Health();
       return sendJson(res, 200, {
         ok: true,
         mode: status.live ? "federation" : "local-fallback",
         model: "pakeeza-ai-federation",
         federation: status,
+        web3,
       });
+    }
+
+    if (req.method === "GET" && url.pathname === "/api/web3/verify") {
+      const live = ["1", "true", "yes"].includes(String(url.searchParams.get("live") || "").toLowerCase());
+      const result = await verifyWeb3({
+        live,
+        rpcUrl: process.env.SEPOLIA_RPC_URL || SEPOLIA_RPC_URL,
+        timeoutMs: 12000,
+      });
+      const ok = result.offline?.ok === true && (!live || result.live?.ok === true);
+      return sendJson(res, ok ? 200 : live && result.offline?.ok ? 503 : 500, { ...result, ok });
     }
 
     if (req.method === "GET" && url.pathname === "/api/verify") {

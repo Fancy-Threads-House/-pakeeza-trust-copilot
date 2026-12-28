@@ -1,0 +1,43 @@
+{
+ "anchored_at_utc": "2026-12-20T20:32:10Z",
+ "chain": {
+  "name": "ethereum-sepolia",
+  "chainId": 11155111
+ },
+ "contract": {
+  "address": "0x90d763Fcd493D45B0386e592e2d672800DC63364",
+  "name": "Pakeeza Golden Layer (PGL)",
+  "network": "ethereum-sepolia"
+ },
+ "function": "mintDataShard(bytes32,string)",
+ "transaction": {
+  "transactionHash": "0x20a2aee4ecb97bf5dba70b51eb24ecb7658c46e77e11d10ce25a0677faf15926",
+  "blockNumber": "0xbce16d",
+  "blockHash": "0x7c20afd476b797ba72e15369f71dca1b0992c9b79ec198e162a8f64f98d77a8a",
+  "status": "0x1",
+  "from": "0x20226680ec0747e9fbd295b1c4faa967458ea6f3",
+  "to": "0x90d763fcd493d45b0386e592e2d672800dc63364",
+  "gasUsed": "0xc762b",
+  "effectiveGasPrice": "0x30d54"
+ },
+ "token_id": 2,
+ "merkle_root": "0xb7c79fe910d20bb39cb98ff5acd76d2b5623cab9ac5376724ec1df38fd567406",
+ "token_cid": "pakeeza://ledger-proof/v1/sha256/78e1ccbdfa282c2425ec89576f08ab9877d6ea094a25509fab72f68411019689",
+ "bundle_sha256": "78e1ccbdfa282c2425ec89576f08ab9877d6ea094a25509fab72f68411019689",
+ "onchain_verification": {
+  "verifyData_true": 85,
+  "total_records": 85,
+  "ui_six_verified": 18,
+  "ui_six_total": 18
+ },
+ "attestation": {
+  "scheme": "EIP-191 personal_sign",
+  "signer": "0x20226680EC0747e9FbD295b1C4Faa967458EA6F3",
+  "message": "Pakeeza Sovereign Ledger Proof Anchor\nchainId=11155111\ncontract=0x90d763Fcd493D45B0386e592e2d672800DC63364\nroot=0xb7c79fe910d20bb39cb98ff5acd76d2b5623cab9ac5376724ec1df38fd567406\nleaves=85\nsource_jsonl_sha256=00cc62308ab6d34f2fdaf98a91cdb3212f5af152063d0075ad1fc597e7fe3998\ngenerated_at=2026-12-20T20:32:10Z",
+  "message_sha256": "b5c0513826889415a10ed48a18dbc398e98f92f82c2fc0da74ba85b2cd72d38b",
+  "signature": "0x531d76ab38dedf286ff46ffa538c671668137ecce31cf03620efaa5d8317024377df423c3635b417f27aad8ff9e5542a8b553406626ed340bc55ead258243f971c",
+  "recovered_address": "0x20226680EC0747e9FbD295b1C4Faa967458EA6F3",
+  "verified": true
+ },
+ "token_1_previous_cid": "ipfs://QmPakeezaSovereignNexusV14"
+}

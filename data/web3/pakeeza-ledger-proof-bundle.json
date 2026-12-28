@@ -1,0 +1,1658 @@
+{
+ "schema": "pakeeza.ledger-proof-bundle/v1",
+ "generated_at": "2026-12-20T20:32:10Z",
+ "chain": {
+  "name": "ethereum-sepolia",
+  "chainId": 11155111
+ },
+ "target_contract": {
+  "address": "0x90d763Fcd493D45B0386e592e2d672800DC63364",
+  "name": "Pakeeza Golden Layer (PGL)",
+  "network": "ethereum-sepolia"
+ },
+ "source": {
+  "description": "Algolia index pakeeza_ledger snapshot (5000 records) / local JSONL source",
+  "source_jsonl_sha256": "00cc62308ab6d34f2fdaf98a91cdb3212f5af152063d0075ad1fc597e7fe3998",
+  "ledger_json_sha256": "a570dd76012118a4304a29accd748c73a3594d2fb12da1d05e624e81a484e0a0",
+  "ledger_total_records": 5000,
+  "selected_records": 85,
+  "selected_breakdown": {
+   "lease": 30,
+   "settlement": 30,
+   "vault_withdraw": 25
+  },
+  "selection_rule": "All 30 NFT_LEASE_INITIATED records + linked SOVEREIGN_SETTLEMENT (settlement_block_id == objectID suffix) + linked VAULT_WITHDRAW (settlement handshake_uuid); 6 UI-displayed lease chains flagged ui_six=true"
+ },
+ "merkle": {
+  "algorithm": "keccak256 sorted-pair Merkle tree, duplicate-last",
+  "leaf": "keccak256(utf8(canonical_json(record)))",
+  "root": "0xb7c79fe910d20bb39cb98ff5acd76d2b5623cab9ac5376724ec1df38fd567406",
+  "leaf_count": 85
+ },
+ "records": [
+  {
+   "objectID": "1789312416#b737982e35c6890d",
+   "event": "NFT_LEASE_INITIATED",
+   "role": "lease",
+   "lease_objectID": "1789312416#b737982e35c6890d",
+   "ui_six": false,
+   "leaf": "0x01b10ac751e91cab872dd82226eed76ad1b6613e84d8a956fde05805fa91c23c",
+   "leaf_preimage": "{\"block_hash\":\"\",\"details\":\"nft_id=F-INT-52e233af | lessee_id=institutional-vault-01 | duration_hours=41 | price_per_hour=139508 | total_cost=5719828 | lease_start_time=1789312416.6924639 | lease_end_time=1789460016.6924644 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=17f7f332-766c-4943-9d2b-edead6c5c77d | settlement_block_id=1bddd41edfb7d5a5\",\"event\":\"NFT_LEASE_INITIATED\",\"objectID\":\"1789312416#b737982e35c6890d\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"NFT-LEASE\",\"summary\":\"NFT_LEASE_INITIATED NFT-LEASE nft_id=F-INT-52e233af | lessee_id=institutional-vault-01 | duration_hours=41 | price_per_hour=139508 | total_cost=5719828 | lease_start_time=1789312416.6924639 | lease_end_time=1789460016.6924644 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=17f7f332-766c-4943-9d2b-edead6c5c77d | settlement_block_id=1bddd41edfb7d5a5\",\"timestamp\":1789566356.674128,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"NFT-LEASE\"}",
+   "record_sha256": "f191c7bf9868af2068b9a2b0712e045cb50968ef9eeb88c50ea997a81838202c",
+   "merkle_proof": [
+    "0x0595417cae32b55c6d1dd101aaf37a05194b419045756b3a49b332a27692fd0a",
+    "0x09d0329065696a04cf8d9303c96c61bbf3239dc443e51e967ceca1d1cbf33388",
+    "0x39e17ddd8a753e90b80ccdef93e5a954490eab144aed37fd9d410b137d6b9df3",
+    "0xb373f3855c6b6c0d017a95ee508ea4aab5f3d34ea0af4e017db07d36893db298",
+    "0x335986e57594045f87a450b5ba33fda2aa493180555994e6f439849efcd6bec4",
+    "0xe43559666de8fe608c650101c10b882d054c86307a390f63dd834af5a10a7d9e",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1788911037#716c64dfa93f04fc",
+   "event": "VAULT_WITHDRAW",
+   "role": "vault_withdraw",
+   "lease_objectID": "1788911051#2ebe70a76d385632",
+   "ui_six": false,
+   "leaf": "0x0595417cae32b55c6d1dd101aaf37a05194b419045756b3a49b332a27692fd0a",
+   "leaf_preimage": "{\"amount\":1200000,\"block_hash\":\"\",\"details\":\"amount=1200000.0 | new_balance=8973634147.522352 | destination=PSB-RESERVE | handshake_uuid=32791a82-2872-4abe-ad14-21d9ea4ec2a4 | description=Sovereign Settlement for NFT_LEASE_SP-NFT-31E41A19\",\"event\":\"VAULT_WITHDRAW\",\"objectID\":\"1788911037#716c64dfa93f04fc\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"SETTLED\",\"summary\":\"VAULT_WITHDRAW SETTLED amount=1200000.0 | new_balance=8973634147.522352 | destination=PSB-RESERVE | handshake_uuid=32791a82-2872-4abe-ad14-21d9ea4ec2a4 | description=Sovereign Settlement for NFT_LEASE_SP-NFT-31E41A19\",\"timestamp\":1789566355.155096,\"timestamp_iso\":\"2026-09-16 13:45:55 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"VAULT-CREDIT-OUT\"}",
+   "record_sha256": "b99fa192fea4ff679d27223c252639835a8ec632b4544f87f17568f27ec4bb77",
+   "merkle_proof": [
+    "0x01b10ac751e91cab872dd82226eed76ad1b6613e84d8a956fde05805fa91c23c",
+    "0x09d0329065696a04cf8d9303c96c61bbf3239dc443e51e967ceca1d1cbf33388",
+    "0x39e17ddd8a753e90b80ccdef93e5a954490eab144aed37fd9d410b137d6b9df3",
+    "0xb373f3855c6b6c0d017a95ee508ea4aab5f3d34ea0af4e017db07d36893db298",
+    "0x335986e57594045f87a450b5ba33fda2aa493180555994e6f439849efcd6bec4",
+    "0xe43559666de8fe608c650101c10b882d054c86307a390f63dd834af5a10a7d9e",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789156856#3b521fdf182cb74e",
+   "event": "VAULT_WITHDRAW",
+   "role": "vault_withdraw",
+   "lease_objectID": "1789156864#faf1219c0a446b22",
+   "ui_six": false,
+   "leaf": "0x07fbfcef03fdbbf69d3f7d02ac1fa59db11d85f99230b4c6e0ae1f51444c8c7c",
+   "leaf_preimage": "{\"amount\":3311814,\"block_hash\":\"\",\"details\":\"amount=3311814 | new_balance=2016220262.9535751 | destination=PSB-RESERVE | handshake_uuid=b621534c-f292-4483-9d96-6f790e90af5f | description=Sovereign Settlement for NFT_LEASE_F-INT-52e233af\",\"event\":\"VAULT_WITHDRAW\",\"objectID\":\"1789156856#3b521fdf182cb74e\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"SETTLED\",\"summary\":\"VAULT_WITHDRAW SETTLED amount=3311814 | new_balance=2016220262.9535751 | destination=PSB-RESERVE | handshake_uuid=b621534c-f292-4483-9d96-6f790e90af5f | description=Sovereign Settlement for NFT_LEASE_F-INT-52e233af\",\"timestamp\":1789566356.026046,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"VAULT-CREDIT-OUT\"}",
+   "record_sha256": "b3a40768cb521881613565163b56fce25a3f86cd354c86f0929a6224baedf0fa",
+   "merkle_proof": [
+    "0x09a1814281075ae131b132cbef82320e0e7f7ae526ac11c3f40f29ee0a90bf7b",
+    "0x447fe04617a91d908b97f0861e873105aee1c40e1e9e3100176778b309dd3f9b",
+    "0x39e17ddd8a753e90b80ccdef93e5a954490eab144aed37fd9d410b137d6b9df3",
+    "0xb373f3855c6b6c0d017a95ee508ea4aab5f3d34ea0af4e017db07d36893db298",
+    "0x335986e57594045f87a450b5ba33fda2aa493180555994e6f439849efcd6bec4",
+    "0xe43559666de8fe608c650101c10b882d054c86307a390f63dd834af5a10a7d9e",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1788907214#874f21d01b6bcf07",
+   "event": "VAULT_WITHDRAW",
+   "role": "vault_withdraw",
+   "lease_objectID": "1788907228#43953af2fb4d667b",
+   "ui_six": false,
+   "leaf": "0x09a1814281075ae131b132cbef82320e0e7f7ae526ac11c3f40f29ee0a90bf7b",
+   "leaf_preimage": "{\"amount\":1200000,\"block_hash\":\"\",\"details\":\"amount=1200000.0 | new_balance=8900362135.129366 | destination=PSB-RESERVE | handshake_uuid=f734d154-44cc-47cc-9e35-5a22bd65b7f4 | description=Sovereign Settlement for NFT_LEASE_SP-NFT-E37F547A\",\"event\":\"VAULT_WITHDRAW\",\"objectID\":\"1788907214#874f21d01b6bcf07\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"SETTLED\",\"summary\":\"VAULT_WITHDRAW SETTLED amount=1200000.0 | new_balance=8900362135.129366 | destination=PSB-RESERVE | handshake_uuid=f734d154-44cc-47cc-9e35-5a22bd65b7f4 | description=Sovereign Settlement for NFT_LEASE_SP-NFT-E37F547A\",\"timestamp\":1789566351.724945,\"timestamp_iso\":\"2026-09-16 13:45:51 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"VAULT-CREDIT-OUT\"}",
+   "record_sha256": "c156705f845dd9789db0f6e837da960e89838bd971ee3ca674cd2346c993763d",
+   "merkle_proof": [
+    "0x07fbfcef03fdbbf69d3f7d02ac1fa59db11d85f99230b4c6e0ae1f51444c8c7c",
+    "0x447fe04617a91d908b97f0861e873105aee1c40e1e9e3100176778b309dd3f9b",
+    "0x39e17ddd8a753e90b80ccdef93e5a954490eab144aed37fd9d410b137d6b9df3",
+    "0xb373f3855c6b6c0d017a95ee508ea4aab5f3d34ea0af4e017db07d36893db298",
+    "0x335986e57594045f87a450b5ba33fda2aa493180555994e6f439849efcd6bec4",
+    "0xe43559666de8fe608c650101c10b882d054c86307a390f63dd834af5a10a7d9e",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789156923#511ad232721ba266",
+   "event": "NFT_LEASE_INITIATED",
+   "role": "lease",
+   "lease_objectID": "1789156923#511ad232721ba266",
+   "ui_six": true,
+   "leaf": "0x0ad08805a2c7772e0b5af62e2f8342c0acbc86681ab28b9d430d00719b23e2d6",
+   "leaf_preimage": "{\"block_hash\":\"\",\"details\":\"nft_id=F-INT-52e233af | lessee_id=silicon-sovereign-vault | duration_hours=15 | price_per_hour=132244 | total_cost=1983660 | lease_start_time=1789156923.2405674 | lease_end_time=1789210923.240568 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=da5e6569-e7d1-49f5-b359-bde1a22842e6 | settlement_block_id=7dea31774394c23b\",\"event\":\"NFT_LEASE_INITIATED\",\"objectID\":\"1789156923#511ad232721ba266\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"NFT-LEASE\",\"summary\":\"NFT_LEASE_INITIATED NFT-LEASE nft_id=F-INT-52e233af | lessee_id=silicon-sovereign-vault | duration_hours=15 | price_per_hour=132244 | total_cost=1983660 | lease_start_time=1789156923.2405674 | lease_end_time=1789210923.240568 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=da5e6569-e7d1-49f5-b359-bde1a22842e6 | settlement_block_id=7dea31774394c23b\",\"timestamp\":1789566356.105227,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"NFT-LEASE\"}",
+   "record_sha256": "9a008c125e86a6f096a121e7323fe016efdac0494e3342df00490f61049c3a92",
+   "merkle_proof": [
+    "0x1023495f5f0b463eacc73417882295409374f8966a18a17e4974285bdc149393",
+    "0xa57e35ca7e03f7b191ee68aa0010bedde2f1569b942e5e26dad5ff66962e6e0b",
+    "0xa03a59e9893b360d7e426e8990f7920b256986cd0daae28c0fce229a1f4f6cbb",
+    "0xb373f3855c6b6c0d017a95ee508ea4aab5f3d34ea0af4e017db07d36893db298",
+    "0x335986e57594045f87a450b5ba33fda2aa493180555994e6f439849efcd6bec4",
+    "0xe43559666de8fe608c650101c10b882d054c86307a390f63dd834af5a10a7d9e",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1788910751#2286706666371abf",
+   "event": "NFT_LEASE_INITIATED",
+   "role": "lease",
+   "lease_objectID": "1788910751#2286706666371abf",
+   "ui_six": false,
+   "leaf": "0x1023495f5f0b463eacc73417882295409374f8966a18a17e4974285bdc149393",
+   "leaf_preimage": "{\"block_hash\":\"\",\"details\":\"nft_id=SP-NFT-E18A395E | lessee_id=SUID-0933e071c92ea084 | duration_hours=24 | price_per_hour=50000.0 | total_cost=1200000.0 | lease_start_time=1788910751.0220218 | lease_end_time=1788997151.0220227 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=ad8f542f-97a3-4b5a-bd50-6ac7ca3bcfbb | settlement_block_id=73c4d7b7b5bf9c7d\",\"event\":\"NFT_LEASE_INITIATED\",\"objectID\":\"1788910751#2286706666371abf\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"NFT-LEASE\",\"summary\":\"NFT_LEASE_INITIATED NFT-LEASE nft_id=SP-NFT-E18A395E | lessee_id=SUID-0933e071c92ea084 | duration_hours=24 | price_per_hour=50000.0 | total_cost=1200000.0 | lease_start_time=1788910751.0220218 | lease_end_time=1788997151.0220227 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=ad8f542f-97a3-4b5a-bd50-6ac7ca3bcfbb | settlement_block_id=73c4d7b7b5bf9c7d\",\"timestamp\":1789566354.890886,\"timestamp_iso\":\"2026-09-16 13:45:54 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"NFT-LEASE\"}",
+   "record_sha256": "d7fddaa42faf29081a77a9d87f55125bb0738fa81a366b4bcdc103ffab125620",
+   "merkle_proof": [
+    "0x0ad08805a2c7772e0b5af62e2f8342c0acbc86681ab28b9d430d00719b23e2d6",
+    "0xa57e35ca7e03f7b191ee68aa0010bedde2f1569b942e5e26dad5ff66962e6e0b",
+    "0xa03a59e9893b360d7e426e8990f7920b256986cd0daae28c0fce229a1f4f6cbb",
+    "0xb373f3855c6b6c0d017a95ee508ea4aab5f3d34ea0af4e017db07d36893db298",
+    "0x335986e57594045f87a450b5ba33fda2aa493180555994e6f439849efcd6bec4",
+    "0xe43559666de8fe608c650101c10b882d054c86307a390f63dd834af5a10a7d9e",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1788910734#7271e0b7c5217f46",
+   "event": "VAULT_WITHDRAW",
+   "role": "vault_withdraw",
+   "lease_objectID": "1788910751#2286706666371abf",
+   "ui_six": false,
+   "leaf": "0x121cb8284c2966fcc67722397f30d9f7a11e6869168380b8146f86455c64a929",
+   "leaf_preimage": "{\"amount\":1200000,\"block_hash\":\"\",\"details\":\"amount=1200000.0 | new_balance=9076500723.375229 | destination=PSB-RESERVE | handshake_uuid=62bab13e-84e6-44b6-acfd-d3e956425f83 | description=Sovereign Settlement for NFT_LEASE_SP-NFT-E18A395E\",\"event\":\"VAULT_WITHDRAW\",\"objectID\":\"1788910734#7271e0b7c5217f46\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"SETTLED\",\"summary\":\"VAULT_WITHDRAW SETTLED amount=1200000.0 | new_balance=9076500723.375229 | destination=PSB-RESERVE | handshake_uuid=62bab13e-84e6-44b6-acfd-d3e956425f83 | description=Sovereign Settlement for NFT_LEASE_SP-NFT-E18A395E\",\"timestamp\":1789566354.890462,\"timestamp_iso\":\"2026-09-16 13:45:54 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"VAULT-CREDIT-OUT\"}",
+   "record_sha256": "45939f1b42f7c580a6310ded3e3474d8193a5c0907ae599575e2f812f27f1430",
+   "merkle_proof": [
+    "0x1269daec26780ecf1e653872929bce0a15493ee75d395d17baf8ebc0054761d2",
+    "0x166a1512e0fa38fe4b182522a9440585f4ce536df3cb4d6ee57aa3605aa0f854",
+    "0xa03a59e9893b360d7e426e8990f7920b256986cd0daae28c0fce229a1f4f6cbb",
+    "0xb373f3855c6b6c0d017a95ee508ea4aab5f3d34ea0af4e017db07d36893db298",
+    "0x335986e57594045f87a450b5ba33fda2aa493180555994e6f439849efcd6bec4",
+    "0xe43559666de8fe608c650101c10b882d054c86307a390f63dd834af5a10a7d9e",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789157095#8ad92d4c6519e9e5",
+   "event": "VAULT_WITHDRAW",
+   "role": "vault_withdraw",
+   "lease_objectID": "1789157104#af1c9d524a539227",
+   "ui_six": false,
+   "leaf": "0x1269daec26780ecf1e653872929bce0a15493ee75d395d17baf8ebc0054761d2",
+   "leaf_preimage": "{\"amount\":500000000,\"block_hash\":\"\",\"details\":\"amount=500000000.0 | new_balance=1502230158.9535751 | destination=PSB-RESERVE | handshake_uuid=d5419a04-9d29-406a-ab75-2abdd0d59dc6 | description=Sovereign Settlement for NFT_LEASE_NFT-QUOTA-G3F-MAX\",\"event\":\"VAULT_WITHDRAW\",\"objectID\":\"1789157095#8ad92d4c6519e9e5\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"SETTLED\",\"summary\":\"VAULT_WITHDRAW SETTLED amount=500000000.0 | new_balance=1502230158.9535751 | destination=PSB-RESERVE | handshake_uuid=d5419a04-9d29-406a-ab75-2abdd0d59dc6 | description=Sovereign Settlement for NFT_LEASE_NFT-QUOTA-G3F-MAX\",\"timestamp\":1789566356.110074,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"VAULT-CREDIT-OUT\"}",
+   "record_sha256": "3c296b9e84a4650c2342b988d69be863e0e8f07244d33948a024bfebd78f88f9",
+   "merkle_proof": [
+    "0x121cb8284c2966fcc67722397f30d9f7a11e6869168380b8146f86455c64a929",
+    "0x166a1512e0fa38fe4b182522a9440585f4ce536df3cb4d6ee57aa3605aa0f854",
+    "0xa03a59e9893b360d7e426e8990f7920b256986cd0daae28c0fce229a1f4f6cbb",
+    "0xb373f3855c6b6c0d017a95ee508ea4aab5f3d34ea0af4e017db07d36893db298",
+    "0x335986e57594045f87a450b5ba33fda2aa493180555994e6f439849efcd6bec4",
+    "0xe43559666de8fe608c650101c10b882d054c86307a390f63dd834af5a10a7d9e",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1788908378#f127598e7581e34a",
+   "event": "VAULT_WITHDRAW",
+   "role": "vault_withdraw",
+   "lease_objectID": "1788908398#18c57ff10a05263c",
+   "ui_six": false,
+   "leaf": "0x1833c369bf7f7a3f7cf9eee904ca88f597a750a7c454d96181a7d9a801166099",
+   "leaf_preimage": "{\"amount\":1200000,\"block_hash\":\"\",\"details\":\"amount=1200000.0 | new_balance=9114899016.78654 | destination=PSB-RESERVE | handshake_uuid=1917a4ec-7d19-4629-81ad-c9e7482d89d4 | description=Sovereign Settlement for NFT_LEASE_SP-NFT-9F5C96FD\",\"event\":\"VAULT_WITHDRAW\",\"objectID\":\"1788908378#f127598e7581e34a\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"SETTLED\",\"summary\":\"VAULT_WITHDRAW SETTLED amount=1200000.0 | new_balance=9114899016.78654 | destination=PSB-RESERVE | handshake_uuid=1917a4ec-7d19-4629-81ad-c9e7482d89d4 | description=Sovereign Settlement for NFT_LEASE_SP-NFT-9F5C96FD\",\"timestamp\":1789566352.841342,\"timestamp_iso\":\"2026-09-16 13:45:52 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"VAULT-CREDIT-OUT\"}",
+   "record_sha256": "72d4d1c5517c12814b673f4144844cdbad081052a1d8095c2152393f6fe591bc",
+   "merkle_proof": [
+    "0x1e4b2e8a2d75f6e84f7d1267202331af92afa6ce926ac20542da73ddf509e5a8",
+    "0x17d4786ab276bb804a492c79bbe6553599726809f2c3f987c88773f6bdbebd0d",
+    "0x17094f254b806ed7b311592d43af2a952872c446b499b9ba7edd9207e7a12105",
+    "0x2a553d577fc8b4be863e5a769c38167e458439af92337131abd093d9e8882143",
+    "0x335986e57594045f87a450b5ba33fda2aa493180555994e6f439849efcd6bec4",
+    "0xe43559666de8fe608c650101c10b882d054c86307a390f63dd834af5a10a7d9e",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789311807#6d8f092a8760d4e0",
+   "event": "SOVEREIGN_SETTLEMENT",
+   "role": "settlement",
+   "lease_objectID": "1789311820#1c0ee09a26179a10",
+   "ui_six": false,
+   "leaf": "0x1e4b2e8a2d75f6e84f7d1267202331af92afa6ce926ac20542da73ddf509e5a8",
+   "leaf_preimage": "{\"amount\":240000,\"block_hash\":\"\",\"details\":\"amount=240000.0 | service=NFT_LEASE_NFT-MOD-PHI-REASONER | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=b9ce13e1-7cc4-4f4b-8c2e-b2ca987edda8 | destination_entity=SHFO-AGENT-01\",\"event\":\"SOVEREIGN_SETTLEMENT\",\"objectID\":\"1789311807#6d8f092a8760d4e0\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"OFFICIALLY_SETTLED\",\"summary\":\"SOVEREIGN_SETTLEMENT OFFICIALLY_SETTLED amount=240000.0 | service=NFT_LEASE_NFT-MOD-PHI-REASONER | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=b9ce13e1-7cc4-4f4b-8c2e-b2ca987edda8 | destination_entity=SHFO-AGENT-01\",\"timestamp\":1789566356.509443,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"PSB-SETTLEMENT\"}",
+   "record_sha256": "2ff6b676eb0e582065e7f1def2cca3512b729c8f5ea75afa7ae9495c45cbf026",
+   "merkle_proof": [
+    "0x1833c369bf7f7a3f7cf9eee904ca88f597a750a7c454d96181a7d9a801166099",
+    "0x17d4786ab276bb804a492c79bbe6553599726809f2c3f987c88773f6bdbebd0d",
+    "0x17094f254b806ed7b311592d43af2a952872c446b499b9ba7edd9207e7a12105",
+    "0x2a553d577fc8b4be863e5a769c38167e458439af92337131abd093d9e8882143",
+    "0x335986e57594045f87a450b5ba33fda2aa493180555994e6f439849efcd6bec4",
+    "0xe43559666de8fe608c650101c10b882d054c86307a390f63dd834af5a10a7d9e",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789156912#de1e569976b90ff1",
+   "event": "VAULT_WITHDRAW",
+   "role": "vault_withdraw",
+   "lease_objectID": "1789156923#511ad232721ba266",
+   "ui_six": true,
+   "leaf": "0x1ead456dafbe157d53b2df122a6f3933a929558cd9c945ef1039a524c8f1cdfc",
+   "leaf_preimage": "{\"amount\":1983660,\"block_hash\":\"\",\"details\":\"amount=1983660 | new_balance=2007226158.9535751 | destination=PSB-RESERVE | handshake_uuid=8e6a8cd3-2c6a-43a5-90ab-4ac70993bc49 | description=Sovereign Settlement for NFT_LEASE_F-INT-52e233af\",\"event\":\"VAULT_WITHDRAW\",\"objectID\":\"1789156912#de1e569976b90ff1\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"SETTLED\",\"summary\":\"VAULT_WITHDRAW SETTLED amount=1983660 | new_balance=2007226158.9535751 | destination=PSB-RESERVE | handshake_uuid=8e6a8cd3-2c6a-43a5-90ab-4ac70993bc49 | description=Sovereign Settlement for NFT_LEASE_F-INT-52e233af\",\"timestamp\":1789566356.104759,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"VAULT-CREDIT-OUT\"}",
+   "record_sha256": "9b68fb07bcef8106a63615d8833c0a4aed3a803e9259bafba79f177af6c5961b",
+   "merkle_proof": [
+    "0x20f9de329f65606dfb5789ba4fced30683165d5140441ed8820061e8e4f6c7a0",
+    "0x95427078e50a63e763b6d3f4944a7a4c57cc439fca24a74c501439831d692dea",
+    "0x17094f254b806ed7b311592d43af2a952872c446b499b9ba7edd9207e7a12105",
+    "0x2a553d577fc8b4be863e5a769c38167e458439af92337131abd093d9e8882143",
+    "0x335986e57594045f87a450b5ba33fda2aa493180555994e6f439849efcd6bec4",
+    "0xe43559666de8fe608c650101c10b882d054c86307a390f63dd834af5a10a7d9e",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789312449#b3f29e3c12b1cfe3",
+   "event": "VAULT_WITHDRAW",
+   "role": "vault_withdraw",
+   "lease_objectID": "1789312460#49f10e084406f898",
+   "ui_six": true,
+   "leaf": "0x20f9de329f65606dfb5789ba4fced30683165d5140441ed8820061e8e4f6c7a0",
+   "leaf_preimage": "{\"amount\":745121,\"block_hash\":\"\",\"details\":\"amount=745121 | new_balance=18411578608.710045 | destination=PSB-RESERVE | handshake_uuid=43b56aaf-d059-4154-b942-fba5e92b72aa | description=Sovereign Settlement for NFT_LEASE_F-INT-52e233af\",\"event\":\"VAULT_WITHDRAW\",\"objectID\":\"1789312449#b3f29e3c12b1cfe3\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"SETTLED\",\"summary\":\"VAULT_WITHDRAW SETTLED amount=745121 | new_balance=18411578608.710045 | destination=PSB-RESERVE | handshake_uuid=43b56aaf-d059-4154-b942-fba5e92b72aa | description=Sovereign Settlement for NFT_LEASE_F-INT-52e233af\",\"timestamp\":1789566356.674632,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"VAULT-CREDIT-OUT\"}",
+   "record_sha256": "c718cf3965a29eb02c0f1d8ac788b74d5f130af24c4ed2e7489b770dd3da33dc",
+   "merkle_proof": [
+    "0x1ead456dafbe157d53b2df122a6f3933a929558cd9c945ef1039a524c8f1cdfc",
+    "0x95427078e50a63e763b6d3f4944a7a4c57cc439fca24a74c501439831d692dea",
+    "0x17094f254b806ed7b311592d43af2a952872c446b499b9ba7edd9207e7a12105",
+    "0x2a553d577fc8b4be863e5a769c38167e458439af92337131abd093d9e8882143",
+    "0x335986e57594045f87a450b5ba33fda2aa493180555994e6f439849efcd6bec4",
+    "0xe43559666de8fe608c650101c10b882d054c86307a390f63dd834af5a10a7d9e",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1788908785#5b62a403d778fd7a",
+   "event": "SOVEREIGN_SETTLEMENT",
+   "role": "settlement",
+   "lease_objectID": "1788908800#8729c111698002fd",
+   "ui_six": false,
+   "leaf": "0x237c8408ea8242e82902eeec17ed13be046be035adfb08da067d4064d36742d7",
+   "leaf_preimage": "{\"amount\":1200000,\"block_hash\":\"\",\"details\":\"amount=1200000.0 | service=NFT_LEASE_SP-NFT-7EAC7C49 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=775d46f1-5f55-48b3-9b84-e54e2fa19363 | destination_entity=SUID-0933e071c92ea084\",\"event\":\"SOVEREIGN_SETTLEMENT\",\"objectID\":\"1788908785#5b62a403d778fd7a\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"OFFICIALLY_SETTLED\",\"summary\":\"SOVEREIGN_SETTLEMENT OFFICIALLY_SETTLED amount=1200000.0 | service=NFT_LEASE_SP-NFT-7EAC7C49 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=775d46f1-5f55-48b3-9b84-e54e2fa19363 | destination_entity=SUID-0933e071c92ea084\",\"timestamp\":1789566353.123256,\"timestamp_iso\":\"2026-09-16 13:45:53 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"PSB-SETTLEMENT\"}",
+   "record_sha256": "8f66cd0d090691364efe97b0a1a49a4bbfe6df6604472f20523849c38045891b",
+   "merkle_proof": [
+    "0x275fa157e9b720810e12bd4268e9df9d66109b564cecc2f8ff3ae727563c3966",
+    "0xbf5b0c7612566792536cd775b7d648926e15879aec96806d441b8dc51fe5a3ab",
+    "0x8b566498ab90a06ad886cf5e1dc04d3e0397fdfe0a4a66aa34b44563934d8d18",
+    "0x2a553d577fc8b4be863e5a769c38167e458439af92337131abd093d9e8882143",
+    "0x335986e57594045f87a450b5ba33fda2aa493180555994e6f439849efcd6bec4",
+    "0xe43559666de8fe608c650101c10b882d054c86307a390f63dd834af5a10a7d9e",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789156912#7dea31774394c23b",
+   "event": "SOVEREIGN_SETTLEMENT",
+   "role": "settlement",
+   "lease_objectID": "1789156923#511ad232721ba266",
+   "ui_six": true,
+   "leaf": "0x275fa157e9b720810e12bd4268e9df9d66109b564cecc2f8ff3ae727563c3966",
+   "leaf_preimage": "{\"amount\":1983660,\"block_hash\":\"\",\"details\":\"amount=1983660 | service=NFT_LEASE_F-INT-52e233af | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=8e6a8cd3-2c6a-43a5-90ab-4ac70993bc49 | destination_entity=silicon-sovereign-vault\",\"event\":\"SOVEREIGN_SETTLEMENT\",\"objectID\":\"1789156912#7dea31774394c23b\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"OFFICIALLY_SETTLED\",\"summary\":\"SOVEREIGN_SETTLEMENT OFFICIALLY_SETTLED amount=1983660 | service=NFT_LEASE_F-INT-52e233af | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=8e6a8cd3-2c6a-43a5-90ab-4ac70993bc49 | destination_entity=silicon-sovereign-vault\",\"timestamp\":1789566356.10509,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"PSB-SETTLEMENT\"}",
+   "record_sha256": "a9b1cbf2b209636fd66e2e1682323ba5ae6ecebf740db0241fefa4b0b6b32bbb",
+   "merkle_proof": [
+    "0x237c8408ea8242e82902eeec17ed13be046be035adfb08da067d4064d36742d7",
+    "0xbf5b0c7612566792536cd775b7d648926e15879aec96806d441b8dc51fe5a3ab",
+    "0x8b566498ab90a06ad886cf5e1dc04d3e0397fdfe0a4a66aa34b44563934d8d18",
+    "0x2a553d577fc8b4be863e5a769c38167e458439af92337131abd093d9e8882143",
+    "0x335986e57594045f87a450b5ba33fda2aa493180555994e6f439849efcd6bec4",
+    "0xe43559666de8fe608c650101c10b882d054c86307a390f63dd834af5a10a7d9e",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789156874#12ac442de8b13015",
+   "event": "SOVEREIGN_SETTLEMENT",
+   "role": "settlement",
+   "lease_objectID": "1789156883#f0ef6c6b23a47772",
+   "ui_six": true,
+   "leaf": "0x2e05d30617a7594fb1e3b046e513b132ee68c68bf06acadc9ddcf5d719e1ac8a",
+   "leaf_preimage": "{\"amount\":4487067,\"block_hash\":\"\",\"details\":\"amount=4487067 | service=NFT_LEASE_F-INT-52e233af | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=91b21c57-0bcf-457c-9efd-847bd5ab162c | destination_entity=gulf-sovereign-hub\",\"event\":\"SOVEREIGN_SETTLEMENT\",\"objectID\":\"1789156874#12ac442de8b13015\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"OFFICIALLY_SETTLED\",\"summary\":\"SOVEREIGN_SETTLEMENT OFFICIALLY_SETTLED amount=4487067 | service=NFT_LEASE_F-INT-52e233af | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=91b21c57-0bcf-457c-9efd-847bd5ab162c | destination_entity=gulf-sovereign-hub\",\"timestamp\":1789566356.026578,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"PSB-SETTLEMENT\"}",
+   "record_sha256": "f9871758d7f3beb8f232b62653554ad4f52300699f5a32fa93c53fafce64687d",
+   "merkle_proof": [
+    "0x30ee493d228d3238043cd5e4c52fe7e87413d3cdbeab26a57b49dddd9dc30f18",
+    "0xa32f30be7e6eb2275464adc1f217e211b22b430710dc58da3e83be9b010c2c2a",
+    "0x8b566498ab90a06ad886cf5e1dc04d3e0397fdfe0a4a66aa34b44563934d8d18",
+    "0x2a553d577fc8b4be863e5a769c38167e458439af92337131abd093d9e8882143",
+    "0x335986e57594045f87a450b5ba33fda2aa493180555994e6f439849efcd6bec4",
+    "0xe43559666de8fe608c650101c10b882d054c86307a390f63dd834af5a10a7d9e",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1788908800#8729c111698002fd",
+   "event": "NFT_LEASE_INITIATED",
+   "role": "lease",
+   "lease_objectID": "1788908800#8729c111698002fd",
+   "ui_six": false,
+   "leaf": "0x30ee493d228d3238043cd5e4c52fe7e87413d3cdbeab26a57b49dddd9dc30f18",
+   "leaf_preimage": "{\"block_hash\":\"\",\"details\":\"nft_id=SP-NFT-7EAC7C49 | lessee_id=SUID-0933e071c92ea084 | duration_hours=24 | price_per_hour=50000.0 | total_cost=1200000.0 | lease_start_time=1788908800.2979524 | lease_end_time=1788995200.2979527 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=d0fc073e-8ec5-4271-8615-a302678c126a | settlement_block_id=5b62a403d778fd7a\",\"event\":\"NFT_LEASE_INITIATED\",\"objectID\":\"1788908800#8729c111698002fd\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"NFT-LEASE\",\"summary\":\"NFT_LEASE_INITIATED NFT-LEASE nft_id=SP-NFT-7EAC7C49 | lessee_id=SUID-0933e071c92ea084 | duration_hours=24 | price_per_hour=50000.0 | total_cost=1200000.0 | lease_start_time=1788908800.2979524 | lease_end_time=1788995200.2979527 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=d0fc073e-8ec5-4271-8615-a302678c126a | settlement_block_id=5b62a403d778fd7a\",\"timestamp\":1789566353.262734,\"timestamp_iso\":\"2026-09-16 13:45:53 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"NFT-LEASE\"}",
+   "record_sha256": "fc5aaff125c0ff386d7950749a8524582e19f5dd6a5144075799513bc6c4e030",
+   "merkle_proof": [
+    "0x2e05d30617a7594fb1e3b046e513b132ee68c68bf06acadc9ddcf5d719e1ac8a",
+    "0xa32f30be7e6eb2275464adc1f217e211b22b430710dc58da3e83be9b010c2c2a",
+    "0x8b566498ab90a06ad886cf5e1dc04d3e0397fdfe0a4a66aa34b44563934d8d18",
+    "0x2a553d577fc8b4be863e5a769c38167e458439af92337131abd093d9e8882143",
+    "0x335986e57594045f87a450b5ba33fda2aa493180555994e6f439849efcd6bec4",
+    "0xe43559666de8fe608c650101c10b882d054c86307a390f63dd834af5a10a7d9e",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1788907776#89414cdd640c196f",
+   "event": "SOVEREIGN_SETTLEMENT",
+   "role": "settlement",
+   "lease_objectID": "1788907792#2db0ba99a7ed91c6",
+   "ui_six": false,
+   "leaf": "0x3145f4080265bce0101493e33b3d2aa8748fb50ab8ce68adba26cccea48f50a1",
+   "leaf_preimage": "{\"amount\":1200000,\"block_hash\":\"\",\"details\":\"amount=1200000.0 | service=NFT_LEASE_SP-NFT-42F070C7 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=530676bb-ee38-49b6-8515-41c2235d5c9e | destination_entity=SUID-0933e071c92ea084\",\"event\":\"SOVEREIGN_SETTLEMENT\",\"objectID\":\"1788907776#89414cdd640c196f\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"OFFICIALLY_SETTLED\",\"summary\":\"SOVEREIGN_SETTLEMENT OFFICIALLY_SETTLED amount=1200000.0 | service=NFT_LEASE_SP-NFT-42F070C7 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=530676bb-ee38-49b6-8515-41c2235d5c9e | destination_entity=SUID-0933e071c92ea084\",\"timestamp\":1789566352.28485,\"timestamp_iso\":\"2026-09-16 13:45:52 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"PSB-SETTLEMENT\"}",
+   "record_sha256": "e0b3caa459e0f45a9dee2eb7ddb9d2b54c95f3d0628ef174aa091cee8aec3ea4",
+   "merkle_proof": [
+    "0x34634be9d5e09d10827f1859df3be4ccd1761a9808fc66d480183139817d4780",
+    "0xc9cdd2740ffb93823ead609421cd4c55f0a56dea75fa8ccce09121fb03e6475b",
+    "0x9971a440df6e482631865939acf94e1b7e9800a786e4ab80285be02b60e9b34e",
+    "0xcd9211f9d24e9795a170c2247d83d4bd70def640b2b8d6c35e918a456b215a02",
+    "0x9bfbe3dd86fffc9a557b610409cb95a91d944dacf50709d5dd7ac25f5ee72699",
+    "0xe43559666de8fe608c650101c10b882d054c86307a390f63dd834af5a10a7d9e",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789312460#49f10e084406f898",
+   "event": "NFT_LEASE_INITIATED",
+   "role": "lease",
+   "lease_objectID": "1789312460#49f10e084406f898",
+   "ui_six": true,
+   "leaf": "0x34634be9d5e09d10827f1859df3be4ccd1761a9808fc66d480183139817d4780",
+   "leaf_preimage": "{\"block_hash\":\"\",\"details\":\"nft_id=F-INT-52e233af | lessee_id=gulf-sovereign-hub | duration_hours=13 | price_per_hour=57317 | total_cost=745121 | lease_start_time=1789312460.8565793 | lease_end_time=1789359260.8565798 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=5937126a-0edc-49eb-add6-d582385e6108 | settlement_block_id=bbccf4bfd9c39ebc\",\"event\":\"NFT_LEASE_INITIATED\",\"objectID\":\"1789312460#49f10e084406f898\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"NFT-LEASE\",\"summary\":\"NFT_LEASE_INITIATED NFT-LEASE nft_id=F-INT-52e233af | lessee_id=gulf-sovereign-hub | duration_hours=13 | price_per_hour=57317 | total_cost=745121 | lease_start_time=1789312460.8565793 | lease_end_time=1789359260.8565798 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=5937126a-0edc-49eb-add6-d582385e6108 | settlement_block_id=bbccf4bfd9c39ebc\",\"timestamp\":1789566356.674868,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"NFT-LEASE\"}",
+   "record_sha256": "d82793983c14a585b59af85c327e03133089d4a6530a32d4d3bceaf6ac967fd2",
+   "merkle_proof": [
+    "0x3145f4080265bce0101493e33b3d2aa8748fb50ab8ce68adba26cccea48f50a1",
+    "0xc9cdd2740ffb93823ead609421cd4c55f0a56dea75fa8ccce09121fb03e6475b",
+    "0x9971a440df6e482631865939acf94e1b7e9800a786e4ab80285be02b60e9b34e",
+    "0xcd9211f9d24e9795a170c2247d83d4bd70def640b2b8d6c35e918a456b215a02",
+    "0x9bfbe3dd86fffc9a557b610409cb95a91d944dacf50709d5dd7ac25f5ee72699",
+    "0xe43559666de8fe608c650101c10b882d054c86307a390f63dd834af5a10a7d9e",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789070127#6ac6826f745aea1e",
+   "event": "SOVEREIGN_SETTLEMENT",
+   "role": "settlement",
+   "lease_objectID": "1789070138#b54eb7a4fc570dd3",
+   "ui_six": false,
+   "leaf": "0x386b9c87e588427d0f0d2620f4b577d816c2b260e543af8d22de2ddc21c9c2e8",
+   "leaf_preimage": "{\"amount\":500000000,\"block_hash\":\"\",\"details\":\"amount=500000000.0 | service=NFT_LEASE_NFT-QUOTA-G3F-MAX | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=4d7dccef-be3a-4583-8d11-08d84c99aa6d | destination_entity=INSTITUTIONAL-VAULT-01\",\"event\":\"SOVEREIGN_SETTLEMENT\",\"objectID\":\"1789070127#6ac6826f745aea1e\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"OFFICIALLY_SETTLED\",\"summary\":\"SOVEREIGN_SETTLEMENT OFFICIALLY_SETTLED amount=500000000.0 | service=NFT_LEASE_NFT-QUOTA-G3F-MAX | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=4d7dccef-be3a-4583-8d11-08d84c99aa6d | destination_entity=INSTITUTIONAL-VAULT-01\",\"timestamp\":1789566355.776927,\"timestamp_iso\":\"2026-09-16 13:45:55 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"PSB-SETTLEMENT\"}",
+   "record_sha256": "372591114335fa84ac45d77e1f75299e6c5a6b0d512e37eb608c900db1741bfd",
+   "merkle_proof": [
+    "0x3cfb0eead65ab10b190243b854df29a2b7375099d20471d1f160613672e7d0ba",
+    "0x3c90216939d743ab73d3338b47c2849cec2f651a55bbaf1eff7cb885708e835d",
+    "0x9971a440df6e482631865939acf94e1b7e9800a786e4ab80285be02b60e9b34e",
+    "0xcd9211f9d24e9795a170c2247d83d4bd70def640b2b8d6c35e918a456b215a02",
+    "0x9bfbe3dd86fffc9a557b610409cb95a91d944dacf50709d5dd7ac25f5ee72699",
+    "0xe43559666de8fe608c650101c10b882d054c86307a390f63dd834af5a10a7d9e",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1788909643#ded32eff2ed6a4d6",
+   "event": "VAULT_WITHDRAW",
+   "role": "vault_withdraw",
+   "lease_objectID": "1788909660#bd38a042a5740b7f",
+   "ui_six": false,
+   "leaf": "0x3cfb0eead65ab10b190243b854df29a2b7375099d20471d1f160613672e7d0ba",
+   "leaf_preimage": "{\"amount\":1200000,\"block_hash\":\"\",\"details\":\"amount=1200000.0 | new_balance=8806707753.752981 | destination=PSB-RESERVE | handshake_uuid=b84479c8-ae79-4780-858b-b428c6aedc4b | description=Sovereign Settlement for NFT_LEASE_SP-NFT-591FB93F\",\"event\":\"VAULT_WITHDRAW\",\"objectID\":\"1788909643#ded32eff2ed6a4d6\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"SETTLED\",\"summary\":\"VAULT_WITHDRAW SETTLED amount=1200000.0 | new_balance=8806707753.752981 | destination=PSB-RESERVE | handshake_uuid=b84479c8-ae79-4780-858b-b428c6aedc4b | description=Sovereign Settlement for NFT_LEASE_SP-NFT-591FB93F\",\"timestamp\":1789566354.009086,\"timestamp_iso\":\"2026-09-16 13:45:54 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"VAULT-CREDIT-OUT\"}",
+   "record_sha256": "479a577969217421950dbd8d363bd12d7cc2271a55d16c725f174fe076aa6e7b",
+   "merkle_proof": [
+    "0x386b9c87e588427d0f0d2620f4b577d816c2b260e543af8d22de2ddc21c9c2e8",
+    "0x3c90216939d743ab73d3338b47c2849cec2f651a55bbaf1eff7cb885708e835d",
+    "0x9971a440df6e482631865939acf94e1b7e9800a786e4ab80285be02b60e9b34e",
+    "0xcd9211f9d24e9795a170c2247d83d4bd70def640b2b8d6c35e918a456b215a02",
+    "0x9bfbe3dd86fffc9a557b610409cb95a91d944dacf50709d5dd7ac25f5ee72699",
+    "0xe43559666de8fe608c650101c10b882d054c86307a390f63dd834af5a10a7d9e",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789311820#1c0ee09a26179a10",
+   "event": "NFT_LEASE_INITIATED",
+   "role": "lease",
+   "lease_objectID": "1789311820#1c0ee09a26179a10",
+   "ui_six": false,
+   "leaf": "0x3d18f3ca0d62cf7179a0bb51aad95b0cd36a4970fe2f8afc2ef20f75baff88b3",
+   "leaf_preimage": "{\"block_hash\":\"\",\"details\":\"nft_id=NFT-MOD-PHI-REASONER | lessee_id=SHFO-AGENT-01 | duration_hours=48 | price_per_hour=5000.0 | total_cost=240000.0 | lease_start_time=1789311820.3325086 | lease_end_time=1789484620.3325093 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=3761bfa2-1021-4f67-94d8-6914d2b7b8d5 | settlement_block_id=6d8f092a8760d4e0\",\"event\":\"NFT_LEASE_INITIATED\",\"objectID\":\"1789311820#1c0ee09a26179a10\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"NFT-LEASE\",\"summary\":\"NFT_LEASE_INITIATED NFT-LEASE nft_id=NFT-MOD-PHI-REASONER | lessee_id=SHFO-AGENT-01 | duration_hours=48 | price_per_hour=5000.0 | total_cost=240000.0 | lease_start_time=1789311820.3325086 | lease_end_time=1789484620.3325093 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=3761bfa2-1021-4f67-94d8-6914d2b7b8d5 | settlement_block_id=6d8f092a8760d4e0\",\"timestamp\":1789566356.509812,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"NFT-LEASE\"}",
+   "record_sha256": "69884f495dc45d00c80b7ce7889b59e8535b163bf7cff21900cc618433ef661a",
+   "merkle_proof": [
+    "0x4403be0978f97e3eac87337d326cf5c1a8ae354897331c5c5932fa53611b024a",
+    "0x105b691d84eeb057feacc1fd8095ca0578f99d2217ec5fff5a1f040e4ab710d3",
+    "0xbf609e9b1113baf43ba9eaf63fc57264da5bc6894f17bcfc41c8334b1249e29a",
+    "0xcd9211f9d24e9795a170c2247d83d4bd70def640b2b8d6c35e918a456b215a02",
+    "0x9bfbe3dd86fffc9a557b610409cb95a91d944dacf50709d5dd7ac25f5ee72699",
+    "0xe43559666de8fe608c650101c10b882d054c86307a390f63dd834af5a10a7d9e",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1788909643#62f4ee2ee449de79",
+   "event": "SOVEREIGN_SETTLEMENT",
+   "role": "settlement",
+   "lease_objectID": "1788909660#bd38a042a5740b7f",
+   "ui_six": false,
+   "leaf": "0x4403be0978f97e3eac87337d326cf5c1a8ae354897331c5c5932fa53611b024a",
+   "leaf_preimage": "{\"amount\":1200000,\"block_hash\":\"\",\"details\":\"amount=1200000.0 | service=NFT_LEASE_SP-NFT-591FB93F | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=b84479c8-ae79-4780-858b-b428c6aedc4b | destination_entity=SUID-0933e071c92ea084\",\"event\":\"SOVEREIGN_SETTLEMENT\",\"objectID\":\"1788909643#62f4ee2ee449de79\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"OFFICIALLY_SETTLED\",\"summary\":\"SOVEREIGN_SETTLEMENT OFFICIALLY_SETTLED amount=1200000.0 | service=NFT_LEASE_SP-NFT-591FB93F | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=b84479c8-ae79-4780-858b-b428c6aedc4b | destination_entity=SUID-0933e071c92ea084\",\"timestamp\":1789566354.009238,\"timestamp_iso\":\"2026-09-16 13:45:54 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"PSB-SETTLEMENT\"}",
+   "record_sha256": "e10e11c65895f335e97cdf1e5faaaf567623b22bd85ac1242c612b43717f17e9",
+   "merkle_proof": [
+    "0x3d18f3ca0d62cf7179a0bb51aad95b0cd36a4970fe2f8afc2ef20f75baff88b3",
+    "0x105b691d84eeb057feacc1fd8095ca0578f99d2217ec5fff5a1f040e4ab710d3",
+    "0xbf609e9b1113baf43ba9eaf63fc57264da5bc6894f17bcfc41c8334b1249e29a",
+    "0xcd9211f9d24e9795a170c2247d83d4bd70def640b2b8d6c35e918a456b215a02",
+    "0x9bfbe3dd86fffc9a557b610409cb95a91d944dacf50709d5dd7ac25f5ee72699",
+    "0xe43559666de8fe608c650101c10b882d054c86307a390f63dd834af5a10a7d9e",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1792677136#f0d1a7771f3cef67",
+   "event": "SOVEREIGN_SETTLEMENT",
+   "role": "settlement",
+   "lease_objectID": "1792677142#5e4bd3b5680a3f89",
+   "ui_six": false,
+   "leaf": "0x44ee85fed826ea340d79e63a3eaca6d8235fe02cab4fb7b365eccfde4137d289",
+   "leaf_preimage": "{\"amount\":240000,\"block_hash\":\"f0d1a7771f3cef67b1c383165bb91faf0fe1558440957e77e95688b9f09707c67d3b3b8be5886b06bbf7295467cdea0fdb01c581a1ad0ad4c8d2f25937a951fc\",\"details\":\"amount=240000.0 | service=NFT_LEASE_NFT-MOD-PHI-REASONER | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=9ed210e1-da29-47ee-ae64-d0edfc7dbaf8 | destination_entity=SHFO-AGENT-01\",\"event\":\"SOVEREIGN_SETTLEMENT\",\"objectID\":\"1792677136#f0d1a7771f3cef67\",\"prev_hash\":\"a8858b4c469ef416851494a5fdf8516b2ee9d8d7eedc907283b6f2ddf33dd1d5b2bf7e9f79a1b90d1e7aaafbf48445be24d9eb744831c04618b9ac7ed6f984d8\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"OFFICIALLY_SETTLED\",\"summary\":\"SOVEREIGN_SETTLEMENT OFFICIALLY_SETTLED amount=240000.0 | service=NFT_LEASE_NFT-MOD-PHI-REASONER | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=9ed210e1-da29-47ee-ae64-d0edfc7dbaf8 | destination_entity=SHFO-AGENT-01\",\"timestamp\":1792677136.14221,\"timestamp_iso\":\"2026-10-22 13:52:16 UTC\",\"triad_anchor_status\":\"VALID\",\"verification\":\"PSB-SETTLEMENT\"}",
+   "record_sha256": "61b179b711ef57917ebfc51f5cb859e66c4db6a96199b20b5bd260474fb9f4c8",
+   "merkle_proof": [
+    "0x458743e4d3c2e4906fd857864ee99d67ab0eaba2a4a594a5e4091520898d7a99",
+    "0x09ebb0103fea678a613aba4fbe0c8cb327b34ea922af92ce3cb62eb0b97ce456",
+    "0xbf609e9b1113baf43ba9eaf63fc57264da5bc6894f17bcfc41c8334b1249e29a",
+    "0xcd9211f9d24e9795a170c2247d83d4bd70def640b2b8d6c35e918a456b215a02",
+    "0x9bfbe3dd86fffc9a557b610409cb95a91d944dacf50709d5dd7ac25f5ee72699",
+    "0xe43559666de8fe608c650101c10b882d054c86307a390f63dd834af5a10a7d9e",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789312428#c99c9eb2dc8082ed",
+   "event": "SOVEREIGN_SETTLEMENT",
+   "role": "settlement",
+   "lease_objectID": "1789312438#186ee9645629f232",
+   "ui_six": false,
+   "leaf": "0x458743e4d3c2e4906fd857864ee99d67ab0eaba2a4a594a5e4091520898d7a99",
+   "leaf_preimage": "{\"amount\":1631124,\"block_hash\":\"\",\"details\":\"amount=1631124 | service=NFT_LEASE_F-INT-52e233af | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=9ce620f8-7897-4c9c-a6bc-ba06118a544f | destination_entity=Deep-Data-Audit-Hub\",\"event\":\"SOVEREIGN_SETTLEMENT\",\"objectID\":\"1789312428#c99c9eb2dc8082ed\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"OFFICIALLY_SETTLED\",\"summary\":\"SOVEREIGN_SETTLEMENT OFFICIALLY_SETTLED amount=1631124 | service=NFT_LEASE_F-INT-52e233af | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=9ce620f8-7897-4c9c-a6bc-ba06118a544f | destination_entity=Deep-Data-Audit-Hub\",\"timestamp\":1789566356.674388,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"PSB-SETTLEMENT\"}",
+   "record_sha256": "5da8f8930dd37ec95df4dbffbd3d2a7634e5921d5ad373bc1616902330161572",
+   "merkle_proof": [
+    "0x44ee85fed826ea340d79e63a3eaca6d8235fe02cab4fb7b365eccfde4137d289",
+    "0x09ebb0103fea678a613aba4fbe0c8cb327b34ea922af92ce3cb62eb0b97ce456",
+    "0xbf609e9b1113baf43ba9eaf63fc57264da5bc6894f17bcfc41c8334b1249e29a",
+    "0xcd9211f9d24e9795a170c2247d83d4bd70def640b2b8d6c35e918a456b215a02",
+    "0x9bfbe3dd86fffc9a557b610409cb95a91d944dacf50709d5dd7ac25f5ee72699",
+    "0xe43559666de8fe608c650101c10b882d054c86307a390f63dd834af5a10a7d9e",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1792677142#5e4bd3b5680a3f89",
+   "event": "NFT_LEASE_INITIATED",
+   "role": "lease",
+   "lease_objectID": "1792677142#5e4bd3b5680a3f89",
+   "ui_six": false,
+   "leaf": "0x45c79f3dbd79473e3a57364adf4c506b542b5fd97cdd0366aa10419f116b0a44",
+   "leaf_preimage": "{\"block_hash\":\"5e4bd3b5680a3f89b5f26db767865182724faf1953527d5318da89623f0ad82f102b0db5fc27f99743f56433c6ce409d9625010efb02e6bb9ae5c9d87dc777b3\",\"details\":\"nft_id=NFT-MOD-PHI-REASONER | lessee_id=SHFO-AGENT-01 | duration_hours=48 | price_per_hour=5000.0 | total_cost=240000.0 | lease_start_time=1792677142.8878298 | lease_end_time=1792849942.8878303 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=33cb0dc4-4b09-4dc0-b527-1bd609ad6010 | settlement_block_id=f0d1a7771f3cef67\",\"event\":\"NFT_LEASE_INITIATED\",\"objectID\":\"1792677142#5e4bd3b5680a3f89\",\"prev_hash\":\"f0d1a7771f3cef67b1c383165bb91faf0fe1558440957e77e95688b9f09707c67d3b3b8be5886b06bbf7295467cdea0fdb01c581a1ad0ad4c8d2f25937a951fc\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"NFT-LEASE\",\"summary\":\"NFT_LEASE_INITIATED NFT-LEASE nft_id=NFT-MOD-PHI-REASONER | lessee_id=SHFO-AGENT-01 | duration_hours=48 | price_per_hour=5000.0 | total_cost=240000.0 | lease_start_time=1792677142.8878298 | lease_end_time=1792849942.8878303 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=33cb0dc4-4b09-4dc0-b527-1bd609ad6010 | settlement_block_id=f0d1a7771f3cef67\",\"timestamp\":1792677142.930778,\"timestamp_iso\":\"2026-10-22 13:52:22 UTC\",\"triad_anchor_status\":\"VALID\",\"verification\":\"NFT-LEASE\"}",
+   "record_sha256": "0a63fed6be4e11fa1ac603580be1b29418aca19eb90f481e49d920a38847d4af",
+   "merkle_proof": [
+    "0x47e44408241ad716219fdb8ab434894a266e0bea145696d2855e7f32ce59c5bf",
+    "0x4df6d4149ae69a3230294de4d5fc0f7ceda725f92623087e3ae9b463dc1c1748",
+    "0x853d42e0aec9941b8018d6e0e02519cc036e4c9931f37e6db2012e8b5e5c27c7",
+    "0x5dbce67962e570fcd65875631ec03badf36cf264ca5dedada4f66160096bbcef",
+    "0x9bfbe3dd86fffc9a557b610409cb95a91d944dacf50709d5dd7ac25f5ee72699",
+    "0xe43559666de8fe608c650101c10b882d054c86307a390f63dd834af5a10a7d9e",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789156840#601817501b57de26",
+   "event": "SOVEREIGN_SETTLEMENT",
+   "role": "settlement",
+   "lease_objectID": "1789156847#944aab21693d629d",
+   "ui_six": false,
+   "leaf": "0x47e44408241ad716219fdb8ab434894a266e0bea145696d2855e7f32ce59c5bf",
+   "leaf_preimage": "{\"amount\":4090856,\"block_hash\":\"\",\"details\":\"amount=4090856 | service=NFT_LEASE_F-INT-52e233af | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=dc2a9894-2f1a-4909-95c5-b0dbbb8681a4 | destination_entity=institutional-vault-01\",\"event\":\"SOVEREIGN_SETTLEMENT\",\"objectID\":\"1789156840#601817501b57de26\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"OFFICIALLY_SETTLED\",\"summary\":\"SOVEREIGN_SETTLEMENT OFFICIALLY_SETTLED amount=4090856 | service=NFT_LEASE_F-INT-52e233af | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=dc2a9894-2f1a-4909-95c5-b0dbbb8681a4 | destination_entity=institutional-vault-01\",\"timestamp\":1789566356.020055,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"PSB-SETTLEMENT\"}",
+   "record_sha256": "9d241d785ae8f3976837096badc6fc59b3a2a2981e9e6fa3ae3e1faa1594dd84",
+   "merkle_proof": [
+    "0x45c79f3dbd79473e3a57364adf4c506b542b5fd97cdd0366aa10419f116b0a44",
+    "0x4df6d4149ae69a3230294de4d5fc0f7ceda725f92623087e3ae9b463dc1c1748",
+    "0x853d42e0aec9941b8018d6e0e02519cc036e4c9931f37e6db2012e8b5e5c27c7",
+    "0x5dbce67962e570fcd65875631ec03badf36cf264ca5dedada4f66160096bbcef",
+    "0x9bfbe3dd86fffc9a557b610409cb95a91d944dacf50709d5dd7ac25f5ee72699",
+    "0xe43559666de8fe608c650101c10b882d054c86307a390f63dd834af5a10a7d9e",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789156827#22ae156b5a8c65e8",
+   "event": "NFT_LEASE_INITIATED",
+   "role": "lease",
+   "lease_objectID": "1789156827#22ae156b5a8c65e8",
+   "ui_six": false,
+   "leaf": "0x49bfc16dc14fba65dda3f33729ae7bc7fa7e724ce5fe13698a1798f0d9403047",
+   "leaf_preimage": "{\"block_hash\":\"\",\"details\":\"nft_id=SP-NFT-28B92250 | lessee_id=SUID-0b1e7082c701f717 | duration_hours=24 | price_per_hour=50000.0 | total_cost=1200000.0 | lease_start_time=1789156827.1644423 | lease_end_time=1789243227.1644428 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=ff56b860-a73a-4e8d-a250-2ff18d7cff39 | settlement_block_id=f185aff033968667\",\"event\":\"NFT_LEASE_INITIATED\",\"objectID\":\"1789156827#22ae156b5a8c65e8\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"NFT-LEASE\",\"summary\":\"NFT_LEASE_INITIATED NFT-LEASE nft_id=SP-NFT-28B92250 | lessee_id=SUID-0b1e7082c701f717 | duration_hours=24 | price_per_hour=50000.0 | total_cost=1200000.0 | lease_start_time=1789156827.1644423 | lease_end_time=1789243227.1644428 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=ff56b860-a73a-4e8d-a250-2ff18d7cff39 | settlement_block_id=f185aff033968667\",\"timestamp\":1789566356.016389,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"NFT-LEASE\"}",
+   "record_sha256": "d05eb473b11486b1b8617551e28caa7928d48ae260841d6946a13ad01d1c712c",
+   "merkle_proof": [
+    "0x4b41f274f6eab6794d6882863a00d9198145f6c04c6bbda0a24402d101214b4f",
+    "0xb22e0ba99b85679f4d8d5d0e5b947118c7abfd49f56e44663657f1091f2906db",
+    "0x853d42e0aec9941b8018d6e0e02519cc036e4c9931f37e6db2012e8b5e5c27c7",
+    "0x5dbce67962e570fcd65875631ec03badf36cf264ca5dedada4f66160096bbcef",
+    "0x9bfbe3dd86fffc9a557b610409cb95a91d944dacf50709d5dd7ac25f5ee72699",
+    "0xe43559666de8fe608c650101c10b882d054c86307a390f63dd834af5a10a7d9e",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789312480#723d42a383c0bb02",
+   "event": "NFT_LEASE_INITIATED",
+   "role": "lease",
+   "lease_objectID": "1789312480#723d42a383c0bb02",
+   "ui_six": true,
+   "leaf": "0x4b41f274f6eab6794d6882863a00d9198145f6c04c6bbda0a24402d101214b4f",
+   "leaf_preimage": "{\"block_hash\":\"\",\"details\":\"nft_id=F-INT-52e233af | lessee_id=nordic-sovereign-node | duration_hours=46 | price_per_hour=53681 | total_cost=2469326 | lease_start_time=1789312480.3529685 | lease_end_time=1789478080.352969 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=4fe438f6-9aa5-4569-9b6a-1b33ede88389 | settlement_block_id=7b4079f8bc9c924e\",\"event\":\"NFT_LEASE_INITIATED\",\"objectID\":\"1789312480#723d42a383c0bb02\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"NFT-LEASE\",\"summary\":\"NFT_LEASE_INITIATED NFT-LEASE nft_id=F-INT-52e233af | lessee_id=nordic-sovereign-node | duration_hours=46 | price_per_hour=53681 | total_cost=2469326 | lease_start_time=1789312480.3529685 | lease_end_time=1789478080.352969 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=4fe438f6-9aa5-4569-9b6a-1b33ede88389 | settlement_block_id=7b4079f8bc9c924e\",\"timestamp\":1789566356.675285,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"NFT-LEASE\"}",
+   "record_sha256": "0dc3d67e739ace6a904ba74ea52582db98a7a9ffedc3c3847da19a9bd16431b8",
+   "merkle_proof": [
+    "0x49bfc16dc14fba65dda3f33729ae7bc7fa7e724ce5fe13698a1798f0d9403047",
+    "0xb22e0ba99b85679f4d8d5d0e5b947118c7abfd49f56e44663657f1091f2906db",
+    "0x853d42e0aec9941b8018d6e0e02519cc036e4c9931f37e6db2012e8b5e5c27c7",
+    "0x5dbce67962e570fcd65875631ec03badf36cf264ca5dedada4f66160096bbcef",
+    "0x9bfbe3dd86fffc9a557b610409cb95a91d944dacf50709d5dd7ac25f5ee72699",
+    "0xe43559666de8fe608c650101c10b882d054c86307a390f63dd834af5a10a7d9e",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1788908610#48fe6fe3d0449540",
+   "event": "NFT_LEASE_INITIATED",
+   "role": "lease",
+   "lease_objectID": "1788908610#48fe6fe3d0449540",
+   "ui_six": false,
+   "leaf": "0x4c5f3fcc81bfebf91e3bc7dfa067adac9e639ff8c706220e7f90134429e0539f",
+   "leaf_preimage": "{\"block_hash\":\"\",\"details\":\"nft_id=SP-NFT-50B8FE66 | lessee_id=SUID-0933e071c92ea084 | duration_hours=24 | price_per_hour=50000.0 | total_cost=1200000.0 | lease_start_time=1788908610.5680773 | lease_end_time=1788995010.5680778 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=db4a89d1-704b-41ea-b3d8-16f4296073a5 | settlement_block_id=eb984ca26c9f09d4\",\"event\":\"NFT_LEASE_INITIATED\",\"objectID\":\"1788908610#48fe6fe3d0449540\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"NFT-LEASE\",\"summary\":\"NFT_LEASE_INITIATED NFT-LEASE nft_id=SP-NFT-50B8FE66 | lessee_id=SUID-0933e071c92ea084 | duration_hours=24 | price_per_hour=50000.0 | total_cost=1200000.0 | lease_start_time=1788908610.5680773 | lease_end_time=1788995010.5680778 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=db4a89d1-704b-41ea-b3d8-16f4296073a5 | settlement_block_id=eb984ca26c9f09d4\",\"timestamp\":1789566353.023234,\"timestamp_iso\":\"2026-09-16 13:45:53 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"NFT-LEASE\"}",
+   "record_sha256": "ce39c962234322e5d97c4174bdba10bd506a30f82fe1b2aac715bec2dc5bd6cb",
+   "merkle_proof": [
+    "0x4d482d27fb705731ee029a15e690b0abeac7ac8d5bef67177485a674c2a6529c",
+    "0x3d97f086f1ecfbf74392bc3d9b1f9a1ae2955171458f90ae2f54276cde511417",
+    "0xdfb40d96000338211fc6ef7fac7f97d3102460e083f97b23ba6ed171604aad87",
+    "0x5dbce67962e570fcd65875631ec03badf36cf264ca5dedada4f66160096bbcef",
+    "0x9bfbe3dd86fffc9a557b610409cb95a91d944dacf50709d5dd7ac25f5ee72699",
+    "0xe43559666de8fe608c650101c10b882d054c86307a390f63dd834af5a10a7d9e",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789156818#f185aff033968667",
+   "event": "SOVEREIGN_SETTLEMENT",
+   "role": "settlement",
+   "lease_objectID": "1789156827#22ae156b5a8c65e8",
+   "ui_six": false,
+   "leaf": "0x4d482d27fb705731ee029a15e690b0abeac7ac8d5bef67177485a674c2a6529c",
+   "leaf_preimage": "{\"amount\":1200000,\"block_hash\":\"\",\"details\":\"amount=1200000.0 | service=NFT_LEASE_SP-NFT-28B92250 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=265a27a5-d9ba-4e0a-bb76-48882bd8b5c2 | destination_entity=SUID-0b1e7082c701f717\",\"event\":\"SOVEREIGN_SETTLEMENT\",\"objectID\":\"1789156818#f185aff033968667\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"OFFICIALLY_SETTLED\",\"summary\":\"SOVEREIGN_SETTLEMENT OFFICIALLY_SETTLED amount=1200000.0 | service=NFT_LEASE_SP-NFT-28B92250 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=265a27a5-d9ba-4e0a-bb76-48882bd8b5c2 | destination_entity=SUID-0b1e7082c701f717\",\"timestamp\":1789566356.016268,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"PSB-SETTLEMENT\"}",
+   "record_sha256": "603592fa6cedf25a476ff87ea3211cc04b3424775a83bffa87c531593a98b13e",
+   "merkle_proof": [
+    "0x4c5f3fcc81bfebf91e3bc7dfa067adac9e639ff8c706220e7f90134429e0539f",
+    "0x3d97f086f1ecfbf74392bc3d9b1f9a1ae2955171458f90ae2f54276cde511417",
+    "0xdfb40d96000338211fc6ef7fac7f97d3102460e083f97b23ba6ed171604aad87",
+    "0x5dbce67962e570fcd65875631ec03badf36cf264ca5dedada4f66160096bbcef",
+    "0x9bfbe3dd86fffc9a557b610409cb95a91d944dacf50709d5dd7ac25f5ee72699",
+    "0xe43559666de8fe608c650101c10b882d054c86307a390f63dd834af5a10a7d9e",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789312471#5888751ffb18421c",
+   "event": "VAULT_WITHDRAW",
+   "role": "vault_withdraw",
+   "lease_objectID": "1789312480#723d42a383c0bb02",
+   "ui_six": true,
+   "leaf": "0x4d9f6eb5982a4e8cfe363cf79eb60435844a037c3815650c19517f349fe91caf",
+   "leaf_preimage": "{\"amount\":2469326,\"block_hash\":\"\",\"details\":\"amount=2469326 | new_balance=18409109282.710045 | destination=PSB-RESERVE | handshake_uuid=34b5e1e8-f81c-4ab1-8bb7-e5f2b8a17312 | description=Sovereign Settlement for NFT_LEASE_F-INT-52e233af\",\"event\":\"VAULT_WITHDRAW\",\"objectID\":\"1789312471#5888751ffb18421c\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"SETTLED\",\"summary\":\"VAULT_WITHDRAW SETTLED amount=2469326 | new_balance=18409109282.710045 | destination=PSB-RESERVE | handshake_uuid=34b5e1e8-f81c-4ab1-8bb7-e5f2b8a17312 | description=Sovereign Settlement for NFT_LEASE_F-INT-52e233af\",\"timestamp\":1789566356.674984,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"VAULT-CREDIT-OUT\"}",
+   "record_sha256": "29d7e9d6457afee6ab94adfb44dc81a6207068a7fad306d4e11b89482bd47be3",
+   "merkle_proof": [
+    "0x4e58184587652643cae5b79027e43e879730fc22f6a8943599df153dd11484d1",
+    "0xe753b8339407b0fa33dca17e6daa8458583ad34a368c0e4c2e41b47efd9bcf4b",
+    "0xdfb40d96000338211fc6ef7fac7f97d3102460e083f97b23ba6ed171604aad87",
+    "0x5dbce67962e570fcd65875631ec03badf36cf264ca5dedada4f66160096bbcef",
+    "0x9bfbe3dd86fffc9a557b610409cb95a91d944dacf50709d5dd7ac25f5ee72699",
+    "0xe43559666de8fe608c650101c10b882d054c86307a390f63dd834af5a10a7d9e",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1788910734#73c4d7b7b5bf9c7d",
+   "event": "SOVEREIGN_SETTLEMENT",
+   "role": "settlement",
+   "lease_objectID": "1788910751#2286706666371abf",
+   "ui_six": false,
+   "leaf": "0x4e58184587652643cae5b79027e43e879730fc22f6a8943599df153dd11484d1",
+   "leaf_preimage": "{\"amount\":1200000,\"block_hash\":\"\",\"details\":\"amount=1200000.0 | service=NFT_LEASE_SP-NFT-E18A395E | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=62bab13e-84e6-44b6-acfd-d3e956425f83 | destination_entity=SUID-0933e071c92ea084\",\"event\":\"SOVEREIGN_SETTLEMENT\",\"objectID\":\"1788910734#73c4d7b7b5bf9c7d\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"OFFICIALLY_SETTLED\",\"summary\":\"SOVEREIGN_SETTLEMENT OFFICIALLY_SETTLED amount=1200000.0 | service=NFT_LEASE_SP-NFT-E18A395E | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=62bab13e-84e6-44b6-acfd-d3e956425f83 | destination_entity=SUID-0933e071c92ea084\",\"timestamp\":1789566354.890578,\"timestamp_iso\":\"2026-09-16 13:45:54 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"PSB-SETTLEMENT\"}",
+   "record_sha256": "cdbdf636f84b2f3ac38fc033e04709180feb13b07ae532a296d88039a62325a1",
+   "merkle_proof": [
+    "0x4d9f6eb5982a4e8cfe363cf79eb60435844a037c3815650c19517f349fe91caf",
+    "0xe753b8339407b0fa33dca17e6daa8458583ad34a368c0e4c2e41b47efd9bcf4b",
+    "0xdfb40d96000338211fc6ef7fac7f97d3102460e083f97b23ba6ed171604aad87",
+    "0x5dbce67962e570fcd65875631ec03badf36cf264ca5dedada4f66160096bbcef",
+    "0x9bfbe3dd86fffc9a557b610409cb95a91d944dacf50709d5dd7ac25f5ee72699",
+    "0xe43559666de8fe608c650101c10b882d054c86307a390f63dd834af5a10a7d9e",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789830949#73748cba768e1f82",
+   "event": "NFT_LEASE_INITIATED",
+   "role": "lease",
+   "lease_objectID": "1789830949#73748cba768e1f82",
+   "ui_six": false,
+   "leaf": "0x4e8f257f9b7e1bd1131e6436fdf3fd7a859edf110b5bd869fd73c0c116a060ca",
+   "leaf_preimage": "{\"block_hash\":\"73748cba768e1f825f2f8cdaf2b8cc9abd9d9be2574bc85bcfa3a27daa7a070a7646e6543cba200ea042581fbb4c08f71cd6186eaf4ba94b8eaa17b7c31d910c\",\"details\":\"nft_id=SP-NFT-883C4BB0 | lessee_id=SUID-0b1e7082c701f717 | duration_hours=24 | price_per_hour=50000.0 | total_cost=1200000.0 | lease_start_time=1789830949.3945417 | lease_end_time=1789917349.3945422 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=6e732b5f-3575-403d-bb30-04c6b48cb4dc | settlement_block_id=de1b51301d9587ae\",\"event\":\"NFT_LEASE_INITIATED\",\"objectID\":\"1789830949#73748cba768e1f82\",\"prev_hash\":\"de1b51301d9587aee46a1f681e815bda62308bdbf03da0ac8f9f75badb10a7fc29cb2752fbc3a6fe4bfae21d2130ef380fa1051bc473630a5a23811e96ec9509\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"NFT-LEASE\",\"summary\":\"NFT_LEASE_INITIATED NFT-LEASE nft_id=SP-NFT-883C4BB0 | lessee_id=SUID-0b1e7082c701f717 | duration_hours=24 | price_per_hour=50000.0 | total_cost=1200000.0 | lease_start_time=1789830949.3945417 | lease_end_time=1789917349.3945422 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=6e732b5f-3575-403d-bb30-04c6b48cb4dc | settlement_block_id=de1b51301d9587ae\",\"timestamp\":1789830949.418456,\"timestamp_iso\":\"2026-09-19 15:15:49 UTC\",\"triad_anchor_status\":\"VALID\",\"verification\":\"NFT-LEASE\"}",
+   "record_sha256": "deccd00bfe7a3a11603cc2d7cfea8ec853fbb89ce5d1cbbe5cc4dacff10be452",
+   "merkle_proof": [
+    "0x4f748a73c9f870630e0f91aa26a584102589a05f78faf8c9fdd8798666f18eb1",
+    "0x7ecb068a07035fb60960325c1b014bc787268bd76750ec4203d60af04c4ca899",
+    "0x4e9acbf82caf95ac8d5c9a25ab5f64d8a2bf48afbdb51d3878387fadccefde36",
+    "0x141b125debd6153399427a9c6063ed05531b2def9a54a6ee7a4a5467697c0ed9",
+    "0x25ff8979e95779ec0c5647c4d16201f614f7ad60c668191cecd9869c9fc6f8a3",
+    "0xa15569a2c2f6d3bc87f2af7c408845d6c41a9c39993716d915ede7dabd383d9d",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789312389#98100a687f8aa15b",
+   "event": "NFT_LEASE_INITIATED",
+   "role": "lease",
+   "lease_objectID": "1789312389#98100a687f8aa15b",
+   "ui_six": false,
+   "leaf": "0x4f748a73c9f870630e0f91aa26a584102589a05f78faf8c9fdd8798666f18eb1",
+   "leaf_preimage": "{\"block_hash\":\"\",\"details\":\"nft_id=SP-NFT-866C409B | lessee_id=SUID-0933e071c92ea084 | duration_hours=24 | price_per_hour=50000.0 | total_cost=1200000.0 | lease_start_time=1789312389.4930928 | lease_end_time=1789398789.4930935 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=ff4d7432-1ad7-45cd-b622-e5e14a8f9806 | settlement_block_id=1aecb0c7ea2ce5af\",\"event\":\"NFT_LEASE_INITIATED\",\"objectID\":\"1789312389#98100a687f8aa15b\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"NFT-LEASE\",\"summary\":\"NFT_LEASE_INITIATED NFT-LEASE nft_id=SP-NFT-866C409B | lessee_id=SUID-0933e071c92ea084 | duration_hours=24 | price_per_hour=50000.0 | total_cost=1200000.0 | lease_start_time=1789312389.4930928 | lease_end_time=1789398789.4930935 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=ff4d7432-1ad7-45cd-b622-e5e14a8f9806 | settlement_block_id=1aecb0c7ea2ce5af\",\"timestamp\":1789566356.673547,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"NFT-LEASE\"}",
+   "record_sha256": "427a41e77c1aa6833603b7534afb0e2d5df271c747925379320fff3900ecc46d",
+   "merkle_proof": [
+    "0x4e8f257f9b7e1bd1131e6436fdf3fd7a859edf110b5bd869fd73c0c116a060ca",
+    "0x7ecb068a07035fb60960325c1b014bc787268bd76750ec4203d60af04c4ca899",
+    "0x4e9acbf82caf95ac8d5c9a25ab5f64d8a2bf48afbdb51d3878387fadccefde36",
+    "0x141b125debd6153399427a9c6063ed05531b2def9a54a6ee7a4a5467697c0ed9",
+    "0x25ff8979e95779ec0c5647c4d16201f614f7ad60c668191cecd9869c9fc6f8a3",
+    "0xa15569a2c2f6d3bc87f2af7c408845d6c41a9c39993716d915ede7dabd383d9d",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789312406#22916cc999fddec2",
+   "event": "VAULT_WITHDRAW",
+   "role": "vault_withdraw",
+   "lease_objectID": "1789312416#b737982e35c6890d",
+   "ui_six": false,
+   "leaf": "0x5062d93b1d56e45dcea19ff5804e4cc5c901e6fe407d9518238de64e07950b27",
+   "leaf_preimage": "{\"amount\":5719828,\"block_hash\":\"\",\"details\":\"amount=5719828 | new_balance=18413954853.710045 | destination=PSB-RESERVE | handshake_uuid=e9850a94-327d-4372-862b-d3ab623085bb | description=Sovereign Settlement for NFT_LEASE_F-INT-52e233af\",\"event\":\"VAULT_WITHDRAW\",\"objectID\":\"1789312406#22916cc999fddec2\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"SETTLED\",\"summary\":\"VAULT_WITHDRAW SETTLED amount=5719828 | new_balance=18413954853.710045 | destination=PSB-RESERVE | handshake_uuid=e9850a94-327d-4372-862b-d3ab623085bb | description=Sovereign Settlement for NFT_LEASE_F-INT-52e233af\",\"timestamp\":1789566356.673883,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"VAULT-CREDIT-OUT\"}",
+   "record_sha256": "d96f0ace7b56cfd99a2803781806a9ab84e75e2949f4ae49080a6912df21f57f",
+   "merkle_proof": [
+    "0x5ba763eb0a33ae234118555ad4322d49343df6285a4d08b44a1d9b2c5df7ea80",
+    "0x05440975e9407a94553e6387f2c9855096943766559a560845e748f002417404",
+    "0x4e9acbf82caf95ac8d5c9a25ab5f64d8a2bf48afbdb51d3878387fadccefde36",
+    "0x141b125debd6153399427a9c6063ed05531b2def9a54a6ee7a4a5467697c0ed9",
+    "0x25ff8979e95779ec0c5647c4d16201f614f7ad60c668191cecd9869c9fc6f8a3",
+    "0xa15569a2c2f6d3bc87f2af7c408845d6c41a9c39993716d915ede7dabd383d9d",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789156874#3e47244ea0ea1e56",
+   "event": "VAULT_WITHDRAW",
+   "role": "vault_withdraw",
+   "lease_objectID": "1789156883#f0ef6c6b23a47772",
+   "ui_six": true,
+   "leaf": "0x5ba763eb0a33ae234118555ad4322d49343df6285a4d08b44a1d9b2c5df7ea80",
+   "leaf_preimage": "{\"amount\":4487067,\"block_hash\":\"\",\"details\":\"amount=4487067 | new_balance=2011733195.9535751 | destination=PSB-RESERVE | handshake_uuid=91b21c57-0bcf-457c-9efd-847bd5ab162c | description=Sovereign Settlement for NFT_LEASE_F-INT-52e233af\",\"event\":\"VAULT_WITHDRAW\",\"objectID\":\"1789156874#3e47244ea0ea1e56\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"SETTLED\",\"summary\":\"VAULT_WITHDRAW SETTLED amount=4487067 | new_balance=2011733195.9535751 | destination=PSB-RESERVE | handshake_uuid=91b21c57-0bcf-457c-9efd-847bd5ab162c | description=Sovereign Settlement for NFT_LEASE_F-INT-52e233af\",\"timestamp\":1789566356.026464,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"VAULT-CREDIT-OUT\"}",
+   "record_sha256": "ce5ad3aa2458de2021587cb5c8e2a097894a30707a96092b6c7cfb259ccabcb5",
+   "merkle_proof": [
+    "0x5062d93b1d56e45dcea19ff5804e4cc5c901e6fe407d9518238de64e07950b27",
+    "0x05440975e9407a94553e6387f2c9855096943766559a560845e748f002417404",
+    "0x4e9acbf82caf95ac8d5c9a25ab5f64d8a2bf48afbdb51d3878387fadccefde36",
+    "0x141b125debd6153399427a9c6063ed05531b2def9a54a6ee7a4a5467697c0ed9",
+    "0x25ff8979e95779ec0c5647c4d16201f614f7ad60c668191cecd9869c9fc6f8a3",
+    "0xa15569a2c2f6d3bc87f2af7c408845d6c41a9c39993716d915ede7dabd383d9d",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789156839#cc971257f65536cb",
+   "event": "VAULT_WITHDRAW",
+   "role": "vault_withdraw",
+   "lease_objectID": "1789156847#944aab21693d629d",
+   "ui_six": false,
+   "leaf": "0x5bb57ebff560110a986caf89b8e740e9d12ef8334861323a25229442a5ef3faf",
+   "leaf_preimage": "{\"amount\":4090856,\"block_hash\":\"\",\"details\":\"amount=4090856 | new_balance=2019532076.9535751 | destination=PSB-RESERVE | handshake_uuid=dc2a9894-2f1a-4909-95c5-b0dbbb8681a4 | description=Sovereign Settlement for NFT_LEASE_F-INT-52e233af\",\"event\":\"VAULT_WITHDRAW\",\"objectID\":\"1789156839#cc971257f65536cb\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"SETTLED\",\"summary\":\"VAULT_WITHDRAW SETTLED amount=4090856 | new_balance=2019532076.9535751 | destination=PSB-RESERVE | handshake_uuid=dc2a9894-2f1a-4909-95c5-b0dbbb8681a4 | description=Sovereign Settlement for NFT_LEASE_F-INT-52e233af\",\"timestamp\":1789566356.01978,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"VAULT-CREDIT-OUT\"}",
+   "record_sha256": "5e4ce78efa7da9a85a43a4754349ac961d9abc24dd4383682786825ee471fe81",
+   "merkle_proof": [
+    "0x5d3d7a6f11f6664a9d1bbce363723d4e03a0ac351a790748c1429c0a755cec65",
+    "0x6c3b893be9b4322f091c8073bd98e9e8e17dfdf3b63377a10ec02992125fd1e8",
+    "0x9e12705024db6bd6d261970f1e0ee13f3b237ee48ea8123e1ca81a6e0cd1d5ef",
+    "0x141b125debd6153399427a9c6063ed05531b2def9a54a6ee7a4a5467697c0ed9",
+    "0x25ff8979e95779ec0c5647c4d16201f614f7ad60c668191cecd9869c9fc6f8a3",
+    "0xa15569a2c2f6d3bc87f2af7c408845d6c41a9c39993716d915ede7dabd383d9d",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789156856#61b998042f7291f0",
+   "event": "SOVEREIGN_SETTLEMENT",
+   "role": "settlement",
+   "lease_objectID": "1789156864#faf1219c0a446b22",
+   "ui_six": false,
+   "leaf": "0x5d3d7a6f11f6664a9d1bbce363723d4e03a0ac351a790748c1429c0a755cec65",
+   "leaf_preimage": "{\"amount\":3311814,\"block_hash\":\"\",\"details\":\"amount=3311814 | service=NFT_LEASE_F-INT-52e233af | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=b621534c-f292-4483-9d96-6f790e90af5f | destination_entity=Deep-Data-Audit-Hub\",\"event\":\"SOVEREIGN_SETTLEMENT\",\"objectID\":\"1789156856#61b998042f7291f0\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"OFFICIALLY_SETTLED\",\"summary\":\"SOVEREIGN_SETTLEMENT OFFICIALLY_SETTLED amount=3311814 | service=NFT_LEASE_F-INT-52e233af | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=b621534c-f292-4483-9d96-6f790e90af5f | destination_entity=Deep-Data-Audit-Hub\",\"timestamp\":1789566356.026214,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"PSB-SETTLEMENT\"}",
+   "record_sha256": "c0852ea939cb2cf4bc443a931aef99fb8f3bbd138ba573bfe3014bfe55c355f1",
+   "merkle_proof": [
+    "0x5bb57ebff560110a986caf89b8e740e9d12ef8334861323a25229442a5ef3faf",
+    "0x6c3b893be9b4322f091c8073bd98e9e8e17dfdf3b63377a10ec02992125fd1e8",
+    "0x9e12705024db6bd6d261970f1e0ee13f3b237ee48ea8123e1ca81a6e0cd1d5ef",
+    "0x141b125debd6153399427a9c6063ed05531b2def9a54a6ee7a4a5467697c0ed9",
+    "0x25ff8979e95779ec0c5647c4d16201f614f7ad60c668191cecd9869c9fc6f8a3",
+    "0xa15569a2c2f6d3bc87f2af7c408845d6c41a9c39993716d915ede7dabd383d9d",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789156892#1af284753a94c831",
+   "event": "VAULT_WITHDRAW",
+   "role": "vault_withdraw",
+   "lease_objectID": "1789156903#f0d9bf35f9debefa",
+   "ui_six": true,
+   "leaf": "0x5e6586c39f3908dfbc6a211c44491c8c9fc2a78d0f98e5b56c15e9afec06acbb",
+   "leaf_preimage": "{\"amount\":2523377,\"block_hash\":\"\",\"details\":\"amount=2523377 | new_balance=2009209818.9535751 | destination=PSB-RESERVE | handshake_uuid=65272649-e3eb-470e-bbdd-1da597255d6b | description=Sovereign Settlement for NFT_LEASE_F-INT-52e233af\",\"event\":\"VAULT_WITHDRAW\",\"objectID\":\"1789156892#1af284753a94c831\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"SETTLED\",\"summary\":\"VAULT_WITHDRAW SETTLED amount=2523377 | new_balance=2009209818.9535751 | destination=PSB-RESERVE | handshake_uuid=65272649-e3eb-470e-bbdd-1da597255d6b | description=Sovereign Settlement for NFT_LEASE_F-INT-52e233af\",\"timestamp\":1789566356.026899,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"VAULT-CREDIT-OUT\"}",
+   "record_sha256": "977bc9d460c34263d3e1a845b1310d08752ce3943fbb7081d0187ab8fc403319",
+   "merkle_proof": [
+    "0x60b70f086e18b29a5efdffbf9f46c7833ed4ff4ab9c6a9761fae4669be279cfa",
+    "0xf49f080bd88726ec17f58edf56a5500ba7b6f7307c63cbde70e5cf2be9921537",
+    "0x9e12705024db6bd6d261970f1e0ee13f3b237ee48ea8123e1ca81a6e0cd1d5ef",
+    "0x141b125debd6153399427a9c6063ed05531b2def9a54a6ee7a4a5467697c0ed9",
+    "0x25ff8979e95779ec0c5647c4d16201f614f7ad60c668191cecd9869c9fc6f8a3",
+    "0xa15569a2c2f6d3bc87f2af7c408845d6c41a9c39993716d915ede7dabd383d9d",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789312406#1bddd41edfb7d5a5",
+   "event": "SOVEREIGN_SETTLEMENT",
+   "role": "settlement",
+   "lease_objectID": "1789312416#b737982e35c6890d",
+   "ui_six": false,
+   "leaf": "0x60b70f086e18b29a5efdffbf9f46c7833ed4ff4ab9c6a9761fae4669be279cfa",
+   "leaf_preimage": "{\"amount\":5719828,\"block_hash\":\"\",\"details\":\"amount=5719828 | service=NFT_LEASE_F-INT-52e233af | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=e9850a94-327d-4372-862b-d3ab623085bb | destination_entity=institutional-vault-01\",\"event\":\"SOVEREIGN_SETTLEMENT\",\"objectID\":\"1789312406#1bddd41edfb7d5a5\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"OFFICIALLY_SETTLED\",\"summary\":\"SOVEREIGN_SETTLEMENT OFFICIALLY_SETTLED amount=5719828 | service=NFT_LEASE_F-INT-52e233af | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=e9850a94-327d-4372-862b-d3ab623085bb | destination_entity=institutional-vault-01\",\"timestamp\":1789566356.674015,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"PSB-SETTLEMENT\"}",
+   "record_sha256": "f94db7f43d1a3c6723085ce3ed37ecb031bd4e61765a046e6cc2d3d82a082ffb",
+   "merkle_proof": [
+    "0x5e6586c39f3908dfbc6a211c44491c8c9fc2a78d0f98e5b56c15e9afec06acbb",
+    "0xf49f080bd88726ec17f58edf56a5500ba7b6f7307c63cbde70e5cf2be9921537",
+    "0x9e12705024db6bd6d261970f1e0ee13f3b237ee48ea8123e1ca81a6e0cd1d5ef",
+    "0x141b125debd6153399427a9c6063ed05531b2def9a54a6ee7a4a5467697c0ed9",
+    "0x25ff8979e95779ec0c5647c4d16201f614f7ad60c668191cecd9869c9fc6f8a3",
+    "0xa15569a2c2f6d3bc87f2af7c408845d6c41a9c39993716d915ede7dabd383d9d",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1788908379#7d5f486b8f73ecda",
+   "event": "SOVEREIGN_SETTLEMENT",
+   "role": "settlement",
+   "lease_objectID": "1788908398#18c57ff10a05263c",
+   "ui_six": false,
+   "leaf": "0x63c087304d2368abcb21b756b0015fe943bb8a10d68f12afbf9b48aac6e7002c",
+   "leaf_preimage": "{\"amount\":1200000,\"block_hash\":\"\",\"details\":\"amount=1200000.0 | service=NFT_LEASE_SP-NFT-9F5C96FD | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=1917a4ec-7d19-4629-81ad-c9e7482d89d4 | destination_entity=SUID-0933e071c92ea084\",\"event\":\"SOVEREIGN_SETTLEMENT\",\"objectID\":\"1788908379#7d5f486b8f73ecda\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"OFFICIALLY_SETTLED\",\"summary\":\"SOVEREIGN_SETTLEMENT OFFICIALLY_SETTLED amount=1200000.0 | service=NFT_LEASE_SP-NFT-9F5C96FD | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=1917a4ec-7d19-4629-81ad-c9e7482d89d4 | destination_entity=SUID-0933e071c92ea084\",\"timestamp\":1789566352.841482,\"timestamp_iso\":\"2026-09-16 13:45:52 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"PSB-SETTLEMENT\"}",
+   "record_sha256": "c082d134f1b6d9631272376024dd99af724aebc65b0a996a616a0a1b6a50aab2",
+   "merkle_proof": [
+    "0x645872ddac7f2219083e258551bc7a3f6d4d203ed9c5c11184d47c777b486dfe",
+    "0xe40d96fc45cc2779bc88c29059149c87110ba2f4aeea06f1a73efd25e6896477",
+    "0x0d5edbf94df85e59ac916c6100ebd3b35bbd16915f8a11560996168d2a84db87",
+    "0x5c0858fd76cebb4b95ebec60855013eea480cc3a58a3f29a36423bfa21f46e36",
+    "0x25ff8979e95779ec0c5647c4d16201f614f7ad60c668191cecd9869c9fc6f8a3",
+    "0xa15569a2c2f6d3bc87f2af7c408845d6c41a9c39993716d915ede7dabd383d9d",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1788911038#5aaf4459c4d7b68a",
+   "event": "SOVEREIGN_SETTLEMENT",
+   "role": "settlement",
+   "lease_objectID": "1788911051#2ebe70a76d385632",
+   "ui_six": false,
+   "leaf": "0x645872ddac7f2219083e258551bc7a3f6d4d203ed9c5c11184d47c777b486dfe",
+   "leaf_preimage": "{\"amount\":1200000,\"block_hash\":\"\",\"details\":\"amount=1200000.0 | service=NFT_LEASE_SP-NFT-31E41A19 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=32791a82-2872-4abe-ad14-21d9ea4ec2a4 | destination_entity=SUID-0933e071c92ea084\",\"event\":\"SOVEREIGN_SETTLEMENT\",\"objectID\":\"1788911038#5aaf4459c4d7b68a\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"OFFICIALLY_SETTLED\",\"summary\":\"SOVEREIGN_SETTLEMENT OFFICIALLY_SETTLED amount=1200000.0 | service=NFT_LEASE_SP-NFT-31E41A19 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=32791a82-2872-4abe-ad14-21d9ea4ec2a4 | destination_entity=SUID-0933e071c92ea084\",\"timestamp\":1789566355.155338,\"timestamp_iso\":\"2026-09-16 13:45:55 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"PSB-SETTLEMENT\"}",
+   "record_sha256": "e01613809fd7a397ca88196a5a2aeb92f1bb114c7ec08752c64fef1a65fa376a",
+   "merkle_proof": [
+    "0x63c087304d2368abcb21b756b0015fe943bb8a10d68f12afbf9b48aac6e7002c",
+    "0xe40d96fc45cc2779bc88c29059149c87110ba2f4aeea06f1a73efd25e6896477",
+    "0x0d5edbf94df85e59ac916c6100ebd3b35bbd16915f8a11560996168d2a84db87",
+    "0x5c0858fd76cebb4b95ebec60855013eea480cc3a58a3f29a36423bfa21f46e36",
+    "0x25ff8979e95779ec0c5647c4d16201f614f7ad60c668191cecd9869c9fc6f8a3",
+    "0xa15569a2c2f6d3bc87f2af7c408845d6c41a9c39993716d915ede7dabd383d9d",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789156864#faf1219c0a446b22",
+   "event": "NFT_LEASE_INITIATED",
+   "role": "lease",
+   "lease_objectID": "1789156864#faf1219c0a446b22",
+   "ui_six": false,
+   "leaf": "0x647a5f3cd6276ee905513fbbd02da0d4587a67b8c29529713090aaf41dfda1c9",
+   "leaf_preimage": "{\"block_hash\":\"\",\"details\":\"nft_id=F-INT-52e233af | lessee_id=Deep-Data-Audit-Hub | duration_hours=38 | price_per_hour=87153 | total_cost=3311814 | lease_start_time=1789156864.6265616 | lease_end_time=1789293664.626562 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=520908e7-5a3c-4380-82ca-503d80396c62 | settlement_block_id=61b998042f7291f0\",\"event\":\"NFT_LEASE_INITIATED\",\"objectID\":\"1789156864#faf1219c0a446b22\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"NFT-LEASE\",\"summary\":\"NFT_LEASE_INITIATED NFT-LEASE nft_id=F-INT-52e233af | lessee_id=Deep-Data-Audit-Hub | duration_hours=38 | price_per_hour=87153 | total_cost=3311814 | lease_start_time=1789156864.6265616 | lease_end_time=1789293664.626562 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=520908e7-5a3c-4380-82ca-503d80396c62 | settlement_block_id=61b998042f7291f0\",\"timestamp\":1789566356.026344,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"NFT-LEASE\"}",
+   "record_sha256": "d40abc76c1c4bd7b02a2bf4b3d84c7726f010d821aada32f96574b2959842052",
+   "merkle_proof": [
+    "0x675f295c074983b1ec4596233a87e348527fb2b0172d8cef40d1e9490f692747",
+    "0xb7c79f5635833e31ad6912bd94dea713f2f613553ee305af8812e06fe79ffcf6",
+    "0x0d5edbf94df85e59ac916c6100ebd3b35bbd16915f8a11560996168d2a84db87",
+    "0x5c0858fd76cebb4b95ebec60855013eea480cc3a58a3f29a36423bfa21f46e36",
+    "0x25ff8979e95779ec0c5647c4d16201f614f7ad60c668191cecd9869c9fc6f8a3",
+    "0xa15569a2c2f6d3bc87f2af7c408845d6c41a9c39993716d915ede7dabd383d9d",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789830938#de1b51301d9587ae",
+   "event": "SOVEREIGN_SETTLEMENT",
+   "role": "settlement",
+   "lease_objectID": "1789830949#73748cba768e1f82",
+   "ui_six": false,
+   "leaf": "0x675f295c074983b1ec4596233a87e348527fb2b0172d8cef40d1e9490f692747",
+   "leaf_preimage": "{\"amount\":1200000,\"block_hash\":\"de1b51301d9587aee46a1f681e815bda62308bdbf03da0ac8f9f75badb10a7fc29cb2752fbc3a6fe4bfae21d2130ef380fa1051bc473630a5a23811e96ec9509\",\"details\":\"amount=1200000.0 | service=NFT_LEASE_SP-NFT-883C4BB0 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=47f65459-9d56-4827-9981-bec539858647 | destination_entity=SUID-0b1e7082c701f717\",\"event\":\"SOVEREIGN_SETTLEMENT\",\"objectID\":\"1789830938#de1b51301d9587ae\",\"prev_hash\":\"dcddb5b6144d0a92ce5d51fe06e3c5d517ef899cd7aea8dc734730d190aef8b62d09d7544a0b4ad4c188e5402e15448ce9e8d8416f0029a20cfc4e6d4fde2fbf\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"OFFICIALLY_SETTLED\",\"summary\":\"SOVEREIGN_SETTLEMENT OFFICIALLY_SETTLED amount=1200000.0 | service=NFT_LEASE_SP-NFT-883C4BB0 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=47f65459-9d56-4827-9981-bec539858647 | destination_entity=SUID-0b1e7082c701f717\",\"timestamp\":1789830938.467556,\"timestamp_iso\":\"2026-09-19 15:15:38 UTC\",\"triad_anchor_status\":\"VALID\",\"verification\":\"PSB-SETTLEMENT\"}",
+   "record_sha256": "b057fd2492c8f403988d393784d37b29cbcde70b7f40dd88cdeb64820619fc53",
+   "merkle_proof": [
+    "0x647a5f3cd6276ee905513fbbd02da0d4587a67b8c29529713090aaf41dfda1c9",
+    "0xb7c79f5635833e31ad6912bd94dea713f2f613553ee305af8812e06fe79ffcf6",
+    "0x0d5edbf94df85e59ac916c6100ebd3b35bbd16915f8a11560996168d2a84db87",
+    "0x5c0858fd76cebb4b95ebec60855013eea480cc3a58a3f29a36423bfa21f46e36",
+    "0x25ff8979e95779ec0c5647c4d16201f614f7ad60c668191cecd9869c9fc6f8a3",
+    "0xa15569a2c2f6d3bc87f2af7c408845d6c41a9c39993716d915ede7dabd383d9d",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1788908594#eb984ca26c9f09d4",
+   "event": "SOVEREIGN_SETTLEMENT",
+   "role": "settlement",
+   "lease_objectID": "1788908610#48fe6fe3d0449540",
+   "ui_six": false,
+   "leaf": "0x6897babac6bbc68b5637944465a18bfe6cdf860ae69a45ec3b77312d4663a26b",
+   "leaf_preimage": "{\"amount\":1200000,\"block_hash\":\"\",\"details\":\"amount=1200000.0 | service=NFT_LEASE_SP-NFT-50B8FE66 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=55ae25cb-53fa-4906-9b97-bcb52638f795 | destination_entity=SUID-0933e071c92ea084\",\"event\":\"SOVEREIGN_SETTLEMENT\",\"objectID\":\"1788908594#eb984ca26c9f09d4\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"OFFICIALLY_SETTLED\",\"summary\":\"SOVEREIGN_SETTLEMENT OFFICIALLY_SETTLED amount=1200000.0 | service=NFT_LEASE_SP-NFT-50B8FE66 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=55ae25cb-53fa-4906-9b97-bcb52638f795 | destination_entity=SUID-0933e071c92ea084\",\"timestamp\":1789566353.022715,\"timestamp_iso\":\"2026-09-16 13:45:53 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"PSB-SETTLEMENT\"}",
+   "record_sha256": "7f1c9465ff09c5f600a23f8aa3ebe6385552525a4577e3bcd42c8a052c12459c",
+   "merkle_proof": [
+    "0x69b1b34a71d16ff5b2e8cb9b41e1b34be3aadb0e6ff643a159827a44459379d8",
+    "0x640edba784ac3ecda206700cfd21ab4b40b4fa01ed125ff59b226a18d25ae1a2",
+    "0x2d9771658e6ac6265f83ae3d42c130c298282da684f26ab3fec2b31523880740",
+    "0x5c0858fd76cebb4b95ebec60855013eea480cc3a58a3f29a36423bfa21f46e36",
+    "0x25ff8979e95779ec0c5647c4d16201f614f7ad60c668191cecd9869c9fc6f8a3",
+    "0xa15569a2c2f6d3bc87f2af7c408845d6c41a9c39993716d915ede7dabd383d9d",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789312822#49bb28dde418be55",
+   "event": "VAULT_WITHDRAW",
+   "role": "vault_withdraw",
+   "lease_objectID": "1789312834#23f66f769e889167",
+   "ui_six": false,
+   "leaf": "0x69b1b34a71d16ff5b2e8cb9b41e1b34be3aadb0e6ff643a159827a44459379d8",
+   "leaf_preimage": "{\"amount\":500000000,\"block_hash\":\"\",\"details\":\"amount=500000000.0 | new_balance=17600226847.710045 | destination=PSB-RESERVE | handshake_uuid=849720a1-96ff-497d-b984-5749155ae6bf | description=Sovereign Settlement for NFT_LEASE_NFT-QUOTA-G3F-MAX\",\"event\":\"VAULT_WITHDRAW\",\"objectID\":\"1789312822#49bb28dde418be55\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"SETTLED\",\"summary\":\"VAULT_WITHDRAW SETTLED amount=500000000.0 | new_balance=17600226847.710045 | destination=PSB-RESERVE | handshake_uuid=849720a1-96ff-497d-b984-5749155ae6bf | description=Sovereign Settlement for NFT_LEASE_NFT-QUOTA-G3F-MAX\",\"timestamp\":1789566356.777962,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"VAULT-CREDIT-OUT\"}",
+   "record_sha256": "754b0d0dbcc738071bd01a4825e6eab5a7537d2bda6c433a35d49ab6ff71d072",
+   "merkle_proof": [
+    "0x6897babac6bbc68b5637944465a18bfe6cdf860ae69a45ec3b77312d4663a26b",
+    "0x640edba784ac3ecda206700cfd21ab4b40b4fa01ed125ff59b226a18d25ae1a2",
+    "0x2d9771658e6ac6265f83ae3d42c130c298282da684f26ab3fec2b31523880740",
+    "0x5c0858fd76cebb4b95ebec60855013eea480cc3a58a3f29a36423bfa21f46e36",
+    "0x25ff8979e95779ec0c5647c4d16201f614f7ad60c668191cecd9869c9fc6f8a3",
+    "0xa15569a2c2f6d3bc87f2af7c408845d6c41a9c39993716d915ede7dabd383d9d",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789312378#1aecb0c7ea2ce5af",
+   "event": "SOVEREIGN_SETTLEMENT",
+   "role": "settlement",
+   "lease_objectID": "1789312389#98100a687f8aa15b",
+   "ui_six": false,
+   "leaf": "0x6d0af45ac668d46e105dd99f88b1ecaaf50b547a057a45135f9b90b0d26aa796",
+   "leaf_preimage": "{\"amount\":1200000,\"block_hash\":\"\",\"details\":\"amount=1200000.0 | service=NFT_LEASE_SP-NFT-866C409B | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=02179b67-015e-4caa-b296-e44bb8c6b4fa | destination_entity=SUID-0933e071c92ea084\",\"event\":\"SOVEREIGN_SETTLEMENT\",\"objectID\":\"1789312378#1aecb0c7ea2ce5af\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"OFFICIALLY_SETTLED\",\"summary\":\"SOVEREIGN_SETTLEMENT OFFICIALLY_SETTLED amount=1200000.0 | service=NFT_LEASE_SP-NFT-866C409B | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=02179b67-015e-4caa-b296-e44bb8c6b4fa | destination_entity=SUID-0933e071c92ea084\",\"timestamp\":1789566356.673427,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"PSB-SETTLEMENT\"}",
+   "record_sha256": "dd757551d0643f885d6f75dfafa6b82416bf57ee355ecf3acfbcb24e81dcc0dc",
+   "merkle_proof": [
+    "0x6d4db69baaf342425435978ab87314c08aaaee195a60a3a0a6430d865a16e6b4",
+    "0x3388f31ee75c9d88cba73dc82e1c928d5d482aa3a5b9df0c5a6775db4d5bd89a",
+    "0x2d9771658e6ac6265f83ae3d42c130c298282da684f26ab3fec2b31523880740",
+    "0x5c0858fd76cebb4b95ebec60855013eea480cc3a58a3f29a36423bfa21f46e36",
+    "0x25ff8979e95779ec0c5647c4d16201f614f7ad60c668191cecd9869c9fc6f8a3",
+    "0xa15569a2c2f6d3bc87f2af7c408845d6c41a9c39993716d915ede7dabd383d9d",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789156817#5f34ac9030b1fc1d",
+   "event": "VAULT_WITHDRAW",
+   "role": "vault_withdraw",
+   "lease_objectID": "1789156827#22ae156b5a8c65e8",
+   "ui_six": false,
+   "leaf": "0x6d4db69baaf342425435978ab87314c08aaaee195a60a3a0a6430d865a16e6b4",
+   "leaf_preimage": "{\"amount\":1200000,\"block_hash\":\"\",\"details\":\"amount=1200000.0 | new_balance=2023621932.9535751 | destination=PSB-RESERVE | handshake_uuid=265a27a5-d9ba-4e0a-bb76-48882bd8b5c2 | description=Sovereign Settlement for NFT_LEASE_SP-NFT-28B92250\",\"event\":\"VAULT_WITHDRAW\",\"objectID\":\"1789156817#5f34ac9030b1fc1d\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"SETTLED\",\"summary\":\"VAULT_WITHDRAW SETTLED amount=1200000.0 | new_balance=2023621932.9535751 | destination=PSB-RESERVE | handshake_uuid=265a27a5-d9ba-4e0a-bb76-48882bd8b5c2 | description=Sovereign Settlement for NFT_LEASE_SP-NFT-28B92250\",\"timestamp\":1789566356.016153,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"VAULT-CREDIT-OUT\"}",
+   "record_sha256": "d03fd1d16571e7e8af0baa7e7fd9b1481d7cbeddac700c3d2ffa2405253bc290",
+   "merkle_proof": [
+    "0x6d0af45ac668d46e105dd99f88b1ecaaf50b547a057a45135f9b90b0d26aa796",
+    "0x3388f31ee75c9d88cba73dc82e1c928d5d482aa3a5b9df0c5a6775db4d5bd89a",
+    "0x2d9771658e6ac6265f83ae3d42c130c298282da684f26ab3fec2b31523880740",
+    "0x5c0858fd76cebb4b95ebec60855013eea480cc3a58a3f29a36423bfa21f46e36",
+    "0x25ff8979e95779ec0c5647c4d16201f614f7ad60c668191cecd9869c9fc6f8a3",
+    "0xa15569a2c2f6d3bc87f2af7c408845d6c41a9c39993716d915ede7dabd383d9d",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789312471#7b4079f8bc9c924e",
+   "event": "SOVEREIGN_SETTLEMENT",
+   "role": "settlement",
+   "lease_objectID": "1789312480#723d42a383c0bb02",
+   "ui_six": true,
+   "leaf": "0x6d5a9ff39b274fd141a4399f78a9247707843938df7b32b8bb7922de428e9c8e",
+   "leaf_preimage": "{\"amount\":2469326,\"block_hash\":\"\",\"details\":\"amount=2469326 | service=NFT_LEASE_F-INT-52e233af | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=34b5e1e8-f81c-4ab1-8bb7-e5f2b8a17312 | destination_entity=nordic-sovereign-node\",\"event\":\"SOVEREIGN_SETTLEMENT\",\"objectID\":\"1789312471#7b4079f8bc9c924e\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"OFFICIALLY_SETTLED\",\"summary\":\"SOVEREIGN_SETTLEMENT OFFICIALLY_SETTLED amount=2469326 | service=NFT_LEASE_F-INT-52e233af | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=34b5e1e8-f81c-4ab1-8bb7-e5f2b8a17312 | destination_entity=nordic-sovereign-node\",\"timestamp\":1789566356.675111,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"PSB-SETTLEMENT\"}",
+   "record_sha256": "34527eb769c41d6660ee81466db4214ea72b487c4502544875c0bc098deb2d29",
+   "merkle_proof": [
+    "0x6e2e444b0eb323eda97d49e3a503d4b913a71bc645c8ecfa8f55d00100cfe605",
+    "0x23069f45d752faffdbe54eab29d816befebf3f03a872305f2e10a6c85e4937e1",
+    "0x8397c134604e906bd4a3068fd12cd12ffae0365c38ecc0a84367c81619e1933f",
+    "0xf1493e2ad99e8b07883decdceda15e3bfad437c8643cdddb185aced640363481",
+    "0xec4b2ecda541d7786946f36ab29651749c1e1aafe52e2b0ff249b2e2b2dbc5f4",
+    "0xa15569a2c2f6d3bc87f2af7c408845d6c41a9c39993716d915ede7dabd383d9d",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789312822#9e0cb2b7031e99d7",
+   "event": "SOVEREIGN_SETTLEMENT",
+   "role": "settlement",
+   "lease_objectID": "1789312834#23f66f769e889167",
+   "ui_six": false,
+   "leaf": "0x6e2e444b0eb323eda97d49e3a503d4b913a71bc645c8ecfa8f55d00100cfe605",
+   "leaf_preimage": "{\"amount\":500000000,\"block_hash\":\"\",\"details\":\"amount=500000000.0 | service=NFT_LEASE_NFT-QUOTA-G3F-MAX | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=849720a1-96ff-497d-b984-5749155ae6bf | destination_entity=INSTITUTIONAL-VAULT-01\",\"event\":\"SOVEREIGN_SETTLEMENT\",\"objectID\":\"1789312822#9e0cb2b7031e99d7\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"OFFICIALLY_SETTLED\",\"summary\":\"SOVEREIGN_SETTLEMENT OFFICIALLY_SETTLED amount=500000000.0 | service=NFT_LEASE_NFT-QUOTA-G3F-MAX | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=849720a1-96ff-497d-b984-5749155ae6bf | destination_entity=INSTITUTIONAL-VAULT-01\",\"timestamp\":1789566356.778088,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"PSB-SETTLEMENT\"}",
+   "record_sha256": "95c07aefc27f3c60ea3285b6a92305fa8256086736bc22474b6b5daa2f494d35",
+   "merkle_proof": [
+    "0x6d5a9ff39b274fd141a4399f78a9247707843938df7b32b8bb7922de428e9c8e",
+    "0x23069f45d752faffdbe54eab29d816befebf3f03a872305f2e10a6c85e4937e1",
+    "0x8397c134604e906bd4a3068fd12cd12ffae0365c38ecc0a84367c81619e1933f",
+    "0xf1493e2ad99e8b07883decdceda15e3bfad437c8643cdddb185aced640363481",
+    "0xec4b2ecda541d7786946f36ab29651749c1e1aafe52e2b0ff249b2e2b2dbc5f4",
+    "0xa15569a2c2f6d3bc87f2af7c408845d6c41a9c39993716d915ede7dabd383d9d",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789312378#5c456fc0d70bab30",
+   "event": "VAULT_WITHDRAW",
+   "role": "vault_withdraw",
+   "lease_objectID": "1789312389#98100a687f8aa15b",
+   "ui_six": false,
+   "leaf": "0x6edceeb4cc3ff1721187f38277a1832662ba83bbc5c23f3849b215d6a28e4b97",
+   "leaf_preimage": "{\"amount\":1200000,\"block_hash\":\"\",\"details\":\"amount=1200000.0 | new_balance=18419673681.710045 | destination=PSB-RESERVE | handshake_uuid=02179b67-015e-4caa-b296-e44bb8c6b4fa | description=Sovereign Settlement for NFT_LEASE_SP-NFT-866C409B\",\"event\":\"VAULT_WITHDRAW\",\"objectID\":\"1789312378#5c456fc0d70bab30\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"SETTLED\",\"summary\":\"VAULT_WITHDRAW SETTLED amount=1200000.0 | new_balance=18419673681.710045 | destination=PSB-RESERVE | handshake_uuid=02179b67-015e-4caa-b296-e44bb8c6b4fa | description=Sovereign Settlement for NFT_LEASE_SP-NFT-866C409B\",\"timestamp\":1789566356.673307,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"VAULT-CREDIT-OUT\"}",
+   "record_sha256": "88f4ecb1091cea95d52dd7930545e617cd1d530d597817be3bd27aab82975bd0",
+   "merkle_proof": [
+    "0x734c072abd75a99f41bf16f7030d253858fbde0fa97d9497f748a6012b142c07",
+    "0x1342acf35d7fc562c6bb3fdd9b85e8978ff7907372725c10321133f202cceaa1",
+    "0x8397c134604e906bd4a3068fd12cd12ffae0365c38ecc0a84367c81619e1933f",
+    "0xf1493e2ad99e8b07883decdceda15e3bfad437c8643cdddb185aced640363481",
+    "0xec4b2ecda541d7786946f36ab29651749c1e1aafe52e2b0ff249b2e2b2dbc5f4",
+    "0xa15569a2c2f6d3bc87f2af7c408845d6c41a9c39993716d915ede7dabd383d9d",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789156883#f0ef6c6b23a47772",
+   "event": "NFT_LEASE_INITIATED",
+   "role": "lease",
+   "lease_objectID": "1789156883#f0ef6c6b23a47772",
+   "ui_six": true,
+   "leaf": "0x734c072abd75a99f41bf16f7030d253858fbde0fa97d9497f748a6012b142c07",
+   "leaf_preimage": "{\"block_hash\":\"\",\"details\":\"nft_id=F-INT-52e233af | lessee_id=gulf-sovereign-hub | duration_hours=39 | price_per_hour=115053 | total_cost=4487067 | lease_start_time=1789156883.1735885 | lease_end_time=1789297283.1735888 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=21481601-8293-4cab-b684-abd675478795 | settlement_block_id=12ac442de8b13015\",\"event\":\"NFT_LEASE_INITIATED\",\"objectID\":\"1789156883#f0ef6c6b23a47772\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"NFT-LEASE\",\"summary\":\"NFT_LEASE_INITIATED NFT-LEASE nft_id=F-INT-52e233af | lessee_id=gulf-sovereign-hub | duration_hours=39 | price_per_hour=115053 | total_cost=4487067 | lease_start_time=1789156883.1735885 | lease_end_time=1789297283.1735888 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=21481601-8293-4cab-b684-abd675478795 | settlement_block_id=12ac442de8b13015\",\"timestamp\":1789566356.026764,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"NFT-LEASE\"}",
+   "record_sha256": "f6c836a9b7db96c301f6652c7add48a7ab95198840919505fd74359a452002aa",
+   "merkle_proof": [
+    "0x6edceeb4cc3ff1721187f38277a1832662ba83bbc5c23f3849b215d6a28e4b97",
+    "0x1342acf35d7fc562c6bb3fdd9b85e8978ff7907372725c10321133f202cceaa1",
+    "0x8397c134604e906bd4a3068fd12cd12ffae0365c38ecc0a84367c81619e1933f",
+    "0xf1493e2ad99e8b07883decdceda15e3bfad437c8643cdddb185aced640363481",
+    "0xec4b2ecda541d7786946f36ab29651749c1e1aafe52e2b0ff249b2e2b2dbc5f4",
+    "0xa15569a2c2f6d3bc87f2af7c408845d6c41a9c39993716d915ede7dabd383d9d",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1788995117#f53425f4495b5366",
+   "event": "VAULT_WITHDRAW",
+   "role": "vault_withdraw",
+   "lease_objectID": "1788995126#54a9d82420e337d6",
+   "ui_six": false,
+   "leaf": "0x75539fef07a812ee2a528b65e2ef16ff916ff3d0285aa301e0a0f4f011dae3c4",
+   "leaf_preimage": "{\"amount\":240000,\"block_hash\":\"\",\"details\":\"amount=240000.0 | new_balance=8779442621.153576 | destination=PSB-RESERVE | handshake_uuid=083bf7ab-a898-4869-a836-6f1aab1c903f | description=Sovereign Settlement for NFT_LEASE_NFT-MOD-PHI-REASONER\",\"event\":\"VAULT_WITHDRAW\",\"objectID\":\"1788995117#f53425f4495b5366\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"SETTLED\",\"summary\":\"VAULT_WITHDRAW SETTLED amount=240000.0 | new_balance=8779442621.153576 | destination=PSB-RESERVE | handshake_uuid=083bf7ab-a898-4869-a836-6f1aab1c903f | description=Sovereign Settlement for NFT_LEASE_NFT-MOD-PHI-REASONER\",\"timestamp\":1789566355.774111,\"timestamp_iso\":\"2026-09-16 13:45:55 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"VAULT-CREDIT-OUT\"}",
+   "record_sha256": "58751b0118c42100f806c86e61be4066b1e831e1698f1720289f57fe16256def",
+   "merkle_proof": [
+    "0x7866dc421ba017f0b2c68b1644ff2ae9313f219fd0ad04761e43f312287120f7",
+    "0x617c48a8a9e1fe52dab88dda409f6d0242b7cae7de5d2291320f489147c8ef76",
+    "0x7858e555c7889293e999f994133f6f825e4846755de74776b320f5cd213e0649",
+    "0xf1493e2ad99e8b07883decdceda15e3bfad437c8643cdddb185aced640363481",
+    "0xec4b2ecda541d7786946f36ab29651749c1e1aafe52e2b0ff249b2e2b2dbc5f4",
+    "0xa15569a2c2f6d3bc87f2af7c408845d6c41a9c39993716d915ede7dabd383d9d",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1788908398#18c57ff10a05263c",
+   "event": "NFT_LEASE_INITIATED",
+   "role": "lease",
+   "lease_objectID": "1788908398#18c57ff10a05263c",
+   "ui_six": false,
+   "leaf": "0x7866dc421ba017f0b2c68b1644ff2ae9313f219fd0ad04761e43f312287120f7",
+   "leaf_preimage": "{\"block_hash\":\"\",\"details\":\"nft_id=SP-NFT-9F5C96FD | lessee_id=SUID-0933e071c92ea084 | duration_hours=24 | price_per_hour=50000.0 | total_cost=1200000.0 | lease_start_time=1788908398.3428762 | lease_end_time=1788994798.3428764 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=9539d73f-54a6-4d3a-b6b1-7c09ae9741c8 | settlement_block_id=7d5f486b8f73ecda\",\"event\":\"NFT_LEASE_INITIATED\",\"objectID\":\"1788908398#18c57ff10a05263c\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"NFT-LEASE\",\"summary\":\"NFT_LEASE_INITIATED NFT-LEASE nft_id=SP-NFT-9F5C96FD | lessee_id=SUID-0933e071c92ea084 | duration_hours=24 | price_per_hour=50000.0 | total_cost=1200000.0 | lease_start_time=1788908398.3428762 | lease_end_time=1788994798.3428764 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=9539d73f-54a6-4d3a-b6b1-7c09ae9741c8 | settlement_block_id=7d5f486b8f73ecda\",\"timestamp\":1789566352.84176,\"timestamp_iso\":\"2026-09-16 13:45:52 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"NFT-LEASE\"}",
+   "record_sha256": "32fbdd9757b24cb1f3d4f6f353487c3213957c927974671418952af78691b536",
+   "merkle_proof": [
+    "0x75539fef07a812ee2a528b65e2ef16ff916ff3d0285aa301e0a0f4f011dae3c4",
+    "0x617c48a8a9e1fe52dab88dda409f6d0242b7cae7de5d2291320f489147c8ef76",
+    "0x7858e555c7889293e999f994133f6f825e4846755de74776b320f5cd213e0649",
+    "0xf1493e2ad99e8b07883decdceda15e3bfad437c8643cdddb185aced640363481",
+    "0xec4b2ecda541d7786946f36ab29651749c1e1aafe52e2b0ff249b2e2b2dbc5f4",
+    "0xa15569a2c2f6d3bc87f2af7c408845d6c41a9c39993716d915ede7dabd383d9d",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789312438#186ee9645629f232",
+   "event": "NFT_LEASE_INITIATED",
+   "role": "lease",
+   "lease_objectID": "1789312438#186ee9645629f232",
+   "ui_six": false,
+   "leaf": "0x8073d940f20551e27edafbc5b509f4b056c2c7c9983ce42d6c19b8b46aa566c9",
+   "leaf_preimage": "{\"block_hash\":\"\",\"details\":\"nft_id=F-INT-52e233af | lessee_id=Deep-Data-Audit-Hub | duration_hours=22 | price_per_hour=74142 | total_cost=1631124 | lease_start_time=1789312438.9456933 | lease_end_time=1789391638.945695 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=c1de1eb9-aa04-4140-9ab5-8b5c8561689c | settlement_block_id=c99c9eb2dc8082ed\",\"event\":\"NFT_LEASE_INITIATED\",\"objectID\":\"1789312438#186ee9645629f232\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"NFT-LEASE\",\"summary\":\"NFT_LEASE_INITIATED NFT-LEASE nft_id=F-INT-52e233af | lessee_id=Deep-Data-Audit-Hub | duration_hours=22 | price_per_hour=74142 | total_cost=1631124 | lease_start_time=1789312438.9456933 | lease_end_time=1789391638.945695 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=c1de1eb9-aa04-4140-9ab5-8b5c8561689c | settlement_block_id=c99c9eb2dc8082ed\",\"timestamp\":1789566356.674494,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"NFT-LEASE\"}",
+   "record_sha256": "6f025c304db3c3345a743e4da47005e012cafa6e23dcbf4db37625f66e0388cf",
+   "merkle_proof": [
+    "0x8ac1ad927fa52ad1d8229c46b349348300d335a19e2fffa537784cc67eedd96d",
+    "0x5e4b465f7b5c1322f231fe3f6762d0d04bd525cc5efdba2773f80b675848c530",
+    "0x7858e555c7889293e999f994133f6f825e4846755de74776b320f5cd213e0649",
+    "0xf1493e2ad99e8b07883decdceda15e3bfad437c8643cdddb185aced640363481",
+    "0xec4b2ecda541d7786946f36ab29651749c1e1aafe52e2b0ff249b2e2b2dbc5f4",
+    "0xa15569a2c2f6d3bc87f2af7c408845d6c41a9c39993716d915ede7dabd383d9d",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789070138#b54eb7a4fc570dd3",
+   "event": "NFT_LEASE_INITIATED",
+   "role": "lease",
+   "lease_objectID": "1789070138#b54eb7a4fc570dd3",
+   "ui_six": false,
+   "leaf": "0x8ac1ad927fa52ad1d8229c46b349348300d335a19e2fffa537784cc67eedd96d",
+   "leaf_preimage": "{\"block_hash\":\"\",\"details\":\"nft_id=NFT-QUOTA-G3F-MAX | lessor_id=INSTITUTIONAL-VAULT-01 | lessee_id=GEMINI-CLI-MESH | duration_hours=8760 | price_per_hour=57077.625570776254 | total_cost=500000000.0 | lease_start_time=1789070138.8735545 | lease_end_time=1820606138.8735552 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=56709e53-5535-4017-b485-444549d0b022 | settlement_block_id=6ac6826f745aea1e\",\"event\":\"NFT_LEASE_INITIATED\",\"objectID\":\"1789070138#b54eb7a4fc570dd3\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"NFT-LEASE\",\"summary\":\"NFT_LEASE_INITIATED NFT-LEASE nft_id=NFT-QUOTA-G3F-MAX | lessor_id=INSTITUTIONAL-VAULT-01 | lessee_id=GEMINI-CLI-MESH | duration_hours=8760 | price_per_hour=57077.625570776254 | total_cost=500000000.0 | lease_start_time=1789070138.8735545 | lease_end_time=1820606138.8735552 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=56709e53-5535-4017-b485-444549d0b022 | settlement_block_id=6ac6826f745aea1e\",\"timestamp\":1789566355.777076,\"timestamp_iso\":\"2026-09-16 13:45:55 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"NFT-LEASE\"}",
+   "record_sha256": "6af701573f71b84e72ebc3e8775a919b66abde24987aef268b4a63724b88f8af",
+   "merkle_proof": [
+    "0x8073d940f20551e27edafbc5b509f4b056c2c7c9983ce42d6c19b8b46aa566c9",
+    "0x5e4b465f7b5c1322f231fe3f6762d0d04bd525cc5efdba2773f80b675848c530",
+    "0x7858e555c7889293e999f994133f6f825e4846755de74776b320f5cd213e0649",
+    "0xf1493e2ad99e8b07883decdceda15e3bfad437c8643cdddb185aced640363481",
+    "0xec4b2ecda541d7786946f36ab29651749c1e1aafe52e2b0ff249b2e2b2dbc5f4",
+    "0xa15569a2c2f6d3bc87f2af7c408845d6c41a9c39993716d915ede7dabd383d9d",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1788907776#3857ea7c50796988",
+   "event": "VAULT_WITHDRAW",
+   "role": "vault_withdraw",
+   "lease_objectID": "1788907792#2db0ba99a7ed91c6",
+   "ui_six": false,
+   "leaf": "0x9181c5aab82a4f71eb04ef97750bcd2e3e753b8cfea08fd59d100abad35699df",
+   "leaf_preimage": "{\"amount\":1200000,\"block_hash\":\"\",\"details\":\"amount=1200000.0 | new_balance=9119598150.199238 | destination=PSB-RESERVE | handshake_uuid=530676bb-ee38-49b6-8515-41c2235d5c9e | description=Sovereign Settlement for NFT_LEASE_SP-NFT-42F070C7\",\"event\":\"VAULT_WITHDRAW\",\"objectID\":\"1788907776#3857ea7c50796988\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"SETTLED\",\"summary\":\"VAULT_WITHDRAW SETTLED amount=1200000.0 | new_balance=9119598150.199238 | destination=PSB-RESERVE | handshake_uuid=530676bb-ee38-49b6-8515-41c2235d5c9e | description=Sovereign Settlement for NFT_LEASE_SP-NFT-42F070C7\",\"timestamp\":1789566352.284544,\"timestamp_iso\":\"2026-09-16 13:45:52 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"VAULT-CREDIT-OUT\"}",
+   "record_sha256": "7eb5bef2447d51e25eead813d28910616ce17bad9accca8fae78fc8fc53d52c8",
+   "merkle_proof": [
+    "0x935c6777263591371e242120526f0e5dddb20fc7d95e57a904873463d3eee4fe",
+    "0xfcce540ec0e16f12d7e2db47cf1ae60dfff725f8d101549189202e044580ffaf",
+    "0xc26f66e1c09af47d67dfaad8b08c4029bd898d7fb34383525f5dee24ffb83d75",
+    "0x42c90642e876b16d76801f1213b721603d8f9c61278adb1d708deb8298937597",
+    "0xec4b2ecda541d7786946f36ab29651749c1e1aafe52e2b0ff249b2e2b2dbc5f4",
+    "0xa15569a2c2f6d3bc87f2af7c408845d6c41a9c39993716d915ede7dabd383d9d",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1792615193#183fbd6c4bf6385e",
+   "event": "NFT_LEASE_INITIATED",
+   "role": "lease",
+   "lease_objectID": "1792615193#183fbd6c4bf6385e",
+   "ui_six": false,
+   "leaf": "0x935c6777263591371e242120526f0e5dddb20fc7d95e57a904873463d3eee4fe",
+   "leaf_preimage": "{\"block_hash\":\"183fbd6c4bf6385ed25bee8959b00de45b3b5aa01f863468b1bb4b28f64ab7d2bc8fff7d2a4ab8506eaaa321762a699e80fe6655b3433e7a04d4f8e63b33eba8\",\"details\":\"nft_id=NFT-MOD-PHI-REASONER | lessee_id=SHFO-AGENT-01 | duration_hours=48 | price_per_hour=5000.0 | total_cost=240000.0 | lease_start_time=1792615193.6238236 | lease_end_time=1792787993.6238241 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=3100f28f-6d2f-4160-94db-1436cc280425 | settlement_block_id=f90bcfe24b876184\",\"event\":\"NFT_LEASE_INITIATED\",\"objectID\":\"1792615193#183fbd6c4bf6385e\",\"prev_hash\":\"f90bcfe24b876184d4f1994d0f82d47018925fc5c60f3964eac654892f4282cebd200948b5b5581a9bda66128ad8665deb3355858e9bdb149349e26442847d05\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"NFT-LEASE\",\"summary\":\"NFT_LEASE_INITIATED NFT-LEASE nft_id=NFT-MOD-PHI-REASONER | lessee_id=SHFO-AGENT-01 | duration_hours=48 | price_per_hour=5000.0 | total_cost=240000.0 | lease_start_time=1792615193.6238236 | lease_end_time=1792787993.6238241 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=3100f28f-6d2f-4160-94db-1436cc280425 | settlement_block_id=f90bcfe24b876184\",\"timestamp\":1792615193.648337,\"timestamp_iso\":\"2026-10-21 20:39:53 UTC\",\"triad_anchor_status\":\"VALID\",\"verification\":\"NFT-LEASE\"}",
+   "record_sha256": "1847aca735f1edb47293dcd835fbaec7f857316d5ecd072564632ab03563dbab",
+   "merkle_proof": [
+    "0x9181c5aab82a4f71eb04ef97750bcd2e3e753b8cfea08fd59d100abad35699df",
+    "0xfcce540ec0e16f12d7e2db47cf1ae60dfff725f8d101549189202e044580ffaf",
+    "0xc26f66e1c09af47d67dfaad8b08c4029bd898d7fb34383525f5dee24ffb83d75",
+    "0x42c90642e876b16d76801f1213b721603d8f9c61278adb1d708deb8298937597",
+    "0xec4b2ecda541d7786946f36ab29651749c1e1aafe52e2b0ff249b2e2b2dbc5f4",
+    "0xa15569a2c2f6d3bc87f2af7c408845d6c41a9c39993716d915ede7dabd383d9d",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789157104#af1c9d524a539227",
+   "event": "NFT_LEASE_INITIATED",
+   "role": "lease",
+   "lease_objectID": "1789157104#af1c9d524a539227",
+   "ui_six": false,
+   "leaf": "0x95e5414ebab03234310a8b7b1c1c5dde3ac9202968107a7bcdf2e67ef42c4d2e",
+   "leaf_preimage": "{\"block_hash\":\"\",\"details\":\"nft_id=NFT-QUOTA-G3F-MAX | lessor_id=INSTITUTIONAL-VAULT-01 | lessee_id=GEMINI-CLI-MESH | duration_hours=8760 | price_per_hour=57077.625570776254 | total_cost=500000000.0 | lease_start_time=1789157104.1719716 | lease_end_time=1820693104.171972 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=de850895-272a-40ec-b416-9a7767e169f8 | settlement_block_id=4a5bf08e09ec7be9\",\"event\":\"NFT_LEASE_INITIATED\",\"objectID\":\"1789157104#af1c9d524a539227\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"NFT-LEASE\",\"summary\":\"NFT_LEASE_INITIATED NFT-LEASE nft_id=NFT-QUOTA-G3F-MAX | lessor_id=INSTITUTIONAL-VAULT-01 | lessee_id=GEMINI-CLI-MESH | duration_hours=8760 | price_per_hour=57077.625570776254 | total_cost=500000000.0 | lease_start_time=1789157104.1719716 | lease_end_time=1820693104.171972 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=de850895-272a-40ec-b416-9a7767e169f8 | settlement_block_id=4a5bf08e09ec7be9\",\"timestamp\":1789566356.110343,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"NFT-LEASE\"}",
+   "record_sha256": "c7d5e239ecca07084fba22486fcc39eb9cd885c2cd55feeb49229ebb221fae8a",
+   "merkle_proof": [
+    "0x978e3615b15794eed9f143af093d24a361caeb36589f4949aa1f384e43c30462",
+    "0x94677fc12a0fb9c8cc1c4d537da4b03cb79a77a32afe9ab4b4208c50b4d8944d",
+    "0xc26f66e1c09af47d67dfaad8b08c4029bd898d7fb34383525f5dee24ffb83d75",
+    "0x42c90642e876b16d76801f1213b721603d8f9c61278adb1d708deb8298937597",
+    "0xec4b2ecda541d7786946f36ab29651749c1e1aafe52e2b0ff249b2e2b2dbc5f4",
+    "0xa15569a2c2f6d3bc87f2af7c408845d6c41a9c39993716d915ede7dabd383d9d",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1788909660#bd38a042a5740b7f",
+   "event": "NFT_LEASE_INITIATED",
+   "role": "lease",
+   "lease_objectID": "1788909660#bd38a042a5740b7f",
+   "ui_six": false,
+   "leaf": "0x978e3615b15794eed9f143af093d24a361caeb36589f4949aa1f384e43c30462",
+   "leaf_preimage": "{\"block_hash\":\"\",\"details\":\"nft_id=SP-NFT-591FB93F | lessee_id=SUID-0933e071c92ea084 | duration_hours=24 | price_per_hour=50000.0 | total_cost=1200000.0 | lease_start_time=1788909660.5640671 | lease_end_time=1788996060.564068 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=922352e7-7686-4b1a-b245-731d3d5c335e | settlement_block_id=62f4ee2ee449de79\",\"event\":\"NFT_LEASE_INITIATED\",\"objectID\":\"1788909660#bd38a042a5740b7f\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"NFT-LEASE\",\"summary\":\"NFT_LEASE_INITIATED NFT-LEASE nft_id=SP-NFT-591FB93F | lessee_id=SUID-0933e071c92ea084 | duration_hours=24 | price_per_hour=50000.0 | total_cost=1200000.0 | lease_start_time=1788909660.5640671 | lease_end_time=1788996060.564068 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=922352e7-7686-4b1a-b245-731d3d5c335e | settlement_block_id=62f4ee2ee449de79\",\"timestamp\":1789566354.009592,\"timestamp_iso\":\"2026-09-16 13:45:54 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"NFT-LEASE\"}",
+   "record_sha256": "57bead6b0f104a6b3cd641de0af2dbd304c969cce78cc4c5c3950e019d32c737",
+   "merkle_proof": [
+    "0x95e5414ebab03234310a8b7b1c1c5dde3ac9202968107a7bcdf2e67ef42c4d2e",
+    "0x94677fc12a0fb9c8cc1c4d537da4b03cb79a77a32afe9ab4b4208c50b4d8944d",
+    "0xc26f66e1c09af47d67dfaad8b08c4029bd898d7fb34383525f5dee24ffb83d75",
+    "0x42c90642e876b16d76801f1213b721603d8f9c61278adb1d708deb8298937597",
+    "0xec4b2ecda541d7786946f36ab29651749c1e1aafe52e2b0ff249b2e2b2dbc5f4",
+    "0xa15569a2c2f6d3bc87f2af7c408845d6c41a9c39993716d915ede7dabd383d9d",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789312490#89f7d3fc1602a6b1",
+   "event": "SOVEREIGN_SETTLEMENT",
+   "role": "settlement",
+   "lease_objectID": "1789312500#41d0cd942210d279",
+   "ui_six": true,
+   "leaf": "0x982f7553c484277559eb242622f728f9631b2453f9257a36db11ad01812ef916",
+   "leaf_preimage": "{\"amount\":2388435,\"block_hash\":\"\",\"details\":\"amount=2388435 | service=NFT_LEASE_F-INT-52e233af | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=61802b33-9394-4b27-8d6b-f5cbd68b91bf | destination_entity=silicon-sovereign-vault\",\"event\":\"SOVEREIGN_SETTLEMENT\",\"objectID\":\"1789312490#89f7d3fc1602a6b1\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"OFFICIALLY_SETTLED\",\"summary\":\"SOVEREIGN_SETTLEMENT OFFICIALLY_SETTLED amount=2388435 | service=NFT_LEASE_F-INT-52e233af | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=61802b33-9394-4b27-8d6b-f5cbd68b91bf | destination_entity=silicon-sovereign-vault\",\"timestamp\":1789566356.675562,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"PSB-SETTLEMENT\"}",
+   "record_sha256": "70b7dcbffec991220e625e5e901dc75889962174e4c31d6b68842b63909998ab",
+   "merkle_proof": [
+    "0x98b965e31b64bb462927dda44ebeac4e5fb360a6d65c6a559418e903a0ee6975",
+    "0x2694e184045e47b5a853534d5b0e7e23087e2b79396f13bfe954a5319fc66099",
+    "0x54cd87859aadd09416525c6fdaf6441476d976ccb5cfb001da91f0a6520eed13",
+    "0x42c90642e876b16d76801f1213b721603d8f9c61278adb1d708deb8298937597",
+    "0xec4b2ecda541d7786946f36ab29651749c1e1aafe52e2b0ff249b2e2b2dbc5f4",
+    "0xa15569a2c2f6d3bc87f2af7c408845d6c41a9c39993716d915ede7dabd383d9d",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789156903#f0d9bf35f9debefa",
+   "event": "NFT_LEASE_INITIATED",
+   "role": "lease",
+   "lease_objectID": "1789156903#f0d9bf35f9debefa",
+   "ui_six": true,
+   "leaf": "0x98b965e31b64bb462927dda44ebeac4e5fb360a6d65c6a559418e903a0ee6975",
+   "leaf_preimage": "{\"block_hash\":\"\",\"details\":\"nft_id=F-INT-52e233af | lessee_id=nordic-sovereign-node | duration_hours=29 | price_per_hour=87013 | total_cost=2523377 | lease_start_time=1789156903.114003 | lease_end_time=1789261303.114004 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=d7bdc2a2-048a-4b8e-80ad-7ea8dfb20075 | settlement_block_id=ae9f840c70a7c329\",\"event\":\"NFT_LEASE_INITIATED\",\"objectID\":\"1789156903#f0d9bf35f9debefa\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"NFT-LEASE\",\"summary\":\"NFT_LEASE_INITIATED NFT-LEASE nft_id=F-INT-52e233af | lessee_id=nordic-sovereign-node | duration_hours=29 | price_per_hour=87013 | total_cost=2523377 | lease_start_time=1789156903.114003 | lease_end_time=1789261303.114004 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=d7bdc2a2-048a-4b8e-80ad-7ea8dfb20075 | settlement_block_id=ae9f840c70a7c329\",\"timestamp\":1789566356.027123,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"NFT-LEASE\"}",
+   "record_sha256": "74bc9f914ec630decc5371d54473c9882b3604f5f3a5f329b393b37e9ebc2b8f",
+   "merkle_proof": [
+    "0x982f7553c484277559eb242622f728f9631b2453f9257a36db11ad01812ef916",
+    "0x2694e184045e47b5a853534d5b0e7e23087e2b79396f13bfe954a5319fc66099",
+    "0x54cd87859aadd09416525c6fdaf6441476d976ccb5cfb001da91f0a6520eed13",
+    "0x42c90642e876b16d76801f1213b721603d8f9c61278adb1d708deb8298937597",
+    "0xec4b2ecda541d7786946f36ab29651749c1e1aafe52e2b0ff249b2e2b2dbc5f4",
+    "0xa15569a2c2f6d3bc87f2af7c408845d6c41a9c39993716d915ede7dabd383d9d",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1792615187#f90bcfe24b876184",
+   "event": "SOVEREIGN_SETTLEMENT",
+   "role": "settlement",
+   "lease_objectID": "1792615193#183fbd6c4bf6385e",
+   "ui_six": false,
+   "leaf": "0x9b01a7b1907bad55c19b124863a075702d1006cb305cd96883e8dfec8c174a2a",
+   "leaf_preimage": "{\"amount\":240000,\"block_hash\":\"f90bcfe24b876184d4f1994d0f82d47018925fc5c60f3964eac654892f4282cebd200948b5b5581a9bda66128ad8665deb3355858e9bdb149349e26442847d05\",\"details\":\"amount=240000.0 | service=NFT_LEASE_NFT-MOD-PHI-REASONER | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=08c97620-138a-42c3-b516-10df88446fc5 | destination_entity=SHFO-AGENT-01\",\"event\":\"SOVEREIGN_SETTLEMENT\",\"objectID\":\"1792615187#f90bcfe24b876184\",\"prev_hash\":\"e461e39fb6d153a30b15c24b32b297957c951fd5a155b55c303fa70fbceffe52a6bd39a86374396e019a58d2703bd534ffaf5d5421a9ac4df515c9e0ed29726c\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"OFFICIALLY_SETTLED\",\"summary\":\"SOVEREIGN_SETTLEMENT OFFICIALLY_SETTLED amount=240000.0 | service=NFT_LEASE_NFT-MOD-PHI-REASONER | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=08c97620-138a-42c3-b516-10df88446fc5 | destination_entity=SHFO-AGENT-01\",\"timestamp\":1792615187.487968,\"timestamp_iso\":\"2026-10-21 20:39:47 UTC\",\"triad_anchor_status\":\"VALID\",\"verification\":\"PSB-SETTLEMENT\"}",
+   "record_sha256": "ff1396d906440b9bfcdfe841eaeafd51379a7e24db0b0081b0139cc4159ee1f3",
+   "merkle_proof": [
+    "0x9c5c9981984ff26415a30cfa16b4fb5356158dbcccf55a6e52a3a4ff4a117083",
+    "0x5c5db69cce34e02e2480d72f547d1d216a524a42269cafe67128d07e3c0a5f32",
+    "0x54cd87859aadd09416525c6fdaf6441476d976ccb5cfb001da91f0a6520eed13",
+    "0x42c90642e876b16d76801f1213b721603d8f9c61278adb1d708deb8298937597",
+    "0xec4b2ecda541d7786946f36ab29651749c1e1aafe52e2b0ff249b2e2b2dbc5f4",
+    "0xa15569a2c2f6d3bc87f2af7c408845d6c41a9c39993716d915ede7dabd383d9d",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1788908593#03f06b3513764e76",
+   "event": "VAULT_WITHDRAW",
+   "role": "vault_withdraw",
+   "lease_objectID": "1788908610#48fe6fe3d0449540",
+   "ui_six": false,
+   "leaf": "0x9c5c9981984ff26415a30cfa16b4fb5356158dbcccf55a6e52a3a4ff4a117083",
+   "leaf_preimage": "{\"amount\":1200000,\"block_hash\":\"\",\"details\":\"amount=1200000.0 | new_balance=9007526228.060253 | destination=PSB-RESERVE | handshake_uuid=55ae25cb-53fa-4906-9b97-bcb52638f795 | description=Sovereign Settlement for NFT_LEASE_SP-NFT-50B8FE66\",\"event\":\"VAULT_WITHDRAW\",\"objectID\":\"1788908593#03f06b3513764e76\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"SETTLED\",\"summary\":\"VAULT_WITHDRAW SETTLED amount=1200000.0 | new_balance=9007526228.060253 | destination=PSB-RESERVE | handshake_uuid=55ae25cb-53fa-4906-9b97-bcb52638f795 | description=Sovereign Settlement for NFT_LEASE_SP-NFT-50B8FE66\",\"timestamp\":1789566353.01967,\"timestamp_iso\":\"2026-09-16 13:45:53 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"VAULT-CREDIT-OUT\"}",
+   "record_sha256": "2fa77431c3f158dc7395ae100b94cb933b6f0aed9c27e8606d3af1ad0c36744c",
+   "merkle_proof": [
+    "0x9b01a7b1907bad55c19b124863a075702d1006cb305cd96883e8dfec8c174a2a",
+    "0x5c5db69cce34e02e2480d72f547d1d216a524a42269cafe67128d07e3c0a5f32",
+    "0x54cd87859aadd09416525c6fdaf6441476d976ccb5cfb001da91f0a6520eed13",
+    "0x42c90642e876b16d76801f1213b721603d8f9c61278adb1d708deb8298937597",
+    "0xec4b2ecda541d7786946f36ab29651749c1e1aafe52e2b0ff249b2e2b2dbc5f4",
+    "0xa15569a2c2f6d3bc87f2af7c408845d6c41a9c39993716d915ede7dabd383d9d",
+    "0xc6d1b007bccc05ec84d2dd5d593b8795916a6dd4e24826ba46932059e1f2b65f"
+   ]
+  },
+  {
+   "objectID": "1789312428#90ce2db3b9b458aa",
+   "event": "VAULT_WITHDRAW",
+   "role": "vault_withdraw",
+   "lease_objectID": "1789312438#186ee9645629f232",
+   "ui_six": false,
+   "leaf": "0xa0f8721f4fa8683390c729959d5452e754ae2ad1e6ae61c6244d960eeec3d41e",
+   "leaf_preimage": "{\"amount\":1631124,\"block_hash\":\"\",\"details\":\"amount=1631124 | new_balance=18412323729.710045 | destination=PSB-RESERVE | handshake_uuid=9ce620f8-7897-4c9c-a6bc-ba06118a544f | description=Sovereign Settlement for NFT_LEASE_F-INT-52e233af\",\"event\":\"VAULT_WITHDRAW\",\"objectID\":\"1789312428#90ce2db3b9b458aa\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"SETTLED\",\"summary\":\"VAULT_WITHDRAW SETTLED amount=1631124 | new_balance=18412323729.710045 | destination=PSB-RESERVE | handshake_uuid=9ce620f8-7897-4c9c-a6bc-ba06118a544f | description=Sovereign Settlement for NFT_LEASE_F-INT-52e233af\",\"timestamp\":1789566356.67428,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"VAULT-CREDIT-OUT\"}",
+   "record_sha256": "cee6e52556a1639e0bd4135847f0e2e0b64e95def12af55b4fc0362d3d827ca8",
+   "merkle_proof": [
+    "0xa4e10328799347a63560cfc34d7cdf809834c375b6b437fad427c01d736d19e2",
+    "0x6712dd18d89250195437cfaf9bd28eae9f9441d799bba06a3c7d0f140d11608e",
+    "0xabd18ee3b737f661c537b78cc4c5cc69982ccb67cb8325388ad76aa79949503f",
+    "0x02891f8b45252aa1595fd2d853b488e96013a19df8d05c26a8d9ddcc88a4fec6",
+    "0xc7e5e05ac356f643fe0c422c9cd70317533c0ecdb0b1a1ab5ceb02674f58f7c0",
+    "0x16ba66cb3dcb158e0c48ca2be6d2f654e64f10c8c575200c864ee7258a2136bc",
+    "0xf28cb5bee749cfa3f2dd43482e985f78e8d643921b13456fb3f3320977884c82"
+   ]
+  },
+  {
+   "objectID": "1789312500#41d0cd942210d279",
+   "event": "NFT_LEASE_INITIATED",
+   "role": "lease",
+   "lease_objectID": "1789312500#41d0cd942210d279",
+   "ui_six": true,
+   "leaf": "0xa4e10328799347a63560cfc34d7cdf809834c375b6b437fad427c01d736d19e2",
+   "leaf_preimage": "{\"block_hash\":\"\",\"details\":\"nft_id=F-INT-52e233af | lessee_id=silicon-sovereign-vault | duration_hours=23 | price_per_hour=103845 | total_cost=2388435 | lease_start_time=1789312500.467116 | lease_end_time=1789395300.4671168 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=5cfaf81a-069d-407d-b75d-ad84569f9ec1 | settlement_block_id=89f7d3fc1602a6b1\",\"event\":\"NFT_LEASE_INITIATED\",\"objectID\":\"1789312500#41d0cd942210d279\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"NFT-LEASE\",\"summary\":\"NFT_LEASE_INITIATED NFT-LEASE nft_id=F-INT-52e233af | lessee_id=silicon-sovereign-vault | duration_hours=23 | price_per_hour=103845 | total_cost=2388435 | lease_start_time=1789312500.467116 | lease_end_time=1789395300.4671168 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=5cfaf81a-069d-407d-b75d-ad84569f9ec1 | settlement_block_id=89f7d3fc1602a6b1\",\"timestamp\":1789566356.67573,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"NFT-LEASE\"}",
+   "record_sha256": "4f08b98b5dfd479e8ef8a4eca604d572b0665276f98b4e5f05143b52ef61ec8e",
+   "merkle_proof": [
+    "0xa0f8721f4fa8683390c729959d5452e754ae2ad1e6ae61c6244d960eeec3d41e",
+    "0x6712dd18d89250195437cfaf9bd28eae9f9441d799bba06a3c7d0f140d11608e",
+    "0xabd18ee3b737f661c537b78cc4c5cc69982ccb67cb8325388ad76aa79949503f",
+    "0x02891f8b45252aa1595fd2d853b488e96013a19df8d05c26a8d9ddcc88a4fec6",
+    "0xc7e5e05ac356f643fe0c422c9cd70317533c0ecdb0b1a1ab5ceb02674f58f7c0",
+    "0x16ba66cb3dcb158e0c48ca2be6d2f654e64f10c8c575200c864ee7258a2136bc",
+    "0xf28cb5bee749cfa3f2dd43482e985f78e8d643921b13456fb3f3320977884c82"
+   ]
+  },
+  {
+   "objectID": "1790200845#20e8e824e87baf82",
+   "event": "SOVEREIGN_SETTLEMENT",
+   "role": "settlement",
+   "lease_objectID": "1790200853#333c3e6117caa776",
+   "ui_six": false,
+   "leaf": "0xa5dd4ecb567c2c68b7465cdd2864867fc99a511e69deb6cedbecf7159ac39d02",
+   "leaf_preimage": "{\"amount\":1200000,\"block_hash\":\"20e8e824e87baf8266bf4207374c6dbc09acddd5334ed6c37293ddaa7eddd6abe27ac6be37cc7b9bd5247496aa4f4b8fd390f9683522430ba007dd1bd3bcd695\",\"details\":\"amount=1200000.0 | service=NFT_LEASE_SP-NFT-492144FA | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=77b765d6-bb78-4faa-8797-be264e1068d5 | destination_entity=SUID-0b1e7082c701f717\",\"event\":\"SOVEREIGN_SETTLEMENT\",\"objectID\":\"1790200845#20e8e824e87baf82\",\"prev_hash\":\"450941803b5abd5f4dd6c0f464501e0c927e299d39bbbded27672d02a02309d19d693c8ebbd8f8ceba2902770eaf0c0388848460378f1028783fe524574b0cf4\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"OFFICIALLY_SETTLED\",\"summary\":\"SOVEREIGN_SETTLEMENT OFFICIALLY_SETTLED amount=1200000.0 | service=NFT_LEASE_SP-NFT-492144FA | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=77b765d6-bb78-4faa-8797-be264e1068d5 | destination_entity=SUID-0b1e7082c701f717\",\"timestamp\":1790200845.639843,\"timestamp_iso\":\"2026-09-23 22:00:45 UTC\",\"triad_anchor_status\":\"VALID\",\"verification\":\"PSB-SETTLEMENT\"}",
+   "record_sha256": "529a3d5a7494db24a9cf39e798e741069fb8bf986f77fb6f0a01fd14e54046a3",
+   "merkle_proof": [
+    "0xb1d77a02c07e32ccdb39fad1d04694f7487d469259668e2dd05439956ce0ed9f",
+    "0xccc4a86e3442dea4b46d8fe1e7d028e99604444c0371af797206c05782b675da",
+    "0xabd18ee3b737f661c537b78cc4c5cc69982ccb67cb8325388ad76aa79949503f",
+    "0x02891f8b45252aa1595fd2d853b488e96013a19df8d05c26a8d9ddcc88a4fec6",
+    "0xc7e5e05ac356f643fe0c422c9cd70317533c0ecdb0b1a1ab5ceb02674f58f7c0",
+    "0x16ba66cb3dcb158e0c48ca2be6d2f654e64f10c8c575200c864ee7258a2136bc",
+    "0xf28cb5bee749cfa3f2dd43482e985f78e8d643921b13456fb3f3320977884c82"
+   ]
+  },
+  {
+   "objectID": "1789652202#4a900cdf9239470e",
+   "event": "SOVEREIGN_SETTLEMENT",
+   "role": "settlement",
+   "lease_objectID": "1789652210#a8135e690d5d2793",
+   "ui_six": false,
+   "leaf": "0xb1d77a02c07e32ccdb39fad1d04694f7487d469259668e2dd05439956ce0ed9f",
+   "leaf_preimage": "{\"amount\":1200000,\"block_hash\":\"4a900cdf9239470e240f5a138cd5bd3048046e3eb91353f2d2ab9a6ffb9ab099351b553809ffabc15c8f6eb1da0666efa620f5579d2a6b65fbf01b585255440e\",\"details\":\"amount=1200000.0 | service=NFT_LEASE_SP-NFT-7EC2C8B9 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=37fae73d-7d98-4e10-ba11-f850a3eab235 | destination_entity=SUID-0933e071c92ea084\",\"event\":\"SOVEREIGN_SETTLEMENT\",\"objectID\":\"1789652202#4a900cdf9239470e\",\"prev_hash\":\"f5d2e231ab11f5cedd15d579f9358d79cb415bbbb4d9dae08a479b087c43b92cb20b631f6376284dc249c2b12ff1ecfb6d07a43a0b745a38fc62b7f998e1539a\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"OFFICIALLY_SETTLED\",\"summary\":\"SOVEREIGN_SETTLEMENT OFFICIALLY_SETTLED amount=1200000.0 | service=NFT_LEASE_SP-NFT-7EC2C8B9 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=37fae73d-7d98-4e10-ba11-f850a3eab235 | destination_entity=SUID-0933e071c92ea084\",\"timestamp\":1789652202.208458,\"timestamp_iso\":\"2026-09-17 13:36:42 UTC\",\"triad_anchor_status\":\"VALID\",\"verification\":\"PSB-SETTLEMENT\"}",
+   "record_sha256": "fd24137b64a9dfc4a1749ebf6bff14dc1b26bcfea6eec4f4ad3ee7663b7a85ea",
+   "merkle_proof": [
+    "0xa5dd4ecb567c2c68b7465cdd2864867fc99a511e69deb6cedbecf7159ac39d02",
+    "0xccc4a86e3442dea4b46d8fe1e7d028e99604444c0371af797206c05782b675da",
+    "0xabd18ee3b737f661c537b78cc4c5cc69982ccb67cb8325388ad76aa79949503f",
+    "0x02891f8b45252aa1595fd2d853b488e96013a19df8d05c26a8d9ddcc88a4fec6",
+    "0xc7e5e05ac356f643fe0c422c9cd70317533c0ecdb0b1a1ab5ceb02674f58f7c0",
+    "0x16ba66cb3dcb158e0c48ca2be6d2f654e64f10c8c575200c864ee7258a2136bc",
+    "0xf28cb5bee749cfa3f2dd43482e985f78e8d643921b13456fb3f3320977884c82"
+   ]
+  },
+  {
+   "objectID": "1788907228#43953af2fb4d667b",
+   "event": "NFT_LEASE_INITIATED",
+   "role": "lease",
+   "lease_objectID": "1788907228#43953af2fb4d667b",
+   "ui_six": false,
+   "leaf": "0xb2177018fac9464272a5172d2811dd8e52981ceed9deaf2deb3dca2983d2dbfe",
+   "leaf_preimage": "{\"block_hash\":\"\",\"details\":\"nft_id=SP-NFT-E37F547A | lessee_id=SUID-0933e071c92ea084 | duration_hours=24 | price_per_hour=50000.0 | total_cost=1200000.0 | lease_start_time=1788907228.9022965 | lease_end_time=1788993628.9022968 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=9936fa5f-494a-4eb3-bd0a-d320fc4a134c | settlement_block_id=50fd72a3de6cb2a5\",\"event\":\"NFT_LEASE_INITIATED\",\"objectID\":\"1788907228#43953af2fb4d667b\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"NFT-LEASE\",\"summary\":\"NFT_LEASE_INITIATED NFT-LEASE nft_id=SP-NFT-E37F547A | lessee_id=SUID-0933e071c92ea084 | duration_hours=24 | price_per_hour=50000.0 | total_cost=1200000.0 | lease_start_time=1788907228.9022965 | lease_end_time=1788993628.9022968 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=9936fa5f-494a-4eb3-bd0a-d320fc4a134c | settlement_block_id=50fd72a3de6cb2a5\",\"timestamp\":1789566351.73098,\"timestamp_iso\":\"2026-09-16 13:45:51 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"NFT-LEASE\"}",
+   "record_sha256": "1b130d41404d049348f36d9407b3a0357f2a168f902d7bb08f9ad01199843aab",
+   "merkle_proof": [
+    "0xbd4e840f7b46087ed2ed508d3798945763ef03c4b1c3bc5604b579f00bd03803",
+    "0x45b5b63b64f15809668938f5fdd6cb627216c4e257b8a36b1dd090b7c4a6161e",
+    "0x6abcd47bc5b04f82c6bacdea0bfcfd9e636a4c3a0a7bf47cd51c4dc150a555e5",
+    "0x02891f8b45252aa1595fd2d853b488e96013a19df8d05c26a8d9ddcc88a4fec6",
+    "0xc7e5e05ac356f643fe0c422c9cd70317533c0ecdb0b1a1ab5ceb02674f58f7c0",
+    "0x16ba66cb3dcb158e0c48ca2be6d2f654e64f10c8c575200c864ee7258a2136bc",
+    "0xf28cb5bee749cfa3f2dd43482e985f78e8d643921b13456fb3f3320977884c82"
+   ]
+  },
+  {
+   "objectID": "1789312450#bbccf4bfd9c39ebc",
+   "event": "SOVEREIGN_SETTLEMENT",
+   "role": "settlement",
+   "lease_objectID": "1789312460#49f10e084406f898",
+   "ui_six": true,
+   "leaf": "0xbd4e840f7b46087ed2ed508d3798945763ef03c4b1c3bc5604b579f00bd03803",
+   "leaf_preimage": "{\"amount\":745121,\"block_hash\":\"\",\"details\":\"amount=745121 | service=NFT_LEASE_F-INT-52e233af | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=43b56aaf-d059-4154-b942-fba5e92b72aa | destination_entity=gulf-sovereign-hub\",\"event\":\"SOVEREIGN_SETTLEMENT\",\"objectID\":\"1789312450#bbccf4bfd9c39ebc\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"OFFICIALLY_SETTLED\",\"summary\":\"SOVEREIGN_SETTLEMENT OFFICIALLY_SETTLED amount=745121 | service=NFT_LEASE_F-INT-52e233af | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=43b56aaf-d059-4154-b942-fba5e92b72aa | destination_entity=gulf-sovereign-hub\",\"timestamp\":1789566356.674759,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"PSB-SETTLEMENT\"}",
+   "record_sha256": "0ad91ffdd1cde543e367951a1e942e39b83f67b046d3821c1b8f17ed7cc8bcea",
+   "merkle_proof": [
+    "0xb2177018fac9464272a5172d2811dd8e52981ceed9deaf2deb3dca2983d2dbfe",
+    "0x45b5b63b64f15809668938f5fdd6cb627216c4e257b8a36b1dd090b7c4a6161e",
+    "0x6abcd47bc5b04f82c6bacdea0bfcfd9e636a4c3a0a7bf47cd51c4dc150a555e5",
+    "0x02891f8b45252aa1595fd2d853b488e96013a19df8d05c26a8d9ddcc88a4fec6",
+    "0xc7e5e05ac356f643fe0c422c9cd70317533c0ecdb0b1a1ab5ceb02674f58f7c0",
+    "0x16ba66cb3dcb158e0c48ca2be6d2f654e64f10c8c575200c864ee7258a2136bc",
+    "0xf28cb5bee749cfa3f2dd43482e985f78e8d643921b13456fb3f3320977884c82"
+   ]
+  },
+  {
+   "objectID": "1788908784#f49dde6d9c7753c8",
+   "event": "VAULT_WITHDRAW",
+   "role": "vault_withdraw",
+   "lease_objectID": "1788908800#8729c111698002fd",
+   "ui_six": false,
+   "leaf": "0xc05e4c2b97e4492d40ded5efa5a3b480046a37d1cd3b3d30134fe99011a89a03",
+   "leaf_preimage": "{\"amount\":1200000,\"block_hash\":\"\",\"details\":\"amount=1200000.0 | new_balance=8897445219.209818 | destination=PSB-RESERVE | handshake_uuid=775d46f1-5f55-48b3-9b84-e54e2fa19363 | description=Sovereign Settlement for NFT_LEASE_SP-NFT-7EAC7C49\",\"event\":\"VAULT_WITHDRAW\",\"objectID\":\"1788908784#f49dde6d9c7753c8\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"SETTLED\",\"summary\":\"VAULT_WITHDRAW SETTLED amount=1200000.0 | new_balance=8897445219.209818 | destination=PSB-RESERVE | handshake_uuid=775d46f1-5f55-48b3-9b84-e54e2fa19363 | description=Sovereign Settlement for NFT_LEASE_SP-NFT-7EAC7C49\",\"timestamp\":1789566353.122958,\"timestamp_iso\":\"2026-09-16 13:45:53 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"VAULT-CREDIT-OUT\"}",
+   "record_sha256": "65512ded09b47c0594f1d68e0daf0c78582e4a45066869ee43d131f494b902c2",
+   "merkle_proof": [
+    "0xc89b6b4b32a8065b69f6fcf5aa35532ffe6173d150d7abdff81456a88de432bc",
+    "0xd97eb2085ba1fad4ee20dc096abc1aa2a12fa7b3a603f1b28315b0212f6b58af",
+    "0x6abcd47bc5b04f82c6bacdea0bfcfd9e636a4c3a0a7bf47cd51c4dc150a555e5",
+    "0x02891f8b45252aa1595fd2d853b488e96013a19df8d05c26a8d9ddcc88a4fec6",
+    "0xc7e5e05ac356f643fe0c422c9cd70317533c0ecdb0b1a1ab5ceb02674f58f7c0",
+    "0x16ba66cb3dcb158e0c48ca2be6d2f654e64f10c8c575200c864ee7258a2136bc",
+    "0xf28cb5bee749cfa3f2dd43482e985f78e8d643921b13456fb3f3320977884c82"
+   ]
+  },
+  {
+   "objectID": "1789156893#ae9f840c70a7c329",
+   "event": "SOVEREIGN_SETTLEMENT",
+   "role": "settlement",
+   "lease_objectID": "1789156903#f0d9bf35f9debefa",
+   "ui_six": true,
+   "leaf": "0xc89b6b4b32a8065b69f6fcf5aa35532ffe6173d150d7abdff81456a88de432bc",
+   "leaf_preimage": "{\"amount\":2523377,\"block_hash\":\"\",\"details\":\"amount=2523377 | service=NFT_LEASE_F-INT-52e233af | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=65272649-e3eb-470e-bbdd-1da597255d6b | destination_entity=nordic-sovereign-node\",\"event\":\"SOVEREIGN_SETTLEMENT\",\"objectID\":\"1789156893#ae9f840c70a7c329\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"OFFICIALLY_SETTLED\",\"summary\":\"SOVEREIGN_SETTLEMENT OFFICIALLY_SETTLED amount=2523377 | service=NFT_LEASE_F-INT-52e233af | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=65272649-e3eb-470e-bbdd-1da597255d6b | destination_entity=nordic-sovereign-node\",\"timestamp\":1789566356.027013,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"PSB-SETTLEMENT\"}",
+   "record_sha256": "ba3d83d6a779eb06eacc59884cb164d3da6217acd638636aae1622dc99897add",
+   "merkle_proof": [
+    "0xc05e4c2b97e4492d40ded5efa5a3b480046a37d1cd3b3d30134fe99011a89a03",
+    "0xd97eb2085ba1fad4ee20dc096abc1aa2a12fa7b3a603f1b28315b0212f6b58af",
+    "0x6abcd47bc5b04f82c6bacdea0bfcfd9e636a4c3a0a7bf47cd51c4dc150a555e5",
+    "0x02891f8b45252aa1595fd2d853b488e96013a19df8d05c26a8d9ddcc88a4fec6",
+    "0xc7e5e05ac356f643fe0c422c9cd70317533c0ecdb0b1a1ab5ceb02674f58f7c0",
+    "0x16ba66cb3dcb158e0c48ca2be6d2f654e64f10c8c575200c864ee7258a2136bc",
+    "0xf28cb5bee749cfa3f2dd43482e985f78e8d643921b13456fb3f3320977884c82"
+   ]
+  },
+  {
+   "objectID": "1789652210#a8135e690d5d2793",
+   "event": "NFT_LEASE_INITIATED",
+   "role": "lease",
+   "lease_objectID": "1789652210#a8135e690d5d2793",
+   "ui_six": false,
+   "leaf": "0xcaa3f223ab671437b65611989207ef22178741c6fc1860bbad1793ed5b45aa6c",
+   "leaf_preimage": "{\"block_hash\":\"a8135e690d5d27939e2ea2a4a1bd14b87718955664991d23cdda527a214a06b953bc031289e8a6994a9df116845e3d28499529b65c2b931030956be28dcbdcb8\",\"details\":\"nft_id=SP-NFT-7EC2C8B9 | lessee_id=SUID-0933e071c92ea084 | duration_hours=24 | price_per_hour=50000.0 | total_cost=1200000.0 | lease_start_time=1789652210.7740326 | lease_end_time=1789738610.7740333 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=a4f37455-84de-4f22-ac24-306587994253 | settlement_block_id=4a900cdf9239470e\",\"event\":\"NFT_LEASE_INITIATED\",\"objectID\":\"1789652210#a8135e690d5d2793\",\"prev_hash\":\"4a900cdf9239470e240f5a138cd5bd3048046e3eb91353f2d2ab9a6ffb9ab099351b553809ffabc15c8f6eb1da0666efa620f5579d2a6b65fbf01b585255440e\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"NFT-LEASE\",\"summary\":\"NFT_LEASE_INITIATED NFT-LEASE nft_id=SP-NFT-7EC2C8B9 | lessee_id=SUID-0933e071c92ea084 | duration_hours=24 | price_per_hour=50000.0 | total_cost=1200000.0 | lease_start_time=1789652210.7740326 | lease_end_time=1789738610.7740333 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=a4f37455-84de-4f22-ac24-306587994253 | settlement_block_id=4a900cdf9239470e\",\"timestamp\":1789652210.81597,\"timestamp_iso\":\"2026-09-17 13:36:50 UTC\",\"triad_anchor_status\":\"VALID\",\"verification\":\"NFT-LEASE\"}",
+   "record_sha256": "419b86ba17a0c01efefd905be419680488d82a69ce09a0864e7eb1edcb8d3d51",
+   "merkle_proof": [
+    "0xcd3bf095e36a004992da344a92dbde8147333cf32bdb03795aa1dee46e882e7f",
+    "0xcf46a4d7b974428b44dbf1e9d03c79cd77b93dccff86aed8d7564bc677addbbd",
+    "0x180ca6a0f46dfbc8dbeffb79b36443a70472c21d3ba1d994c37d2bbb708e19df",
+    "0xe0517d0890503e5d63e3c761cc78124bcc44ab607a14b32fb9a48f3dd8d6d9ec",
+    "0xc7e5e05ac356f643fe0c422c9cd70317533c0ecdb0b1a1ab5ceb02674f58f7c0",
+    "0x16ba66cb3dcb158e0c48ca2be6d2f654e64f10c8c575200c864ee7258a2136bc",
+    "0xf28cb5bee749cfa3f2dd43482e985f78e8d643921b13456fb3f3320977884c82"
+   ]
+  },
+  {
+   "objectID": "1788907215#50fd72a3de6cb2a5",
+   "event": "SOVEREIGN_SETTLEMENT",
+   "role": "settlement",
+   "lease_objectID": "1788907228#43953af2fb4d667b",
+   "ui_six": false,
+   "leaf": "0xcd3bf095e36a004992da344a92dbde8147333cf32bdb03795aa1dee46e882e7f",
+   "leaf_preimage": "{\"amount\":1200000,\"block_hash\":\"\",\"details\":\"amount=1200000.0 | service=NFT_LEASE_SP-NFT-E37F547A | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=f734d154-44cc-47cc-9e35-5a22bd65b7f4 | destination_entity=SUID-0933e071c92ea084\",\"event\":\"SOVEREIGN_SETTLEMENT\",\"objectID\":\"1788907215#50fd72a3de6cb2a5\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"OFFICIALLY_SETTLED\",\"summary\":\"SOVEREIGN_SETTLEMENT OFFICIALLY_SETTLED amount=1200000.0 | service=NFT_LEASE_SP-NFT-E37F547A | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=f734d154-44cc-47cc-9e35-5a22bd65b7f4 | destination_entity=SUID-0933e071c92ea084\",\"timestamp\":1789566351.725076,\"timestamp_iso\":\"2026-09-16 13:45:51 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"PSB-SETTLEMENT\"}",
+   "record_sha256": "df9644899f5442b9a785b772491b8a9fd0a056c51f6491ed2ae3a412b09d3077",
+   "merkle_proof": [
+    "0xcaa3f223ab671437b65611989207ef22178741c6fc1860bbad1793ed5b45aa6c",
+    "0xcf46a4d7b974428b44dbf1e9d03c79cd77b93dccff86aed8d7564bc677addbbd",
+    "0x180ca6a0f46dfbc8dbeffb79b36443a70472c21d3ba1d994c37d2bbb708e19df",
+    "0xe0517d0890503e5d63e3c761cc78124bcc44ab607a14b32fb9a48f3dd8d6d9ec",
+    "0xc7e5e05ac356f643fe0c422c9cd70317533c0ecdb0b1a1ab5ceb02674f58f7c0",
+    "0x16ba66cb3dcb158e0c48ca2be6d2f654e64f10c8c575200c864ee7258a2136bc",
+    "0xf28cb5bee749cfa3f2dd43482e985f78e8d643921b13456fb3f3320977884c82"
+   ]
+  },
+  {
+   "objectID": "1788995117#e6c65bccbbb230b2",
+   "event": "SOVEREIGN_SETTLEMENT",
+   "role": "settlement",
+   "lease_objectID": "1788995126#54a9d82420e337d6",
+   "ui_six": false,
+   "leaf": "0xd563404e05ac91b64e2405140531b986b0dc3f5eb27968f0afef5572bac2e7a8",
+   "leaf_preimage": "{\"amount\":240000,\"block_hash\":\"\",\"details\":\"amount=240000.0 | service=NFT_LEASE_NFT-MOD-PHI-REASONER | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=083bf7ab-a898-4869-a836-6f1aab1c903f | destination_entity=SHFO-AGENT-01\",\"event\":\"SOVEREIGN_SETTLEMENT\",\"objectID\":\"1788995117#e6c65bccbbb230b2\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"OFFICIALLY_SETTLED\",\"summary\":\"SOVEREIGN_SETTLEMENT OFFICIALLY_SETTLED amount=240000.0 | service=NFT_LEASE_NFT-MOD-PHI-REASONER | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=083bf7ab-a898-4869-a836-6f1aab1c903f | destination_entity=SHFO-AGENT-01\",\"timestamp\":1789566355.774252,\"timestamp_iso\":\"2026-09-16 13:45:55 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"PSB-SETTLEMENT\"}",
+   "record_sha256": "0e21106e866d5cf44a5b6953053e89924d578cb87517d17779c02ff17a64b792",
+   "merkle_proof": [
+    "0xe7684073e7715dc26741a07193b9151b88dc1c48e581de0675d30201afb6e03a",
+    "0xad8fc31a9bac2a338320d7f7bc8fd1a71863b2f485e7aed17753ccb43e87b0f1",
+    "0x180ca6a0f46dfbc8dbeffb79b36443a70472c21d3ba1d994c37d2bbb708e19df",
+    "0xe0517d0890503e5d63e3c761cc78124bcc44ab607a14b32fb9a48f3dd8d6d9ec",
+    "0xc7e5e05ac356f643fe0c422c9cd70317533c0ecdb0b1a1ab5ceb02674f58f7c0",
+    "0x16ba66cb3dcb158e0c48ca2be6d2f654e64f10c8c575200c864ee7258a2136bc",
+    "0xf28cb5bee749cfa3f2dd43482e985f78e8d643921b13456fb3f3320977884c82"
+   ]
+  },
+  {
+   "objectID": "1788907792#2db0ba99a7ed91c6",
+   "event": "NFT_LEASE_INITIATED",
+   "role": "lease",
+   "lease_objectID": "1788907792#2db0ba99a7ed91c6",
+   "ui_six": false,
+   "leaf": "0xe7684073e7715dc26741a07193b9151b88dc1c48e581de0675d30201afb6e03a",
+   "leaf_preimage": "{\"block_hash\":\"\",\"details\":\"nft_id=SP-NFT-42F070C7 | lessee_id=SUID-0933e071c92ea084 | duration_hours=24 | price_per_hour=50000.0 | total_cost=1200000.0 | lease_start_time=1788907792.7755623 | lease_end_time=1788994192.7755628 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=f3a2a41d-10d7-497f-9d5e-16f643b31d3b | settlement_block_id=89414cdd640c196f\",\"event\":\"NFT_LEASE_INITIATED\",\"objectID\":\"1788907792#2db0ba99a7ed91c6\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"NFT-LEASE\",\"summary\":\"NFT_LEASE_INITIATED NFT-LEASE nft_id=SP-NFT-42F070C7 | lessee_id=SUID-0933e071c92ea084 | duration_hours=24 | price_per_hour=50000.0 | total_cost=1200000.0 | lease_start_time=1788907792.7755623 | lease_end_time=1788994192.7755628 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=f3a2a41d-10d7-497f-9d5e-16f643b31d3b | settlement_block_id=89414cdd640c196f\",\"timestamp\":1789566352.28672,\"timestamp_iso\":\"2026-09-16 13:45:52 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"NFT-LEASE\"}",
+   "record_sha256": "505536b0fb7c1e3c57d493efc89eeca92b009836672c00178f94e8af2e3f72e4",
+   "merkle_proof": [
+    "0xd563404e05ac91b64e2405140531b986b0dc3f5eb27968f0afef5572bac2e7a8",
+    "0xad8fc31a9bac2a338320d7f7bc8fd1a71863b2f485e7aed17753ccb43e87b0f1",
+    "0x180ca6a0f46dfbc8dbeffb79b36443a70472c21d3ba1d994c37d2bbb708e19df",
+    "0xe0517d0890503e5d63e3c761cc78124bcc44ab607a14b32fb9a48f3dd8d6d9ec",
+    "0xc7e5e05ac356f643fe0c422c9cd70317533c0ecdb0b1a1ab5ceb02674f58f7c0",
+    "0x16ba66cb3dcb158e0c48ca2be6d2f654e64f10c8c575200c864ee7258a2136bc",
+    "0xf28cb5bee749cfa3f2dd43482e985f78e8d643921b13456fb3f3320977884c82"
+   ]
+  },
+  {
+   "objectID": "1789156847#944aab21693d629d",
+   "event": "NFT_LEASE_INITIATED",
+   "role": "lease",
+   "lease_objectID": "1789156847#944aab21693d629d",
+   "ui_six": false,
+   "leaf": "0xeb12a88b50278e805087d5842447c42c7f7bee5a4d107b81566655557d5f4702",
+   "leaf_preimage": "{\"block_hash\":\"\",\"details\":\"nft_id=F-INT-52e233af | lessee_id=institutional-vault-01 | duration_hours=28 | price_per_hour=146102 | total_cost=4090856 | lease_start_time=1789156847.163746 | lease_end_time=1789257647.1637466 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=c32cf08c-d912-40cd-8e82-0fe71e62f0f1 | settlement_block_id=601817501b57de26\",\"event\":\"NFT_LEASE_INITIATED\",\"objectID\":\"1789156847#944aab21693d629d\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"NFT-LEASE\",\"summary\":\"NFT_LEASE_INITIATED NFT-LEASE nft_id=F-INT-52e233af | lessee_id=institutional-vault-01 | duration_hours=28 | price_per_hour=146102 | total_cost=4090856 | lease_start_time=1789156847.163746 | lease_end_time=1789257647.1637466 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=c32cf08c-d912-40cd-8e82-0fe71e62f0f1 | settlement_block_id=601817501b57de26\",\"timestamp\":1789566356.025717,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"NFT-LEASE\"}",
+   "record_sha256": "1b7014247304f7f0037ca38e1ab9b340b9c4071c72193db4ca36b9594b180a40",
+   "merkle_proof": [
+    "0xed2031fe07e672bb494eb0de122381b5d372dfcc6335129d195dd00f15bceab4",
+    "0x70dd443d1b96cb70d842f8cd0fd3aed31d0dd63a1378df97ebdfd846188854ff",
+    "0xe0ac5bdafc807f36893201510ad432fd5ba73ded9c260f67a8ac4a6b9cab56bf",
+    "0xe0517d0890503e5d63e3c761cc78124bcc44ab607a14b32fb9a48f3dd8d6d9ec",
+    "0xc7e5e05ac356f643fe0c422c9cd70317533c0ecdb0b1a1ab5ceb02674f58f7c0",
+    "0x16ba66cb3dcb158e0c48ca2be6d2f654e64f10c8c575200c864ee7258a2136bc",
+    "0xf28cb5bee749cfa3f2dd43482e985f78e8d643921b13456fb3f3320977884c82"
+   ]
+  },
+  {
+   "objectID": "1789312834#23f66f769e889167",
+   "event": "NFT_LEASE_INITIATED",
+   "role": "lease",
+   "lease_objectID": "1789312834#23f66f769e889167",
+   "ui_six": false,
+   "leaf": "0xed2031fe07e672bb494eb0de122381b5d372dfcc6335129d195dd00f15bceab4",
+   "leaf_preimage": "{\"block_hash\":\"\",\"details\":\"nft_id=NFT-QUOTA-G3F-MAX | lessor_id=INSTITUTIONAL-VAULT-01 | lessee_id=GEMINI-CLI-MESH | duration_hours=8760 | price_per_hour=57077.625570776254 | total_cost=500000000.0 | lease_start_time=1789312834.0650587 | lease_end_time=1820848834.0650592 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=6706df6b-0ca0-40aa-874b-9173cf74729b | settlement_block_id=9e0cb2b7031e99d7\",\"event\":\"NFT_LEASE_INITIATED\",\"objectID\":\"1789312834#23f66f769e889167\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"NFT-LEASE\",\"summary\":\"NFT_LEASE_INITIATED NFT-LEASE nft_id=NFT-QUOTA-G3F-MAX | lessor_id=INSTITUTIONAL-VAULT-01 | lessee_id=GEMINI-CLI-MESH | duration_hours=8760 | price_per_hour=57077.625570776254 | total_cost=500000000.0 | lease_start_time=1789312834.0650587 | lease_end_time=1820848834.0650592 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=6706df6b-0ca0-40aa-874b-9173cf74729b | settlement_block_id=9e0cb2b7031e99d7\",\"timestamp\":1789566356.778214,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"NFT-LEASE\"}",
+   "record_sha256": "028b2318b367ba0fa73e6e07fc9d8a70e7b15577d460919887de11f142783e42",
+   "merkle_proof": [
+    "0xeb12a88b50278e805087d5842447c42c7f7bee5a4d107b81566655557d5f4702",
+    "0x70dd443d1b96cb70d842f8cd0fd3aed31d0dd63a1378df97ebdfd846188854ff",
+    "0xe0ac5bdafc807f36893201510ad432fd5ba73ded9c260f67a8ac4a6b9cab56bf",
+    "0xe0517d0890503e5d63e3c761cc78124bcc44ab607a14b32fb9a48f3dd8d6d9ec",
+    "0xc7e5e05ac356f643fe0c422c9cd70317533c0ecdb0b1a1ab5ceb02674f58f7c0",
+    "0x16ba66cb3dcb158e0c48ca2be6d2f654e64f10c8c575200c864ee7258a2136bc",
+    "0xf28cb5bee749cfa3f2dd43482e985f78e8d643921b13456fb3f3320977884c82"
+   ]
+  },
+  {
+   "objectID": "1788911051#2ebe70a76d385632",
+   "event": "NFT_LEASE_INITIATED",
+   "role": "lease",
+   "lease_objectID": "1788911051#2ebe70a76d385632",
+   "ui_six": false,
+   "leaf": "0xeee27eac0763deab42c5b79eabb8bff50e5e09a397ee3e5760b094cb0cb666c5",
+   "leaf_preimage": "{\"block_hash\":\"\",\"details\":\"nft_id=SP-NFT-31E41A19 | lessee_id=SUID-0933e071c92ea084 | duration_hours=24 | price_per_hour=50000.0 | total_cost=1200000.0 | lease_start_time=1788911051.791666 | lease_end_time=1788997451.791666 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=d31b0ac1-50f3-487d-845e-ff241926e1c0 | settlement_block_id=5aaf4459c4d7b68a\",\"event\":\"NFT_LEASE_INITIATED\",\"objectID\":\"1788911051#2ebe70a76d385632\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"NFT-LEASE\",\"summary\":\"NFT_LEASE_INITIATED NFT-LEASE nft_id=SP-NFT-31E41A19 | lessee_id=SUID-0933e071c92ea084 | duration_hours=24 | price_per_hour=50000.0 | total_cost=1200000.0 | lease_start_time=1788911051.791666 | lease_end_time=1788997451.791666 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=d31b0ac1-50f3-487d-845e-ff241926e1c0 | settlement_block_id=5aaf4459c4d7b68a\",\"timestamp\":1789566355.158405,\"timestamp_iso\":\"2026-09-16 13:45:55 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"NFT-LEASE\"}",
+   "record_sha256": "f12dc457a488610a3bbc83edd8f97c024fa1cfb8778ebc319580fd99ecf4b832",
+   "merkle_proof": [
+    "0xf060e96a3f6524593789b2dff810ffe0db73b06e306b179b974ccc6b1a345bde",
+    "0x55e6a34b13bc467109af01eac25d2842a862467141ce1df3f305540026b553f0",
+    "0xe0ac5bdafc807f36893201510ad432fd5ba73ded9c260f67a8ac4a6b9cab56bf",
+    "0xe0517d0890503e5d63e3c761cc78124bcc44ab607a14b32fb9a48f3dd8d6d9ec",
+    "0xc7e5e05ac356f643fe0c422c9cd70317533c0ecdb0b1a1ab5ceb02674f58f7c0",
+    "0x16ba66cb3dcb158e0c48ca2be6d2f654e64f10c8c575200c864ee7258a2136bc",
+    "0xf28cb5bee749cfa3f2dd43482e985f78e8d643921b13456fb3f3320977884c82"
+   ]
+  },
+  {
+   "objectID": "1788995126#54a9d82420e337d6",
+   "event": "NFT_LEASE_INITIATED",
+   "role": "lease",
+   "lease_objectID": "1788995126#54a9d82420e337d6",
+   "ui_six": false,
+   "leaf": "0xf060e96a3f6524593789b2dff810ffe0db73b06e306b179b974ccc6b1a345bde",
+   "leaf_preimage": "{\"block_hash\":\"\",\"details\":\"nft_id=NFT-MOD-PHI-REASONER | lessee_id=SHFO-AGENT-01 | duration_hours=48 | price_per_hour=5000.0 | total_cost=240000.0 | lease_start_time=1788995126.3441215 | lease_end_time=1789167926.344122 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=2c87a99d-0cc7-4cfa-b659-d2be7063a2d2 | settlement_block_id=e6c65bccbbb230b2\",\"event\":\"NFT_LEASE_INITIATED\",\"objectID\":\"1788995126#54a9d82420e337d6\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"NFT-LEASE\",\"summary\":\"NFT_LEASE_INITIATED NFT-LEASE nft_id=NFT-MOD-PHI-REASONER | lessee_id=SHFO-AGENT-01 | duration_hours=48 | price_per_hour=5000.0 | total_cost=240000.0 | lease_start_time=1788995126.3441215 | lease_end_time=1789167926.344122 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=2c87a99d-0cc7-4cfa-b659-d2be7063a2d2 | settlement_block_id=e6c65bccbbb230b2\",\"timestamp\":1789566355.774394,\"timestamp_iso\":\"2026-09-16 13:45:55 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"NFT-LEASE\"}",
+   "record_sha256": "16927d378ad83a11421e2d5204bc0be642e593a4d3f90462044afe45820f5877",
+   "merkle_proof": [
+    "0xeee27eac0763deab42c5b79eabb8bff50e5e09a397ee3e5760b094cb0cb666c5",
+    "0x55e6a34b13bc467109af01eac25d2842a862467141ce1df3f305540026b553f0",
+    "0xe0ac5bdafc807f36893201510ad432fd5ba73ded9c260f67a8ac4a6b9cab56bf",
+    "0xe0517d0890503e5d63e3c761cc78124bcc44ab607a14b32fb9a48f3dd8d6d9ec",
+    "0xc7e5e05ac356f643fe0c422c9cd70317533c0ecdb0b1a1ab5ceb02674f58f7c0",
+    "0x16ba66cb3dcb158e0c48ca2be6d2f654e64f10c8c575200c864ee7258a2136bc",
+    "0xf28cb5bee749cfa3f2dd43482e985f78e8d643921b13456fb3f3320977884c82"
+   ]
+  },
+  {
+   "objectID": "1789312490#971c057963f22799",
+   "event": "VAULT_WITHDRAW",
+   "role": "vault_withdraw",
+   "lease_objectID": "1789312500#41d0cd942210d279",
+   "ui_six": true,
+   "leaf": "0xf270315b13f2457c4da2b9e7a76cad40bdf19bcc6592150090f51430775ece4b",
+   "leaf_preimage": "{\"amount\":2388435,\"block_hash\":\"\",\"details\":\"amount=2388435 | new_balance=18406720847.710045 | destination=PSB-RESERVE | handshake_uuid=61802b33-9394-4b27-8d6b-f5cbd68b91bf | description=Sovereign Settlement for NFT_LEASE_F-INT-52e233af\",\"event\":\"VAULT_WITHDRAW\",\"objectID\":\"1789312490#971c057963f22799\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"SETTLED\",\"summary\":\"VAULT_WITHDRAW SETTLED amount=2388435 | new_balance=18406720847.710045 | destination=PSB-RESERVE | handshake_uuid=61802b33-9394-4b27-8d6b-f5cbd68b91bf | description=Sovereign Settlement for NFT_LEASE_F-INT-52e233af\",\"timestamp\":1789566356.675431,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"VAULT-CREDIT-OUT\"}",
+   "record_sha256": "799d648033b0aed35bf20376e0a91d45faac0fc7de81d8050053aae12df49372",
+   "merkle_proof": [
+    "0xf7064704f4cc3efb4781102896b6f1d30f6ca9185a6a546bbac81a08cdbe9760",
+    "0xf635f4b4c379286dfbb7b72ce3ae71fe7cf25bfa789e88fb12e6d9ccef3fcc73",
+    "0xbeff932f038fe9206d2e4324c09f336702043a90e8f41295d0660b4238266521",
+    "0xe4b8f31cb9ab15550a7465981c1e89bd81305715693bf189447fcd4705edd518",
+    "0xfc03f2fb32ae1a8b5f559d9a6807b115db396b3f306901a7e757dddd256d959e",
+    "0x16ba66cb3dcb158e0c48ca2be6d2f654e64f10c8c575200c864ee7258a2136bc",
+    "0xf28cb5bee749cfa3f2dd43482e985f78e8d643921b13456fb3f3320977884c82"
+   ]
+  },
+  {
+   "objectID": "1789070127#124844e97dc26a79",
+   "event": "VAULT_WITHDRAW",
+   "role": "vault_withdraw",
+   "lease_objectID": "1789070138#b54eb7a4fc570dd3",
+   "ui_six": false,
+   "leaf": "0xf7064704f4cc3efb4781102896b6f1d30f6ca9185a6a546bbac81a08cdbe9760",
+   "leaf_preimage": "{\"amount\":500000000,\"block_hash\":\"\",\"details\":\"amount=500000000.0 | new_balance=8279442621.153576 | destination=PSB-RESERVE | handshake_uuid=4d7dccef-be3a-4583-8d11-08d84c99aa6d | description=Sovereign Settlement for NFT_LEASE_NFT-QUOTA-G3F-MAX\",\"event\":\"VAULT_WITHDRAW\",\"objectID\":\"1789070127#124844e97dc26a79\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"SETTLED\",\"summary\":\"VAULT_WITHDRAW SETTLED amount=500000000.0 | new_balance=8279442621.153576 | destination=PSB-RESERVE | handshake_uuid=4d7dccef-be3a-4583-8d11-08d84c99aa6d | description=Sovereign Settlement for NFT_LEASE_NFT-QUOTA-G3F-MAX\",\"timestamp\":1789566355.776778,\"timestamp_iso\":\"2026-09-16 13:45:55 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"VAULT-CREDIT-OUT\"}",
+   "record_sha256": "32104eefdbfd11c3a4338160da2bc928d6c32525cc911e335abddc3c4ae3cd9a",
+   "merkle_proof": [
+    "0xf270315b13f2457c4da2b9e7a76cad40bdf19bcc6592150090f51430775ece4b",
+    "0xf635f4b4c379286dfbb7b72ce3ae71fe7cf25bfa789e88fb12e6d9ccef3fcc73",
+    "0xbeff932f038fe9206d2e4324c09f336702043a90e8f41295d0660b4238266521",
+    "0xe4b8f31cb9ab15550a7465981c1e89bd81305715693bf189447fcd4705edd518",
+    "0xfc03f2fb32ae1a8b5f559d9a6807b115db396b3f306901a7e757dddd256d959e",
+    "0x16ba66cb3dcb158e0c48ca2be6d2f654e64f10c8c575200c864ee7258a2136bc",
+    "0xf28cb5bee749cfa3f2dd43482e985f78e8d643921b13456fb3f3320977884c82"
+   ]
+  },
+  {
+   "objectID": "1790200853#333c3e6117caa776",
+   "event": "NFT_LEASE_INITIATED",
+   "role": "lease",
+   "lease_objectID": "1790200853#333c3e6117caa776",
+   "ui_six": false,
+   "leaf": "0xf870daf5af7637cf1eaea04f3d111effa8acd1cecd0da3f5f3c39a1bf7b5f06b",
+   "leaf_preimage": "{\"block_hash\":\"333c3e6117caa776e933a72cd771b715cb6f2391a29eb603eeb56b7f69bf1d42748a13f6afd7fd5cbef89fb8546252e6f9a3e06f7cd0bbc78af7e6c003cd0202\",\"details\":\"nft_id=SP-NFT-492144FA | lessee_id=SUID-0b1e7082c701f717 | duration_hours=24 | price_per_hour=50000.0 | total_cost=1200000.0 | lease_start_time=1790200853.5467813 | lease_end_time=1790287253.5467815 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=e18fc604-8ed3-4fb6-92e3-8649977aed49 | settlement_block_id=20e8e824e87baf82\",\"event\":\"NFT_LEASE_INITIATED\",\"objectID\":\"1790200853#333c3e6117caa776\",\"prev_hash\":\"20e8e824e87baf8266bf4207374c6dbc09acddd5334ed6c37293ddaa7eddd6abe27ac6be37cc7b9bd5247496aa4f4b8fd390f9683522430ba007dd1bd3bcd695\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"NFT-LEASE\",\"summary\":\"NFT_LEASE_INITIATED NFT-LEASE nft_id=SP-NFT-492144FA | lessee_id=SUID-0b1e7082c701f717 | duration_hours=24 | price_per_hour=50000.0 | total_cost=1200000.0 | lease_start_time=1790200853.5467813 | lease_end_time=1790287253.5467815 | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=e18fc604-8ed3-4fb6-92e3-8649977aed49 | settlement_block_id=20e8e824e87baf82\",\"timestamp\":1790200853.583135,\"timestamp_iso\":\"2026-09-23 22:00:53 UTC\",\"triad_anchor_status\":\"VALID\",\"verification\":\"NFT-LEASE\"}",
+   "record_sha256": "90f17699fa1ef467bf57fca4e770f1b27c08ab4af2ce4600cb2cc8519278d0fb",
+   "merkle_proof": [
+    "0xf882b8a7302546780ff47a141f13dfe13410100da3d561582cd012d55038cd0e",
+    "0xeb21f672833d1519291d394b1fac05690c6456e3776e1f45cf1d4a24d4830a11",
+    "0xbeff932f038fe9206d2e4324c09f336702043a90e8f41295d0660b4238266521",
+    "0xe4b8f31cb9ab15550a7465981c1e89bd81305715693bf189447fcd4705edd518",
+    "0xfc03f2fb32ae1a8b5f559d9a6807b115db396b3f306901a7e757dddd256d959e",
+    "0x16ba66cb3dcb158e0c48ca2be6d2f654e64f10c8c575200c864ee7258a2136bc",
+    "0xf28cb5bee749cfa3f2dd43482e985f78e8d643921b13456fb3f3320977884c82"
+   ]
+  },
+  {
+   "objectID": "1789157095#4a5bf08e09ec7be9",
+   "event": "SOVEREIGN_SETTLEMENT",
+   "role": "settlement",
+   "lease_objectID": "1789157104#af1c9d524a539227",
+   "ui_six": false,
+   "leaf": "0xf882b8a7302546780ff47a141f13dfe13410100da3d561582cd012d55038cd0e",
+   "leaf_preimage": "{\"amount\":500000000,\"block_hash\":\"\",\"details\":\"amount=500000000.0 | service=NFT_LEASE_NFT-QUOTA-G3F-MAX | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=d5419a04-9d29-406a-ab75-2abdd0d59dc6 | destination_entity=INSTITUTIONAL-VAULT-01\",\"event\":\"SOVEREIGN_SETTLEMENT\",\"objectID\":\"1789157095#4a5bf08e09ec7be9\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"OFFICIALLY_SETTLED\",\"summary\":\"SOVEREIGN_SETTLEMENT OFFICIALLY_SETTLED amount=500000000.0 | service=NFT_LEASE_NFT-QUOTA-G3F-MAX | bank_license=PSB-LIC-6411CABF28A0 | handshake_uuid=d5419a04-9d29-406a-ab75-2abdd0d59dc6 | destination_entity=INSTITUTIONAL-VAULT-01\",\"timestamp\":1789566356.110213,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"PSB-SETTLEMENT\"}",
+   "record_sha256": "34c72bd4fff77aae4c0e5ca0389a9fbb2fcd04d74add72a2aa0ddb2656c560d9",
+   "merkle_proof": [
+    "0xf870daf5af7637cf1eaea04f3d111effa8acd1cecd0da3f5f3c39a1bf7b5f06b",
+    "0xeb21f672833d1519291d394b1fac05690c6456e3776e1f45cf1d4a24d4830a11",
+    "0xbeff932f038fe9206d2e4324c09f336702043a90e8f41295d0660b4238266521",
+    "0xe4b8f31cb9ab15550a7465981c1e89bd81305715693bf189447fcd4705edd518",
+    "0xfc03f2fb32ae1a8b5f559d9a6807b115db396b3f306901a7e757dddd256d959e",
+    "0x16ba66cb3dcb158e0c48ca2be6d2f654e64f10c8c575200c864ee7258a2136bc",
+    "0xf28cb5bee749cfa3f2dd43482e985f78e8d643921b13456fb3f3320977884c82"
+   ]
+  },
+  {
+   "objectID": "1789311807#b188538c79289edf",
+   "event": "VAULT_WITHDRAW",
+   "role": "vault_withdraw",
+   "lease_objectID": "1789311820#1c0ee09a26179a10",
+   "ui_six": false,
+   "leaf": "0xfa264c9e4c860c784f26f178363ffa8d5a1c8556011cec6d0f27f41dbb790a0f",
+   "leaf_preimage": "{\"amount\":240000,\"block_hash\":\"\",\"details\":\"amount=240000.0 | new_balance=18074388226.710045 | destination=PSB-RESERVE | handshake_uuid=b9ce13e1-7cc4-4f4b-8c2e-b2ca987edda8 | description=Sovereign Settlement for NFT_LEASE_NFT-MOD-PHI-REASONER\",\"event\":\"VAULT_WITHDRAW\",\"objectID\":\"1789311807#b188538c79289edf\",\"prev_hash\":\"\",\"project\":\"the-lord-sea\",\"source\":\"pakeeza_ledger\",\"status\":\"SETTLED\",\"summary\":\"VAULT_WITHDRAW SETTLED amount=240000.0 | new_balance=18074388226.710045 | destination=PSB-RESERVE | handshake_uuid=b9ce13e1-7cc4-4f4b-8c2e-b2ca987edda8 | description=Sovereign Settlement for NFT_LEASE_NFT-MOD-PHI-REASONER\",\"timestamp\":1789566356.42738,\"timestamp_iso\":\"2026-09-16 13:45:56 UTC\",\"triad_anchor_status\":\"\",\"verification\":\"VAULT-CREDIT-OUT\"}",
+   "record_sha256": "884b6e0c48054c3891c49f69967631e36b53788a8495c8e0c976978d5037b37b",
+   "merkle_proof": [
+    "0xfa264c9e4c860c784f26f178363ffa8d5a1c8556011cec6d0f27f41dbb790a0f",
+    "0xeab022beaec6871e92be5d3499ca0cdf33496fd4e5e36437c3d963f0e3dbf4ce",
+    "0x700737a4925087add6a37adaa8c9197aa8d130d0086bb0e962cdfb2c75d5ff7d",
+    "0xe4b8f31cb9ab15550a7465981c1e89bd81305715693bf189447fcd4705edd518",
+    "0xfc03f2fb32ae1a8b5f559d9a6807b115db396b3f306901a7e757dddd256d959e",
+    "0x16ba66cb3dcb158e0c48ca2be6d2f654e64f10c8c575200c864ee7258a2136bc",
+    "0xf28cb5bee749cfa3f2dd43482e985f78e8d643921b13456fb3f3320977884c82"
+   ]
+  }
+ ],
+ "attestation": {
+  "scheme": "EIP-191 personal_sign",
+  "signer": "0x20226680EC0747e9FbD295b1C4Faa967458EA6F3",
+  "message": "Pakeeza Sovereign Ledger Proof Anchor\nchainId=11155111\ncontract=0x90d763Fcd493D45B0386e592e2d672800DC63364\nroot=0xb7c79fe910d20bb39cb98ff5acd76d2b5623cab9ac5376724ec1df38fd567406\nleaves=85\nsource_jsonl_sha256=00cc62308ab6d34f2fdaf98a91cdb3212f5af152063d0075ad1fc597e7fe3998\ngenerated_at=2026-12-20T20:32:10Z",
+  "message_sha256": "b5c0513826889415a10ed48a18dbc398e98f92f82c2fc0da74ba85b2cd72d38b",
+  "signature": "0x531d76ab38dedf286ff46ffa538c671668137ecce31cf03620efaa5d8317024377df423c3635b417f27aad8ff9e5542a8b553406626ed340bc55ead258243f971c",
+  "recovered_address": "0x20226680EC0747e9FbD295b1C4Faa967458EA6F3",
+  "verified": true
+ }
+}

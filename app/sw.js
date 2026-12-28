@@ -4,12 +4,13 @@
  * is cached at runtime on first fetch so install is never blocked by a large
  * JSON download.
  */
-const CACHE_NAME = "pakeeza-trust-copilot-v6";
+const CACHE_NAME = "pakeeza-trust-copilot-v7";
 const SHELL = [
   "/",
   "/index.html",
   "/app.js",
   "/firebase-config.js",
+  "/web3-zk.js",
   "/styles.css",
   "/manifest.webmanifest",
   "/icons/icon-192.png",

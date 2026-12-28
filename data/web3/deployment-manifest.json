@@ -1,0 +1,164 @@
+{
+ "schema": "pakeeza.live-chain-sync-manifest/v1",
+ "generated_at_utc": "2026-12-20T20:42:29Z",
+ "network": {
+  "name": "ethereum-sepolia",
+  "chainId": 11155111,
+  "rpc": "https://ethereum-sepolia-rpc.publicnode.com"
+ },
+ "controlled_signer": {
+  "address": "0x20226680EC0747e9FbD295b1C4Faa967458EA6F3",
+  "label": "Master/Architect wallet (key available in local pakeeza-recovery; owner of PGL on Sepolia)",
+  "secret_exposed": false
+ },
+ "already_deployed_contracts_synced": [
+  {
+   "address": "0x90d763Fcd493D45B0386e592e2d672800DC63364",
+   "name": "Pakeeza Golden Layer (PGL)",
+   "role": "ERC721-style proof anchor; mintDataShard(bytes32,string) used for token IDs 2 and 3; owner is controlled signer",
+   "network": "ethereum-sepolia"
+  },
+  {
+   "address": "0x78408b829Cf1b7fF728Dfad6581aab351a7E5F03",
+   "name": "Pakeeza Golden Layer (PGL)",
+   "role": "prior deployment by same signer",
+   "network": "ethereum-sepolia"
+  },
+  {
+   "address": "0xb0cE489e416aeaD2DB30F7667886d3a1a67A72B2",
+   "name": "Pakeeza Golden Layer (PGL)",
+   "role": "prior deployment by same signer",
+   "network": "ethereum-sepolia"
+  },
+  {
+   "address": "0x2d69F489808DC46b11710C345E9A6f3b37EA6666",
+   "name": "Pakeeza Sovereign Token (PKZ)",
+   "role": "ERC20; owner is controlled signer; totalSupply 20e18",
+   "network": "ethereum-sepolia"
+  },
+  {
+   "address": "0x9069F9BB9197274d5eC886887dc67D93B438aaeE",
+   "name": "Fancy Threads Certificate (FTC)",
+   "role": "existing certificate token deployed by same signer",
+   "network": "ethereum-sepolia"
+  },
+  {
+   "address": "0x64938c0E9499Eb535E8e56Cd83075eED97E93e0a",
+   "name": "Pakeeza-owned anchor contract (owner 0x2022)",
+   "role": "existing on-chain mapping contract created by same signer",
+   "network": "ethereum-sepolia"
+  }
+ ],
+ "new_live_deployments_and_anchors": {
+  "ledger_merkle_anchor": {
+   "token_id": 2,
+   "contract": "0x90d763Fcd493D45B0386e592e2d672800DC63364",
+   "function": "mintDataShard(bytes32,string)",
+   "merkle_root": "0xb7c79fe910d20bb39cb98ff5acd76d2b5623cab9ac5376724ec1df38fd567406",
+   "token_cid": "pakeeza://ledger-proof/v1/sha256/78e1ccbdfa282c2425ec89576f08ab9877d6ea094a25509fab72f68411019689",
+   "bundle_sha256": "78e1ccbdfa282c2425ec89576f08ab9877d6ea094a25509fab72f68411019689",
+   "bundle_file": "pakeeza-ledger-proof-bundle.json",
+   "transaction": {
+    "transactionHash": "0x20a2aee4ecb97bf5dba70b51eb24ecb7658c46e77e11d10ce25a0677faf15926",
+    "blockNumber": "0xbce16d",
+    "blockHash": "0x7c20afd476b797ba72e15369f71dca1b0992c9b79ec198e162a8f64f98d77a8a",
+    "status": "0x1",
+    "from": "0x20226680ec0747e9fbd295b1c4faa967458ea6f3",
+    "to": "0x90d763fcd493d45b0386e592e2d672800dc63364",
+    "gasUsed": "0xc762b",
+    "effectiveGasPrice": "0x30d54"
+   },
+   "records_anchored": 85,
+   "records_breakdown": {
+    "lease": 30,
+    "settlement": 30,
+    "vault_withdraw": 25
+   },
+   "ui_six_chains_included": true,
+   "onchain_verifyData_pass": {
+    "verifyData_true": 85,
+    "total_records": 85,
+    "ui_six_verified": 18,
+    "ui_six_total": 18
+   }
+  },
+  "zk_proof_anchor": {
+   "token_id": 3,
+   "contract": "0x90d763Fcd493D45B0386e592e2d672800DC63364",
+   "function": "mintDataShard(bytes32,string)",
+   "merkle_root": "0xe232837f3c77ccd7cb1756cbb6b1ca25a9ad1e496b4d4100e4c36c5cff6af7a9",
+   "token_cid": "pakeeza://zk-proof/g16/bn128/sha256/cfbe7d3b34f1dd6fd7358120232c0eb80bfe656a5b3c322012b7c22b769aee25",
+   "transaction": {
+    "transactionHash": "0x29172a5ce16003abb9a63f02591614055497d9c61df2d95d9f596cc225d810c0",
+    "blockNumber": "0xbce18d",
+    "status": "0x1",
+    "gasUsed": "0xc7643",
+    "effectiveGasPrice": "0x15"
+   },
+   "receipt_file": "zk-verification.json"
+  },
+  "zk_verifier_contract": {
+   "address": "0xe34f12a2fe169890a040df793abb196b74197d8a",
+   "artifact": "Verifier.json (Groth16 BN128 from verifier.sol)",
+   "deployment_transaction": {
+    "transactionHash": "0x0ad9b1151ff61e53b92948700c58ea4d4238a510d4d83e6ee1c35121889cb084",
+    "blockNumber": "0xbce182",
+    "status": "0x1",
+    "gasUsed": "0x5eb9bc",
+    "effectiveGasPrice": "0x30d53",
+    "contractAddress": "0xe34f12a2fe169890a040df793abb196b74197d8a"
+   },
+   "verifyTx_proof_valid": true
+  }
+ },
+ "wallet_status_observed": {
+  "ethereum_sepolia_0x2022": {
+   "role": "controlled signer",
+   "funded": true,
+   "balance_before": "0.018686943896503574 ETH",
+   "balance_after_ledger_mint": "0.018686780543569914 ETH",
+   "note": "paid tiny gas for ledger anchor, Verifier deploy and ZK anchor"
+  },
+  "polygon_mainnet_0x2022": {
+   "funded": false,
+   "pol": "0",
+   "note": "0 POL; cannot deploy on Polygon mainnet without funding"
+  },
+  "polygon_mainnet_0x660b": {
+   "funded": false,
+   "pol": "0",
+   "note": "key exists in Cloud Shell .env but unfunded; also nonce 1 historical tx"
+  },
+  "polygon_mainnet_0x7ee4": {
+   "funded": true,
+   "pol": "~7,558,012.84 POL",
+   "controlled": false,
+   "note": "3-of-6 Gnosis Safe; controlled signer 0x2022 is not an owner; do not touch"
+  },
+  "polygon_mainnet_0xe8de": {
+   "funded": true,
+   "pol": "~156,499.53 POL",
+   "controlled": false,
+   "note": "key not available/verified; do not touch"
+  },
+  "base_mainnet_0x2022": {
+   "funded": false,
+   "eth": "0"
+  },
+  "base_sepolia_0x2022": {
+   "funded": false,
+   "eth": "0"
+  },
+  "nexus_chain_3946": {
+   "live": false,
+   "note": "mainnet.rpc.nexus.xyz DNS no longer resolves"
+  }
+ },
+ "honest_limitations": [
+  "Polygon mainnet deployment was NOT performed: no controlled wallet with POL is available; Safe/treasury funds are not authorized.",
+  "Only Ethereum Sepolia testnet deployments/anchors were broadcast. These are testnet transactions, not mainnet value-bearing deployments.",
+  "The ZK proof.json is for the existing quality_check.zok circuit (actual_value <= threshold) and does not by itself prove ledger semantics; it was verified against the newly deployed Verifier and linked by hash/token to the ledger proof bundle.",
+  "Ledger bundle includes all 30 NFT_LEASE_INITIATED records and 55 linked settlement/vault records (85 total); 6 UI-displayed chains (18 records) are flagged ui_six=true. Empty hashes/anomalies noted in the earlier ledger analysis remain properties of the source data, not fixed by anchoring.",
+  "Third-party wallets (Polygon Safe 0x7ee4..., treasury 0xe8de...) were not accessed or moved."
+ ]
+}

@@ -70,6 +70,24 @@ def load_public_config() -> dict:
 def build_snapshot() -> dict:
     dataset = json.loads((ROOT / "data" / "trust-events.json").read_text(encoding="utf-8"))
     chain = json.loads((ROOT / "data" / "evidence-chain.json").read_text(encoding="utf-8"))
+    web3_status = json.loads((ROOT / "data" / "web3" / "zk-status.json").read_text(encoding="utf-8"))
+    web3_summary = web3_status.get("summary", {})
+    web3_offline = web3_status.get("offline", {})
+    web3_live = web3_status.get("live") or {}
+    web3_offline_checks = web3_offline.get("checks", [])
+    web3_live_checks = web3_live.get("checks", []) if isinstance(web3_live, dict) else []
+    web3_values = web3_live.get("values") if isinstance(web3_live, dict) else None
+    web3_mainnet = web3_summary.get("mainnet", {})
+    web3_verifier = web3_summary.get("verifier", {})
+    web3_proof = web3_summary.get("proof", {})
+    web3_zk_anchor = web3_summary.get("zk_anchor", {})
+    web3_ledger_anchor = web3_summary.get("ledger_anchor", {})
+    web3_bundle = web3_summary.get("ledger_bundle", {})
+    web3_attestation = web3_summary.get("attestation", {})
+    if web3_offline.get("ok") is not True:
+        raise RuntimeError("data/web3/zk-status.json offline verification is not passing; run npm run web3:status")
+    if web3_mainnet.get("deployed") is not False or web3_mainnet.get("claimed") is not False:
+        raise RuntimeError("refusing to publish: mainnet must remain deployed=false and claimed=false")
     public = load_public_config()
 
     project = gcloud_json(["projects", "describe", PROJECT_ID])
@@ -113,6 +131,42 @@ def build_snapshot() -> dict:
         "enabled_service_count": len(services),
         "service_account_count": len(service_accounts),
         "iam_binding_count": len(policy.get("bindings", [])),
+        # Web3 / ZK layer: Ethereum Sepolia testnet only; mainnet is NOT deployed or claimed.
+        "web3_network": str(web3_status.get("network") or "ethereum-sepolia"),
+        "web3_chain_id": int(web3_status.get("chain_id") or 11155111),
+        "web3_mainnet_deployed": bool(web3_mainnet.get("deployed")),
+        "web3_mainnet_claimed": bool(web3_mainnet.get("claimed")),
+        "web3_testnet_only": bool(web3_mainnet.get("testnet_only")),
+        "web3_offline_verified": bool(web3_offline.get("ok")),
+        "web3_offline_checks_passed": int(sum(1 for c in web3_offline_checks if c.get("ok"))),
+        "web3_offline_checks_total": int(len(web3_offline_checks)),
+        "web3_live_verified": bool(web3_live.get("ok")) if isinstance(web3_live, dict) else False,
+        "web3_live_checks_passed": int(sum(1 for c in web3_live_checks if c.get("ok"))),
+        "web3_live_checks_total": int(len(web3_live_checks)),
+        "web3_live_rpc": str(web3_live.get("rpc_url") or "") if isinstance(web3_live, dict) else "",
+        "web3_live_checked_at": str(web3_status.get("generated_at") or ""),
+        "web3_sepolia_latest_block": int(web3_values.get("latest_block") or 0) if isinstance(web3_values, dict) else 0,
+        "web3_deployer_balance_eth": str(web3_values.get("deployer_balance_eth") or "") if isinstance(web3_values, dict) else "",
+        "web3_zk_scheme": "Groth16 BN128 (ZoKrates)",
+        "web3_zk_circuit_sha256": str(web3_summary.get("circuit", {}).get("source_sha256") or ""),
+        "web3_zk_proof_sha256": str(web3_proof.get("sha256") or ""),
+        "web3_zk_proof_keccak256": str(web3_proof.get("keccak256") or ""),
+        "web3_zk_verifier_address": str(web3_verifier.get("address") or ""),
+        "web3_zk_verifier_deploy_tx": str(web3_verifier.get("deployment_tx") or ""),
+        "web3_zk_anchor_token_id": int(web3_zk_anchor.get("token_id") or 0),
+        "web3_zk_anchor_tx": str(web3_zk_anchor.get("transaction_hash") or ""),
+        "web3_ledger_anchor_token_id": int(web3_ledger_anchor.get("token_id") or 0),
+        "web3_ledger_anchor_tx": str(web3_ledger_anchor.get("transaction_hash") or ""),
+        "web3_ledger_bundle_file_sha256": str(web3_ledger_anchor.get("bundle_sha256") or ""),
+        "web3_ledger_source_json_sha256": str(web3_bundle.get("source_ledger_json_sha256") or ""),
+        "web3_ledger_merkle_root": str(web3_bundle.get("computed_merkle_root") or ""),
+        "web3_ledger_records": int(web3_bundle.get("records") or 0),
+        "web3_ledger_breakdown": "lease 30 / settlement 30 / vault_withdraw 25",
+        "web3_attestation_signer": str(web3_attestation.get("signer") or ""),
+        "web3_attestation_message_sha256": str(web3_attestation.get("message_sha256") or ""),
+        "web3_attestation_verified": bool(web3_attestation.get("verified_recorded")),
+        "web3_zk_eth_call_tests": "verifyTx([10,1])=true, [10,0]=false, [1,1]=false",
+        "web3_contracts": "18 Solidity sources in fancy-threads/contracts; local forge build passed (solc 0.8.24); PakeezaCertificateHardened.sol gates mintCertificate with IZKVerifier.verifyTx + usedProofs replay protection",
         "published_at": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
         "publisher": "tools/firebase_sync.py (gcloud admin)",
     }

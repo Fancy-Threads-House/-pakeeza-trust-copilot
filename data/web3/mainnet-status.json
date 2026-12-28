@@ -1,0 +1,26 @@
+{
+  "schema": "pakeeza.mainnet-status/v1",
+  "checked_at_utc": "2026-12-28T00:00:00Z",
+  "mainnet_deployed": false,
+  "mainnet_claimed": false,
+  "mainnet_transactions": [],
+  "controlled_signer": "0x20226680EC0747e9FbD295b1C4Faa967458EA6F3",
+  "mainnet_balances_checked": {
+    "ethereum_0x2022_eth_wei": "0",
+    "polygon_0x2022_pol_wei": "0"
+  },
+  "testnet_only": true,
+  "testnet": {
+    "name": "ethereum-sepolia",
+    "chain_id": 11155111,
+    "note": "All deployed contracts, the ZK verifier, and the token anchors in data/web3 are on Ethereum Sepolia testnet only."
+  },
+  "note": "No mainnet deployment transaction has been sent and no mainnet contract/transaction is claimed. The controlled deployer signer had zero native gas on Ethereum and Polygon mainnet when checked on 2026-12-28. Third-party funded wallets (Polygon Safe / treasury) are not controlled and were not used.",
+  "limits": [
+    "Polygon mainnet deployment was NOT performed: no controlled wallet with POL is available; Safe/treasury funds are not authorized.",
+    "Only Ethereum Sepolia testnet deployments/anchors were broadcast. These are testnet transactions, not mainnet value-bearing deployments.",
+    "The ZK proof.json is for the existing quality_check.zok circuit (actual_value <= threshold) and does not by itself prove ledger semantics; it was verified against the newly deployed Verifier and linked by hash/token to the ledger proof bundle.",
+    "Ledger bundle includes all 30 NFT_LEASE_INITIATED records and 55 linked settlement/vault records (85 total); 6 UI-displayed chains (18 records) are flagged ui_six=true. Empty hashes/anomalies noted in the earlier ledger analysis remain properties of the source data, not fixed by anchoring.",
+    "Third-party wallets (Polygon Safe 0x7ee4..., treasury 0xe8de...) were not accessed or moved."
+  ]
+}

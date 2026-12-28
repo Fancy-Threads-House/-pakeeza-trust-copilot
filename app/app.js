@@ -18,6 +18,19 @@
     pending: {},
     access: { device: "penguin-sovereign-01", route: "GET /fleet/summary" },
     serverMode: "local-fallback",
+    localServer: false,
+    // Web3/ZK layer (Ethereum Sepolia testnet only; mainnet NOT deployed/claimed).
+    web3: {
+      status: "loading",
+      error: null,
+      statusDoc: null,
+      proof: null,
+      bundle: null,
+      zkVerification: null,
+      anchorReceipt: null,
+      offline: null,
+      live: null,
+    },
     // Firebase browser integration: App Check (reCAPTCHA Enterprise), Firebase AI
     // Logic (Gemini Developer API, one-time App Check tokens) and the read-only
     // Firestore public status snapshot. All fields are non-secret.
@@ -325,6 +338,7 @@
       return ev ? buildEventContext(ev) : null;
     }
     if (ctxKey === "access") return buildAccessContext();
+    if (ctxKey === "web3") return buildWeb3Context();
     return null;
   }
 
@@ -533,10 +547,648 @@
     return out.join("\n");
   }
 
+  // ---------- Web3 / ZK layer (Ethereum Sepolia TESTNET only) ----------
+  // Read-only: offline SHA-256/Keccak-256/Merkle recomputation in the browser
+  // plus optional read-only JSON-RPC checks against the deployed Sepolia
+  // verifier. No wallet, no keys, no signing, no transactions. Mainnet is NOT
+  // deployed and NOT claimed.
+  const WEB3_RPC_URL = "https://sepolia.gateway.tenderly.co";
+  const WEB3_CHAIN_ID = 11155111;
+  const NFT_TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+  const W3 = () => (typeof window !== "undefined" && window.PakeezaWeb3) || null;
+  const strip0x = (h) => String(h || "").toLowerCase().replace(/^0x/, "");
+  const sameHex = (a, b) => !!a && !!b && strip0x(a) === strip0x(b);
+  const hexToNum = (h) => (h ? Number(BigInt(h)) : null);
+
+  async function sha256HexBytes(bytes) {
+    const subtle = typeof crypto !== "undefined" && crypto.subtle && crypto.subtle.digest;
+    if (!subtle) throw new Error("WebCrypto SHA-256 is unavailable in this browser context (requires HTTPS or localhost)");
+    const buf = await crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function web3Suggestions() {
+    return [
+      "What does the ZK proof verify?",
+      "Is this on mainnet?",
+      "What is anchored on Sepolia?",
+      "How is the 85-record Merkle root computed?",
+      "Which contracts use the ZK verifier?",
+    ];
+  }
+
+  function buildWeb3Context() {
+    const w = state.web3;
+    const doc = w.statusDoc || {};
+    const s = doc.summary || {};
+    const recOffline = doc.offline || {};
+    const recLive = doc.live || null;
+    const curLive = w.live && w.live.status !== "checking" ? w.live : null;
+    return {
+      kind: "web3_zk",
+      generated_at: doc.generated_at || null,
+      network: s.network || "ethereum-sepolia",
+      chain_id: s.chain_id || WEB3_CHAIN_ID,
+      scheme: s.scheme || "g16",
+      curve: s.curve || "bn128",
+      circuit: s.circuit || null,
+      proof: s.proof
+        ? { sha256: s.proof.sha256, keccak256: s.proof.keccak256, public_inputs: s.proof.public_inputs, public_inputs_decimal: s.proof.public_inputs_decimal }
+        : null,
+      verifier: s.verifier || null,
+      zk_anchor: s.zk_anchor || null,
+      ledger_anchor: s.ledger_anchor || null,
+      ledger_bundle: s.ledger_bundle || null,
+      attestation: s.attestation || null,
+      deployed_contracts: s.deployed_contracts || [],
+      contracts: s.contracts || null,
+      mainnet: s.mainnet || null,
+      recorded_onchain_verification: s.recorded_onchain_verification || null,
+      offline_verification: {
+        browser_ok: w.offline ? w.offline.ok : null,
+        browser_ran_at: w.offline ? w.offline.ran_at : null,
+        browser_checks: (w.offline && w.offline.checks) || [],
+        recorded_ok: recOffline.ok === true,
+        recorded_checks_passed: (recOffline.checks || []).filter((c) => c.ok).length,
+        recorded_checks_total: (recOffline.checks || []).length,
+        recorded_checks: recOffline.checks || [],
+      },
+      live_verification: curLive
+        ? { source: curLive.source || null, ok: curLive.status === "ok", checked_at: curLive.checked_at || null, checks: curLive.checks || [], values: curLive.values || null, error: curLive.error || null }
+        : recLive
+          ? { recorded_at: doc.generated_at || null, ok: recLive.ok === true, rpc_url: recLive.rpc_url || null, checks: recLive.checks || [], values: recLive.values || null, error: recLive.error || null }
+          : null,
+      external_checks: doc.external_checks || [],
+      artifacts: s.artifacts || null,
+      honesty: [
+        "Ethereum Sepolia testnet only (chainId 11155111); mainnet is NOT deployed and NOT claimed.",
+        "No TPM/HSM/KMS or hardware custody of the deployer key is claimed.",
+        "No independent security audit of the circuit or contracts is claimed; local forge build only.",
+        "The Groth16 pairing check executes on the deployed verifier via read-only eth_call; the browser only encodes calldata and checks RPC results.",
+      ],
+    };
+  }
+
+  function localAnswerForWeb3(question, ctx) {
+    const q = String(question || "").toLowerCase();
+    const s = ctx;
+    const v = s.verifier || {};
+    const p = s.proof || {};
+    const lb = s.ledger_bundle || {};
+    const la = s.ledger_anchor || {};
+    const za = s.zk_anchor || {};
+    const att = s.attestation || {};
+    const mn = s.mainnet || {};
+    const off = s.offline_verification || {};
+    const live = s.live_verification;
+    const liveLine = live
+      ? `${live.ok ? "passed" : "failed/unavailable"} (${(live.checks || []).filter((c) => c.ok).length}/${(live.checks || []).length})${live.recorded_at ? ` recorded ${live.recorded_at}` : ""}${live.checked_at ? ` checked ${live.checked_at}` : ""}`
+      : "no live RPC result loaded";
+    const offLine = `${off.recorded_ok ? "passed" : "failed"} (${off.recorded_checks_passed}/${off.recorded_checks_total} recorded; browser recomputation ${off.browser_ok ? "passed" : "failed"})`;
+    if (wantsUrdu(question)) {
+      return [
+        "**نتیجہ: یہ Ethereum Sepolia ٹیسٹ نیٹ ورک (chainId 11155111) پر ہے — مین نیٹ پر تعینات نہیں اور مین نیٹ کا دعویٰ نہیں۔**",
+        `- ZK: Groth16 BN128 سرکٹ \`${s.circuit?.source || "quality_check.zok"}\`؛ پروف SHA-256 \`${shortHash(p.sha256, 22)}\`؛ وریریفائر \`${v.address}\`۔ eth_call ٹیسٹ: [10,1]=true، [10,0]=false، [1,1]=false۔`,
+        `- اینکرز: ZK پروف ٹوکن #${za.token_id} (tx \`${shortHash(za.transaction_hash, 18)}\`) اور 85 ریکارڈ لیجر بنڈل ٹوکن #${la.token_id} (Merkle root \`${shortHash(lb.computed_merkle_root, 22)}\`) PGL \`${za.contract_address}\` پر۔`,
+        "- کوئی مین نیٹ لین دین، TPM/HSM/KMS custody یا آزاد سیکیورٹی آڈٹ کا دعویٰ نہیں۔",
+      ].join("\n");
+    }
+    const lines = [
+      `**Ethereum Sepolia testnet only (chainId ${s.chain_id || WEB3_CHAIN_ID}) — mainnet NOT deployed and NOT claimed.**`,
+    ];
+    if (/(mainnet|not claimed|limit|honest|tpm|hsm|audit)/.test(q)) {
+      lines.push(`- Mainnet: deployed=${mn.deployed === true}, claimed=${mn.claimed === true}, mainnet transactions=${(mn.transactions || []).length}. No mainnet transaction exists; the controlled signer had 0 native gas on checked mainnet chains.`);
+      lines.push("- Not claimed: no mainnet deployment/anchor, no TPM/HSM/KMS or hardware custody, no independent security audit, no production/value-bearing use (Sepolia is a testnet).");
+    } else if (/(merkle|bundle|85|ledger|anchor)/.test(q)) {
+      lines.push(`- The ledger proof bundle has ${lb.records} selected records (${Object.entries(lb.record_roles || {}).map(([k, n]) => `${k} ${n}`).join(", ")}; ${lb.ui_six_records} ui_six). File SHA-256 \`${la.bundle_sha256}\`.`);
+      lines.push(`- Each record leaf is keccak256(leaf_preimage); the sorted-pair, duplicate-last Merkle tree over all leaves recomputes to root \`${lb.computed_merkle_root}\`, matching the recorded root.`);
+      lines.push(`- Anchored on Sepolia as PGL token #${la.token_id} at \`${la.contract_address}\` via \`mintDataShard(bytes32,string)\` (selector 0x7cfd5cd5), tx \`${la.transaction_hash}\` (block ${la.block_number}). The ZK proof digest is anchored separately in token #${za.token_id}, tx \`${za.transaction_hash}\`.`);
+      lines.push(`- EIP-191 attestation signer \`${att.signer}\`; message SHA-256 \`${att.message_sha256}\`; signature recovery was recorded and independently re-checked with \`cast wallet verify\`.`);
+    } else if (/(contract|solidity|hardened|replay|mint)/.test(q)) {
+      lines.push("- Contract sources: 18 Solidity files in `fancy-threads/contracts` (solc 0.8.24) compiled locally with `forge build`; this is a local compile, not an independent audit.");
+      lines.push("- `PakeezaCertificateHardened.sol` gates `mintCertificate(to, proof, input)` with `IZKVerifier.verifyTx(proof, input)` and reverts on failure; `usedProofs[keccak256(abi.encode(to, proof, input))]` blocks replay. `verifier.sol` is the Groth16 BN128 pairing verifier (verifyTx selector 0x43cd76fc).");
+      lines.push(`- Deployed Sepolia verifier: \`${v.address}\` (deploy tx \`${v.deployment_tx}\`, block ${v.deployment_block}). Mainnet: NOT deployed/claimed.`);
+    } else {
+      lines.push(`- ZK circuit: \`${s.circuit?.source || "quality_check.zok"}\` (${s.scheme || "g16"} over ${s.curve || "bn128"}): \`${(s.circuit?.source_text || "").replace(/\s+/g, " ").trim()}\``);
+      lines.push(`- Proof: proof.json SHA-256 \`${p.sha256}\`, Keccak-256 \`${p.keccak256}\`; public inputs [threshold, result] = [${(p.public_inputs_decimal || []).join(", ")}].`);
+      lines.push(`- Verifier: \`${v.address}\` (deploy tx \`${v.deployment_tx}\`, block ${v.deployment_block}). Read-only \`eth_call\` verifyTx tests (selector ${v.verification_selector}): [10,1] → true, [10,0] → false, [1,1] → false. The pairing check runs on the deployed verifier via eth_call, not locally.`);
+      lines.push(`- Anchors: ZK proof in PGL token #${za.token_id} (tx \`${za.transaction_hash}\`); 85-record ledger bundle in token #${la.token_id} (Merkle root \`${lb.computed_merkle_root}\`, tx \`${la.transaction_hash}\`).`);
+      lines.push(`- Verification status: offline checks ${offLine}; live read-only RPC checks ${liveLine}.`);
+    }
+    lines.push("Note: deterministic local analyst fallback grounded in data/web3/zk-status.json.");
+    return lines.join("\n");
+  }
+
+  async function runWeb3Offline() {
+    const w = state.web3;
+    const w3 = W3();
+    if (!w3) throw new Error("web3-zk.js did not load");
+    const doc = w.statusDoc || {};
+    const summary = doc.summary;
+    if (!summary || !w.proof || !w.bundle) throw new Error("Web3/ZK artifacts are not loaded");
+    const checks = [];
+    const add = (id, ok, detail) => checks.push({ id, ok: !!ok, detail });
+    const enc = new TextEncoder();
+    const proofSha = await sha256HexBytes(w._proofBytes);
+    const circuitSha = await sha256HexBytes(enc.encode(w._circuitText));
+    const bundleSha = await sha256HexBytes(w._bundleBytes);
+    const proofKeccak = w3.keccak256Hex(new Uint8Array(w._proofBytes));
+    const merkle = w3.verifyMerkleBundle(w.bundle);
+    const attMsg = summary.attestation?.message || "";
+    const attMsgSha = await sha256HexBytes(enc.encode(attMsg));
+
+    add("circuit.source_sha256", circuitSha === summary.circuit?.source_sha256, `quality_check.zok sha256 ${circuitSha.slice(0, 16)}…`);
+    add("proof.sha256", proofSha === summary.proof?.sha256, `proof.json sha256 ${proofSha.slice(0, 16)}…`);
+    add("proof.keccak256", sameHex(proofKeccak, summary.proof?.keccak256), `proof.json keccak256 ${proofKeccak.slice(0, 18)}…`);
+    add("proof.zk_anchor_hash_binding", sameHex(proofKeccak, summary.zk_anchor?.merkle_root), "proof keccak256 equals ZK anchor merkle_root");
+    const inputs = Array.isArray(w.proof.inputs) ? w.proof.inputs : [];
+    const inputsBind =
+      inputs.length === 2 &&
+      Array.isArray(summary.proof?.public_inputs) &&
+      inputs.every((v, i) => sameHex(v, summary.proof.public_inputs[i]));
+    add("proof.public_inputs", inputsBind, `public inputs [threshold, result] = [${inputs.map((h) => hexToNum(h)).join(", ")}]`);
+    add("proof.scheme_curve", w.proof.scheme === "g16" && w.proof.curve === "bn128", "Groth16 over BN128");
+    add("bundle.sha256", bundleSha === summary.ledger_anchor?.bundle_sha256, `bundle sha256 ${bundleSha.slice(0, 16)}…`);
+    const records = w.bundle.records || [];
+    const roles = records.reduce((acc, r) => { acc[r.role] = (acc[r.role] || 0) + 1; return acc; }, {});
+    const breakdown = w.bundle.source?.selected_breakdown || {};
+    const countOk = records.length === 85 && Object.keys(breakdown).every((k) => roles[k] === breakdown[k]);
+    const uiSix = records.filter((r) => r.ui_six === true).length;
+    add("bundle.record_count_breakdown", countOk && uiSix === 18, `${records.length} records — lease ${roles.lease || 0}, settlement ${roles.settlement || 0}, vault_withdraw ${roles.vault_withdraw || 0}; ui_six ${uiSix}`);
+    add(
+      "bundle.merkle_root_recomputed",
+      merkle.ok && sameHex(merkle.computed_root, w.bundle.merkle?.root) && sameHex(merkle.computed_root, summary.ledger_bundle?.computed_merkle_root) && sameHex(merkle.computed_root, summary.ledger_anchor?.merkle_root),
+      `${merkle.leaf_count} leaves recomputed → root ${merkle.computed_root || "—"}`
+    );
+    add(
+      "bundle.attestation_message_sha256",
+      attMsgSha === summary.attestation?.message_sha256 && attMsg.includes(`root=${merkle.computed_root}`) && /leaves=85/.test(attMsg),
+      `message sha256 ${attMsgSha.slice(0, 16)}… binds computed root + leaves=85`
+    );
+    add(
+      "bundle.attestation_signer_binding",
+      summary.attestation?.verified_recorded === true && sameHex(summary.attestation?.signer, summary.deployer) && sameHex(summary.attestation?.recovered_address, summary.deployer),
+      `signer ${summary.deployer || "—"} matches recorded recovered_address`
+    );
+    add("chain.sepolia_only", summary.chain_id === WEB3_CHAIN_ID && doc.network === "ethereum-sepolia", `chainId ${summary.chain_id} (Ethereum Sepolia)`);
+    add(
+      "mainnet.not_deployed_not_claimed",
+      summary.mainnet?.deployed === false && summary.mainnet?.claimed === false && Array.isArray(summary.mainnet?.transactions) && summary.mainnet.transactions.length === 0 && summary.mainnet?.testnet_only === true,
+      "mainnet_deployed=false, mainnet_claimed=false, 0 mainnet transactions"
+    );
+    add("recorded.offline_checks", doc.offline?.ok === true, `server offline checks ${(doc.offline?.checks || []).filter((c) => c.ok).length}/${(doc.offline?.checks || []).length} passed`);
+    w.offline = { ok: checks.every((c) => c.ok), checks, ran_at: new Date().toISOString().replace(/\.\d{3}Z$/, "Z") };
+    return w.offline;
+  }
+
+  async function initWeb3() {
+    state.web3.status = "loading";
+    try {
+      const [statusRes, proofRes, bundleRes, circuitRes] = await Promise.all([
+        fetch("/data/web3/zk-status.json", { cache: "no-store" }),
+        fetch("/data/web3/proof.json", { cache: "no-store" }),
+        fetch("/data/web3/pakeeza-ledger-proof-bundle.json", { cache: "no-store" }),
+        fetch("/data/web3/quality_check.zok", { cache: "no-store" }),
+      ]);
+      if (!statusRes.ok) throw new Error(`zk-status.json HTTP ${statusRes.status}`);
+      if (!proofRes.ok) throw new Error(`proof.json HTTP ${proofRes.status}`);
+      if (!bundleRes.ok) throw new Error(`ledger proof bundle HTTP ${bundleRes.status}`);
+      if (!circuitRes.ok) throw new Error(`circuit source HTTP ${circuitRes.status}`);
+      const [statusDoc, proofBuf, bundleBuf, circuitText] = await Promise.all([
+        statusRes.json(),
+        proofRes.arrayBuffer(),
+        bundleRes.arrayBuffer(),
+        circuitRes.text(),
+      ]);
+      const dec = new TextDecoder();
+      state.web3.statusDoc = statusDoc;
+      state.web3._proofBytes = new Uint8Array(proofBuf);
+      state.web3._bundleBytes = new Uint8Array(bundleBuf);
+      state.web3._circuitText = circuitText;
+      state.web3.proof = JSON.parse(dec.decode(state.web3._proofBytes));
+      state.web3.bundle = JSON.parse(dec.decode(state.web3._bundleBytes));
+      state.web3.status = "ready";
+      state.web3.error = null;
+      await runWeb3Offline();
+      render();
+    } catch (err) {
+      state.web3.status = "error";
+      state.web3.error = String(err?.message || err);
+      render();
+    }
+  }
+
+  function hasNftTransferTo(receipt, contract, to, tokenId) {
+    if (!receipt || !Array.isArray(receipt.logs)) return false;
+    const toTopic = "0x" + strip0x(to).padStart(64, "0");
+    const want = BigInt(tokenId);
+    return receipt.logs.some((log) => {
+      if (!sameHex(log.address, contract)) return false;
+      if (!log.topics || log.topics.length < 4) return false;
+      if (strip0x(log.topics[0]) !== strip0x(NFT_TRANSFER_TOPIC)) return false;
+      if (strip0x(log.topics[2]) !== strip0x(toTopic)) return false;
+      try { return BigInt(log.topics[3]) === want; } catch (_) { return false; }
+    });
+  }
+
+  function rpcInputHasText(input, text) {
+    if (typeof input !== "string" || !text) return false;
+    try {
+      const bytes = W3().hexToBytes(input);
+      return new TextDecoder().decode(bytes).includes(text);
+    } catch (_) { return false; }
+  }
+
+  async function rpcChunk(chunk, timeoutMs = 15000) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      const payload = chunk.map((c, i) => ({ jsonrpc: "2.0", id: i + 1, method: c.method, params: c.params }));
+      const res = await fetch(WEB3_RPC_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: ctrl.signal,
+      });
+      if (!res.ok) throw new Error(`RPC HTTP ${res.status}`);
+      const data = await res.json();
+      if (!Array.isArray(data)) throw new Error("RPC response was not an array");
+      const byId = new Map(data.map((d) => [d.id, d]));
+      return chunk.map((c, i) => {
+        const d = byId.get(i + 1);
+        if (!d) throw new Error(`RPC missing response for ${c.key}`);
+        if (d.error) throw new Error(`${c.key}: ${d.error.message || "RPC error"}`);
+        return d.result;
+      });
+    } catch (err) {
+      if (err && err.name === "AbortError") throw new Error(`RPC timeout after ${timeoutMs}ms`);
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function rpcChunked(calls) {
+    const chunkSize = 4;
+    const out = [];
+    for (let i = 0; i < calls.length; i += chunkSize) {
+      const chunk = calls.slice(i, i + chunkSize);
+      let lastErr = null;
+      let done = false;
+      for (let attempt = 0; attempt < 3 && !done; attempt++) {
+        try {
+          out.push(...(await rpcChunk(chunk)));
+          done = true;
+        } catch (err) {
+          lastErr = err;
+          if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 800 * (attempt + 1)));
+        }
+      }
+      if (!done) throw lastErr || new Error("RPC request failed");
+      if (i + chunkSize < calls.length) await new Promise((resolve) => setTimeout(resolve, 300));
+    }
+    return out;
+  }
+
+  async function browserLiveSepolia() {
+    const w3 = W3();
+    const summary = state.web3.statusDoc?.summary;
+    if (!w3 || !summary || !state.web3.proof) throw new Error("Web3/ZK offline data is not loaded yet");
+    const proofObj = state.web3.proof.proof;
+    const verifier = summary.verifier.address;
+    const deployTx = summary.verifier.deployment_tx;
+    const zkAnchorTx = summary.zk_anchor.transaction_hash;
+    const ledgerAnchorTx = summary.ledger_anchor.transaction_hash;
+    const pgl = summary.zk_anchor.contract_address;
+    const signer = summary.deployer;
+    const calls = [
+      { key: "chainId", method: "eth_chainId", params: [] },
+      { key: "latestBlock", method: "eth_blockNumber", params: [] },
+      { key: "code", method: "eth_getCode", params: [verifier, "latest"] },
+      { key: "verify_10_1", method: "eth_call", params: [{ to: verifier, data: w3.encodeVerifyTx(proofObj, [10, 1]) }, "latest"] },
+      { key: "verify_10_0", method: "eth_call", params: [{ to: verifier, data: w3.encodeVerifyTx(proofObj, [10, 0]) }, "latest"] },
+      { key: "verify_1_1", method: "eth_call", params: [{ to: verifier, data: w3.encodeVerifyTx(proofObj, [1, 1]) }, "latest"] },
+      { key: "deployReceipt", method: "eth_getTransactionReceipt", params: [deployTx] },
+      { key: "zkAnchorReceipt", method: "eth_getTransactionReceipt", params: [zkAnchorTx] },
+      { key: "ledgerAnchorReceipt", method: "eth_getTransactionReceipt", params: [ledgerAnchorTx] },
+      { key: "zkAnchorTx", method: "eth_getTransactionByHash", params: [zkAnchorTx] },
+      { key: "ledgerAnchorTx", method: "eth_getTransactionByHash", params: [ledgerAnchorTx] },
+      { key: "balance", method: "eth_getBalance", params: [signer, "latest"] },
+    ];
+    const results = await rpcChunked(calls);
+    const [chainIdHex, latestBlockHex, code, v101, v100, v11, deployReceipt, zkReceipt, ledgerReceipt, zkTxObj, ledgerTxObj, balanceHex] = results;
+    const checks = [];
+    const add = (id, ok, detail) => checks.push({ id, ok: !!ok, detail });
+    const chainId = hexToNum(chainIdHex);
+    add("live.chain_id", chainId === WEB3_CHAIN_ID, `eth_chainId → ${chainId}`);
+    const selector = strip0x(summary.verifier.verification_selector || "0x43cd76fc");
+    const codeOk = typeof code === "string" && code.length > 2 && code.toLowerCase().includes(selector);
+    const runtimeBytes = typeof code === "string" ? Math.max(0, (code.length - 2) / 2) : 0;
+    const runtimeKeccak = typeof code === "string" && code.length > 2 ? w3.keccak256Hex(w3.hexToBytes(code)) : null;
+    add("live.verifier_runtime_code", codeOk, `${runtimeBytes} bytes, selector 0x${selector} present, keccak ${runtimeKeccak ? runtimeKeccak.slice(0, 18) + "…" : "—"}`);
+    const r1 = w3.decodeBoolResult(v101);
+    const r2 = w3.decodeBoolResult(v100);
+    const r3 = w3.decodeBoolResult(v11);
+    add("live.verifyTx_10_1_true", r1 === true, `eth_call verifyTx([10,1]) → ${r1}`);
+    add("live.verifyTx_10_0_false", r2 === false, `eth_call verifyTx([10,0]) → ${r2}`);
+    add("live.verifyTx_1_1_false", r3 === false, `eth_call verifyTx([1,1]) → ${r3}`);
+    add(
+      "live.deploy_receipt",
+      deployReceipt && deployReceipt.status === "0x1" && sameHex(deployReceipt.from, signer) && sameHex(deployReceipt.contractAddress, verifier) && sameHex(deployReceipt.transactionHash, deployTx) && hexToNum(deployReceipt.blockNumber) === summary.verifier.deployment_block,
+      `deploy tx status=${deployReceipt?.status} contract=${deployReceipt?.contractAddress} block=${hexToNum(deployReceipt?.blockNumber)}`
+    );
+    add(
+      "live.zk_anchor_receipt",
+      zkReceipt && zkReceipt.status === "0x1" && sameHex(zkReceipt.from, signer) && sameHex(zkReceipt.to, pgl) && hexToNum(zkReceipt.blockNumber) === summary.zk_anchor.block_number && hasNftTransferTo(zkReceipt, pgl, signer, summary.zk_anchor.token_id),
+      `zk anchor receipt status=${zkReceipt?.status} tokenId #${summary.zk_anchor.token_id} → ${signer} block=${hexToNum(zkReceipt?.blockNumber)}`
+    );
+    add(
+      "live.ledger_anchor_receipt",
+      ledgerReceipt && ledgerReceipt.status === "0x1" && sameHex(ledgerReceipt.from, signer) && sameHex(ledgerReceipt.to, pgl) && hexToNum(ledgerReceipt.blockNumber) === summary.ledger_anchor.block_number && hasNftTransferTo(ledgerReceipt, pgl, signer, summary.ledger_anchor.token_id),
+      `ledger anchor receipt status=${ledgerReceipt?.status} tokenId #${summary.ledger_anchor.token_id} → ${signer} block=${hexToNum(ledgerReceipt?.blockNumber)}`
+    );
+    const zkTxInput = zkTxObj?.input || "";
+    add(
+      "live.zk_anchor_tx_input",
+      zkTxObj && sameHex(zkTxObj.from, signer) && sameHex(zkTxObj.to, pgl) && zkTxInput.toLowerCase().startsWith("0x7cfd5cd5") && zkTxInput.toLowerCase().includes(strip0x(summary.zk_anchor.merkle_root)) && rpcInputHasText(zkTxInput, summary.zk_anchor.token_cid),
+      "mintDataShard selector 0x7cfd5cd5; input contains proof keccak root + token CID"
+    );
+    const ledgerTxInput = ledgerTxObj?.input || "";
+    add(
+      "live.ledger_anchor_tx_input",
+      ledgerTxObj && sameHex(ledgerTxObj.from, signer) && sameHex(ledgerTxObj.to, pgl) && ledgerTxInput.toLowerCase().startsWith("0x7cfd5cd5") && ledgerTxInput.toLowerCase().includes(strip0x(summary.ledger_anchor.merkle_root)) && rpcInputHasText(ledgerTxInput, summary.ledger_anchor.token_cid),
+      "mintDataShard selector 0x7cfd5cd5; input contains ledger Merkle root + token CID"
+    );
+    const balanceWei = typeof balanceHex === "string" ? BigInt(balanceHex).toString() : null;
+    const balanceEth = balanceWei === null ? null : (Number(BigInt(balanceWei)) / 1e18).toFixed(6);
+    add("live.deployer_balance_read", balanceWei !== null, `deployer ${signer} Sepolia balance ${balanceEth === null ? "—" : balanceEth} ETH (recorded, not a condition)`);
+    const ok = checks.every((c) => c.ok);
+    return {
+      status: ok ? "ok" : "error",
+      source: "Browser direct read-only Sepolia RPC (sepolia.gateway.tenderly.co)",
+      checked_at: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
+      checks,
+      values: {
+        chain_id: chainId,
+        latest_block: hexToNum(latestBlockHex),
+        verifier_runtime_code_bytes: runtimeBytes,
+        verifier_runtime_code_keccak256: runtimeKeccak,
+        verify_10_1: r1,
+        verify_10_0: r2,
+        verify_1_1: r3,
+        deployer_balance_wei: balanceWei,
+        deployer_balance_eth: balanceEth,
+      },
+      error: ok ? null : "one or more live checks failed",
+    };
+  }
+
+  async function runWeb3Live() {
+    if (state.web3.live && state.web3.live.status === "checking") return;
+    state.web3.live = { status: "checking" };
+    render();
+    const startedAt = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+    try {
+      if (state.localServer) {
+        const res = await fetch("/api/web3/verify?live=1", { cache: "no-store" });
+        const j = await res.json();
+        const live = j.live || {};
+        const ok = j.ok === true && live.ok === true;
+        state.web3.live = {
+          status: ok ? "ok" : "error",
+          source: "Local Node server /api/web3/verify?live=1",
+          checked_at: j.checked_at || startedAt,
+          checks: live.checks || [],
+          values: live.values || null,
+          error: ok ? null : live.error || (j.error || "live verification failed"),
+        };
+      } else {
+        state.web3.live = await browserLiveSepolia();
+      }
+    } catch (err) {
+      state.web3.live = {
+        status: "error",
+        source: "Browser direct read-only Sepolia RPC (sepolia.gateway.tenderly.co)",
+        checked_at: startedAt,
+        checks: [],
+        values: null,
+        error: String(err?.message || err),
+      };
+    }
+    render();
+  }
+
+  function web3CheckListHtml(checks, emptyText) {
+    if (!checks || !checks.length) return `<div class="section-note">${esc(emptyText || "No checks recorded.")}</div>`;
+    return `<div class="web3-checks">${checks.map((c) => `<div class="web3-check ${c.ok ? "ok" : "bad"}"><span class="mark">${c.ok ? "✓" : "✕"}</span><div><div class="id">${esc(c.id)}</div><div class="detail">${esc(c.detail || "")}</div></div></div>`).join("")}</div>`;
+  }
+
+  function web3Html() {
+    const w = state.web3;
+    if (w.status === "loading") {
+      return `<div class="panel"><div class="panel-body"><div class="chat-empty">Loading Sepolia testnet Web3/ZK artifacts (circuit source, Groth16 proof, 85-record Merkle bundle)…</div></div></div>`;
+    }
+    if (w.status === "error") {
+      return `<div class="panel"><div class="panel-body"><div class="note-box rose"><strong>Could not load Web3/ZK artifacts.</strong> ${esc(w.error || "unknown error")}. Run <code>npm run web3:status</code> and rebuild hosting.</div></div></div>`;
+    }
+    const doc = w.statusDoc || {};
+    const s = doc.summary || {};
+    const recOffline = doc.offline || { checks: [] };
+    const recLive = doc.live || null;
+    const off = w.offline || { ok: false, checks: [], ran_at: null };
+    const offPassed = off.checks.filter((c) => c.ok).length;
+    const recOffPassed = (recOffline.checks || []).filter((c) => c.ok).length;
+    const live = w.live;
+    const liveChecking = live && live.status === "checking";
+    const livePassed = live && live.checks ? live.checks.filter((c) => c.ok).length : 0;
+    const v = s.verifier || {};
+    const p = s.proof || {};
+    const lb = s.ledger_bundle || {};
+    const la = s.ledger_anchor || {};
+    const za = s.zk_anchor || {};
+    const att = s.attestation || {};
+    const mn = s.mainnet || {};
+    const liveRecPassed = recLive && recLive.checks ? recLive.checks.filter((c) => c.ok).length : 0;
+
+    const livePanelBody = live
+      ? liveChecking
+        ? `<div class="note-box"><span class="typing-dots"><i></i><i></i><i></i></span> Running read-only JSON-RPC calls (chainId, verifier code, 3× eth_call verifyTx, deployment + anchor receipts, anchor calldata, signer balance)…</div>`
+        : `<div class="note-box ${live.status === "ok" ? "ok" : "warn"}"><strong>${live.status === "ok" ? "Live read-only Sepolia checks passed" : "Live read-only Sepolia checks failed/unavailable"} (${livePassed}/${(live.checks || []).length}).</strong> Source: ${esc(live.source || "—")} · checked ${esc(live.checked_at || "—")}${live.error ? ` · ${esc(live.error)}` : ""}</div>
+           ${web3CheckListHtml(live.checks || [], "No live checks returned.")}
+           ${live.values ? `<div class="kv-grid" style="margin-top:10px">
+             ${kv("Live chainId", String(live.values.chain_id ?? "—"))}
+             ${kv("Latest Sepolia block", String(live.values.latest_block ?? "—"))}
+             ${kv("verifyTx([10,1])", String(live.values.verify_10_1))}
+             ${kv("verifyTx([10,0])", String(live.values.verify_10_0))}
+             ${kv("verifyTx([1,1])", String(live.values.verify_1_1))}
+             ${kv("Deployer Sepolia balance", live.values.deployer_balance_eth ? `${live.values.deployer_balance_eth} ETH` : "—")}
+             ${kvWide("Runtime code keccak256", live.values.verifier_runtime_code_keccak256 || "—", true)}
+           </div>` : ""}`
+      : recLive
+        ? `<div class="note-box ${recLive.ok ? "ok" : "warn"}"><strong>Build-time live check recorded in <code>zk-status.json</code>: ${recLive.ok ? "passed" : "failed/unavailable"} (${liveRecPassed}/${(recLive.checks || []).length}).</strong> RPC <code>${esc(recLive.rpc_url || "—")}</code> · checked ${esc(doc.generated_at || "—")}. Click below to re-check live from this browser (read-only; no wallet or signing).</div>
+           ${recLive.values ? `<div class="kv-grid" style="margin-top:10px">
+             ${kv("Recorded chainId", String(recLive.values.chain_id ?? "—"))}
+             ${kv("Recorded latest block", String(recLive.values.latest_block ?? "—"))}
+             ${kv("verifyTx([10,1])", String(recLive.values.verify_10_1))}
+             ${kv("verifyTx([10,0])", String(recLive.values.verify_10_0))}
+             ${kv("verifyTx([1,1])", String(recLive.values.verify_1_1))}
+             ${kv("Deployer balance (then)", recLive.values.deployer_balance_eth ? `${recLive.values.deployer_balance_eth} ETH` : "—")}
+           </div>` : ""}
+           <details class="evidence-raw"><summary>Recorded live check details (${(recLive.checks || []).length})</summary>${web3CheckListHtml(recLive.checks || [])}</details>`
+        : `<div class="note-box warn">No live RPC result recorded. Click below to run read-only Sepolia checks.</div>`;
+
+    const contractsList = (s.deployed_contracts || []).map((c) => `<div class="source-item">${esc(c.name || "contract")} · ${esc(c.address || "")} — ${esc(c.role || c.network || "")}</div>`).join("");
+
+    return `
+      <div class="evidence-grid web3-grid">
+        <div class="panel span-2">
+          <div class="panel-head">
+            <span class="panel-title">Web3 &amp; ZK proof layer — Ethereum Sepolia testnet</span>
+            <span class="pill warn">testnet only · mainnet NOT deployed/claimed</span>
+          </div>
+          <div class="panel-body">
+            <div class="note-box warn"><strong>Honest mainnet status:</strong> ${esc(mn.note || "No mainnet deployment transaction exists and no mainnet contract or transaction is claimed.")}</div>
+            <div class="kv-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px">
+              ${kv("Network", "Ethereum Sepolia · chainId 11155111")}
+              ${kv("Mainnet deployed / claimed", "false / false — not claimed", false, "warn")}
+              ${kv("ZK scheme", "Groth16 · BN128 (ZoKrates)")}
+              ${kv("Offline checks (recorded)", `${recOffline.ok ? "passed" : "failed"} · ${recOffPassed}/${(recOffline.checks || []).length}`)}
+              ${kv("Offline recomputation (this browser)", `${off.ok ? "passed" : "failed"} · ${offPassed}/${off.checks.length}`)}
+              ${kv("Live read-only RPC (recorded)", recLive ? `${recLive.ok ? "passed" : "failed"} · ${liveRecPassed}/${(recLive.checks || []).length}` : "not recorded")}
+              ${kvWide("Verifier contract", v.address || "—", true)}
+              ${kvWide("Pakeeza Golden Layer (PGL) anchor contract", za.contract_address || "—", true)}
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Offline proof verification</span>
+            <span class="pill ${off.ok ? "ok" : "deny"}">${off.ok ? "recomputed ✓" : "failed ✕"} ${offPassed}/${off.checks.length}</span>
+          </div>
+          <div class="panel-body">
+            <div class="web3-actions">
+              <button class="btn small" data-web3-recheck title="Recompute SHA-256, Keccak-256 and the 85-leaf Merkle root in this browser">Recompute offline</button>
+              <span class="section-note">Ran ${esc(fmtTs(off.ran_at))} in this browser — no network needed.</span>
+            </div>
+            <p class="section-note">Uses WebCrypto SHA-256 plus the bundled zero-dependency Keccak-256 / sorted-pair Merkle implementation (<code>app/web3-zk.js</code>). The Groth16 pairing check itself is not run locally; it is executed by the deployed verifier via <code>eth_call</code>.</p>
+            ${web3CheckListHtml(off.checks)}
+            <details class="evidence-raw" style="margin-top:10px"><summary>Recorded server offline checks (${(recOffline.checks || []).length})</summary>${web3CheckListHtml(recOffline.checks || [])}</details>
+            ${(doc.external_checks || []).length ? `<div class="note-box" style="margin-top:10px"><strong>Independent checks recorded in zk-status.json:</strong><ul class="list-plain" style="margin-top:6px">${doc.external_checks.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Live Sepolia verification</span>
+            <span class="pill ${liveChecking ? "info" : live ? (live.status === "ok" ? "ok" : "warn") : "info"}">${liveChecking ? "checking…" : live ? `${live.status === "ok" ? "verified ✓" : "unavailable"} ${livePassed}/${(live.checks || []).length}` : "read-only RPC"}</span>
+          </div>
+          <div class="panel-body">
+            <div class="web3-actions">
+              <button class="btn small primary" data-web3-live ${liveChecking ? "disabled" : ""}>${liveChecking ? "Checking Sepolia…" : "Verify live on Sepolia (read-only)"}</button>
+              <span class="section-note">${state.localServer ? "Via local Node /api/web3/verify?live=1" : "Direct browser JSON-RPC to sepolia.gateway.tenderly.co"}</span>
+            </div>
+            <p class="section-note">Read-only <code>eth_chainId</code>, <code>eth_getCode</code>, <code>eth_call verifyTx</code> (selector <code>0x43cd76fc</code>), <code>eth_getTransactionReceipt</code>, <code>eth_getTransactionByHash</code> and <code>eth_getBalance</code>. No wallet, no private key, no signing, no transaction is ever sent.</p>
+            ${livePanelBody}
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">ZoKrates Groth16 proof &amp; verifier</span><span class="pill violet">BN128 · g16</span></div>
+          <div class="panel-body">
+            <div class="section-note">Circuit source — <code>data/web3/quality_check.zok</code></div>
+            <pre class="code-block">${esc(s.circuit?.source_text || "")}</pre>
+            <div class="kv-grid" style="margin-top:10px">
+              ${kv("Public inputs [threshold, result]", "[10, 1] → actual 10 ≤ threshold 10 = true", true)}
+              ${kv("Circuit SHA-256", s.circuit?.source_sha256 || "—", true)}
+              ${kvWide("proof.json SHA-256", p.sha256 || "—", true)}
+              ${kvWide("proof.json Keccak-256", p.keccak256 || "—", true)}
+              ${kvWide("Verifier address", v.address || "—", true)}
+              ${kvWide("Verifier deployment tx", v.deployment_tx || "—", true)}
+              ${kv("Deploy block", String(v.deployment_block ?? "—"))}
+              ${kv("verifyTx selector", v.verification_selector || "0x43cd76fc", true)}
+            </div>
+            <div class="note-box"><strong>Recorded read-only eth_call tests:</strong> [10,1] → true · [10,0] → false · [1,1] → false. Selector <code>0x43cd76fc</code> = <code>verifyTx(((uint256,uint256),(uint256[2],uint256[2]),(uint256,uint256)),uint256[2])</code>. The pairing check is executed on-chain by the deployed verifier; the browser and CLI encode the calldata and read the returned boolean.</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">Ledger proof bundle &amp; on-chain anchors</span><span class="pill info">85 records · PGL ERC-721-style</span></div>
+          <div class="panel-body">
+            <div class="kv-grid">
+              ${kv("Selected records", `${lb.records} — lease 30 / settlement 30 / vault_withdraw 25`)}
+              ${kv("ui_six records", String(lb.ui_six_records ?? "—"))}
+              ${kvWide("Recomputed Merkle root", lb.computed_merkle_root || "—", true)}
+              ${kvWide("Bundle file SHA-256", la.bundle_sha256 || "—", true)}
+              ${kv("Ledger anchor token", `#${la.token_id} · PGL`, true)}
+              ${kv("ZK proof anchor token", `#${za.token_id} · PGL`, true)}
+              ${kvWide("Ledger anchor tx", la.transaction_hash || "—", true)}
+              ${kvWide("ZK proof anchor tx", za.transaction_hash || "—", true)}
+              ${kv("Merkle algorithm", lb.merkle_algorithm || "—")}
+              ${kv("Leaf hash", lb.merkle_leaf || "—")}
+              ${kvWide("EIP-191 attestation signer", att.signer || "—", true)}
+              ${kvWide("Attestation message SHA-256", att.message_sha256 || "—", true)}
+            </div>
+            <details class="evidence-raw"><summary>Attestation message (EIP-191 personal_sign)</summary><pre class="code-block">${esc(att.message || "")}</pre></details>
+            <div class="note-box"><strong>Selection honesty:</strong> the anchored bundle contains ${lb.records} selected records drawn from a 5,000-record Algolia ledger snapshot (selection rule recorded in the bundle), not all 5,000 records. Both anchors use <code>mintDataShard(bytes32,string)</code> selector <code>0x7cfd5cd5</code> on the PGL contract. Anchor transactions were confirmed live via receipts with ERC-721 <code>Transfer</code> logs to the deployer.</div>
+          </div>
+        </div>
+
+        <div class="panel span-2">
+          <div class="panel-head"><span class="panel-title">ZK-gated certificate contract &amp; deployed Sepolia contracts</span><span class="pill info">18 Solidity sources · local forge build</span></div>
+          <div class="panel-body">
+            <div class="kv-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+              ${kv("ZK-gated contract", "PakeezaCertificateHardened.sol", true)}
+              ${kv("Verifier source", "verifier.sol — Groth16 BN128 pairing verifier", true)}
+              ${kvWide("Gate", s.contracts?.zk_gate || "—")}
+              ${kvWide("Anchor contract interface", s.contracts?.anchor_contract || "—")}
+            </div>
+            <div class="section-note" style="margin-bottom:6px">Deployed contracts recorded in <code>deployment-manifest.json</code> (Ethereum Sepolia):</div>
+            <div class="source-list">${contractsList || `<div class="source-item">No deployed contract list recorded.</div>`}</div>
+            <div class="note-box warn" style="margin-top:10px"><strong>Build scope:</strong> ${esc(s.contracts?.source_repo || "fancy-threads/contracts")} compiled locally with Foundry (<code>forge build</code>, solc 0.8.24) on 2026-12-28. This is a local compile check, <strong>not</strong> an independent audit or a mainnet deployment.</div>
+          </div>
+        </div>
+
+        <div class="panel span-2">
+          <div class="panel-head"><span class="panel-title">What this layer verifies — and what it does NOT claim</span><span class="pill deny">honesty</span></div>
+          <div class="panel-body">
+            <div class="evidence-grid" style="gap:12px">
+              <div>
+                <div class="section-note" style="color:var(--emerald);font-weight:700;margin-bottom:6px">Verified / recomputed</div>
+                <ul class="list-plain">
+                  <li>Circuit source SHA-256, proof SHA-256 + Keccak-256, bundle SHA-256 and attestation message SHA-256 recomputed offline (CLI) and in the browser.</li>
+                  <li>All ${lb.records || 85} bundle leaves recomputed with Keccak-256; sorted-pair Merkle root matches the recorded root <code>${esc(shortHash(lb.computed_merkle_root, 22))}</code>.</li>
+                  <li>Recorded Sepolia deployment + anchor receipts, anchor calldata roots/CIDs and read-only <code>eth_call verifyTx</code> tests ([10,1]=true, [10,0]=false, [1,1]=false); optional live re-check against public Sepolia RPC.</li>
+                  <li>EIP-191 attestation signature recovery independently re-checked with Foundry <code>cast wallet verify</code> (recorded in <code>zk-status.json</code>).</li>
+                  <li>18 Solidity sources compiled locally with <code>forge build</code> (solc 0.8.24).</li>
+                </ul>
+              </div>
+              <div>
+                <div class="section-note" style="color:var(--rose);font-weight:700;margin-bottom:6px">NOT claimed</div>
+                <ul class="list-plain deny">
+                  <li><strong>No mainnet deployment, mainnet transaction or mainnet anchor.</strong> Mainnet balances of the controlled signer were 0 native gas when checked; funded third-party wallets/Safe/treasury are not controlled and were not used.</li>
+                  <li><strong>No TPM/HSM/KMS or hardware custody</strong> of the deployer key; no claim that the key cannot be extracted.</li>
+                  <li><strong>No independent security audit</strong> of the circuit, verifier, PGL contract or certificate contract; testnet proof-of-concept only, not production/value-bearing use.</li>
+                  <li><strong>No local Groth16 pairing proof.</strong> The browser/CLI encodes calldata and trusts the deployed verifier + public RPC response for the boolean result.</li>
+                  <li><strong>Not the full ledger:</strong> the Merkle bundle anchors 85 selected records from a 5,000-record snapshot, not every record.</li>
+                  <li>No MDM enrollment as a trust anchor and no claim that synthetic scale-test events are cryptographic evidence.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel span-2">
+          ${copilotHtml({ ctxKey: "web3", suggestions: web3Suggestions(), placeholder: "Ask about the Groth16 proof, the Sepolia anchors or mainnet status…" })}
+        </div>
+      </div>`;
+  }
+
   function localAnswer(question, ctx) {
     if (!ctx) return "No evidence context available.";
     if (ctx.kind === "access_check") return localAnswerForAccess(question, ctx);
     if (ctx.kind === "event_explanation") return localAnswerForEvent(question, ctx.focus_event);
+    if (ctx.kind === "web3_zk") return localAnswerForWeb3(question, ctx);
     return "No evidence context available.";
   }
 
@@ -550,6 +1202,7 @@
     "Never invent facts. If something is not in the evidence, say: That is not in the evidence pack.",
     "Honesty labels: VERIFIED = cryptographic check performed; RECORDED LOG = gateway log only (mTLS handshake log lines do not contain a per-request action signature); CONTEXT SIGNAL = telemetry (Chrome Reporting, DePIN node status), not a trust anchor; SYNTHETIC SCALE TEST = events with synthetic:true / evidence_class synthetic_scale_test are load-test data only, NOT recorded gateway logs and NOT cryptographic evidence; INFERRED = your own reasoning.",
     "Never claim ChromeOS/Chrome enterprise enrollment or MDM as a trust anchor, TPM/HSM/KMS/hardware-backed key custody, or a mainnet/on-chain anchor.",
+    "Web3/ZK layer: Ethereum Sepolia TESTNET ONLY (chainId 11155111), stored in data/web3 and the Web3 & ZK tab; mainnet is NOT deployed and NOT claimed. Cite exact verifier/anchor token IDs/tx hashes/Merkle root from the web3_zk context or say not in evidence. No TPM/HSM/KMS custody and no independent audit; the Groth16 pairing check runs on the deployed verifier via read-only eth_call, not in the browser.",
     "Legacy caveat: mTLS log entries before 2026-12-24T00:42:11Z predate signed policy bundle v2; flag them as historical and evaluate current authorization against the current bundle. saddar-device-01's 2026-12-21 GET /fleet/summary log conflicts with its current scopes (health:read, telemetry:write — missing fleet:read). Synthetic events are excluded from historical-log conflict checks.",
     "Access checks: compare the device's scopes with the route's required_scope and role/actions with required_action. State ALLOWED or DENIED first, then the exact missing scope if denied.",
     "Style: concise; lead with a one-line verdict, then 2-4 bullets of evidence, then a short caveat if needed. No markdown tables. If asked in Urdu (or with 'Urdu'), answer in Urdu; otherwise English.",
@@ -757,6 +1410,7 @@
     const tabs = [
       { id: "timeline", label: "Trust Timeline", dot: true },
       { id: "access", label: "Access Check" },
+      { id: "web3", label: "Web3 & ZK" },
       { id: "evidence", label: "Evidence & Limits" },
     ];
     tabsEl.innerHTML = tabs
@@ -1341,6 +1995,10 @@
             ${kv("Policy bundle signature", snap ? yesNo(snap.bundle_signature_valid) : "—")}
             ${kv("Policy ledger chain", snap ? yesNo(snap.ledger_chain_valid) : "—")}
             ${kv("Policy sequence", snap ? String(snap.policy_sequence ?? "—") : "—")}
+            ${snap ? kv("Web3/ZK network", `${snap.web3_network || "—"} · chain ${snap.web3_chain_id ?? "—"}`, true) : kv("Web3/ZK network", "—")}
+            ${snap ? kv("Web3/ZK mainnet", snap.web3_mainnet_deployed ? "deployed" : "NOT deployed · NOT claimed", false, snap.web3_mainnet_deployed ? "" : "ok") : kv("Web3/ZK mainnet", "—")}
+            ${snap ? kv("Web3/ZK checks", `offline ${snap.web3_offline_checks_passed ?? "—"}/${snap.web3_offline_checks_total ?? "—"} · live ${snap.web3_live_checks_passed ?? "—"}/${snap.web3_live_checks_total ?? "—"}`) : kv("Web3/ZK checks", "—")}
+            ${kvWide("Web3 verifier (Sepolia testnet, from snapshot)", snap ? (snap.web3_zk_verifier_address || "—") : "—", true)}
             ${kvWide("Dataset SHA-256 (from snapshot)", snap ? (snap.dataset_sha256 || "—") : "—", true)}
             ${kvWide("Evidence chain tip (from snapshot)", snap ? (snap.chain_tip || "—") : "—", true)}
           </div>
@@ -1419,7 +2077,10 @@
         </div>
         <div class="panel">
           <div class="panel-head"><span class="panel-title">What is NOT claimed</span><span class="pill deny">honesty</span></div>
-          <div class="panel-body"><ul class="list-plain deny">${h.what_is_not_claimed.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+          <div class="panel-body">
+            <ul class="list-plain deny">${h.what_is_not_claimed.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+            <div class="note-box" style="margin-top:10px"><strong>Separation note:</strong> the policy ledger and evidence chain described here are local (no mainnet anchor). The separate <strong>Web3 &amp; ZK</strong> layer contains real Ethereum Sepolia <strong>testnet</strong> artifacts (Groth16 verifier + PGL token anchors #2 and #3) and explicitly does <strong>not</strong> claim any mainnet deployment or mainnet transaction.</div>
+          </div>
         </div>
 
         <div class="panel span-2">
@@ -1515,7 +2176,8 @@
     renderTop();
     const content =
       state.tab === "timeline" ? timelineHtml() :
-      state.tab === "access" ? accessHtml() : evidenceHtml();
+      state.tab === "access" ? accessHtml() :
+      state.tab === "web3" ? web3Html() : evidenceHtml();
     $("#view").innerHTML = heroHtml() + statsHtml() + content;
     scrollChatToBottom();
   }
@@ -1529,13 +2191,24 @@
 
   // ---------- events (delegated) ----------
   document.addEventListener("click", (evt) => {
-    const t = evt.target.closest("[data-tab],[data-scope],[data-filter],[data-page],[data-select-event],[data-suggestion],[data-ask],[data-device],[data-copy]");
+    const t = evt.target.closest("[data-tab],[data-scope],[data-filter],[data-page],[data-select-event],[data-suggestion],[data-ask],[data-device],[data-copy],[data-web3-live],[data-web3-recheck]");
     if (!t) return;
 
     if (t.dataset.tab) {
       state.tab = t.dataset.tab;
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    if (t.hasAttribute("data-web3-live")) {
+      runWeb3Live();
+      return;
+    }
+    if (t.hasAttribute("data-web3-recheck")) {
+      runWeb3Offline().then(render).catch((err) => {
+        state.web3.offline = { ok: false, checks: [{ id: "browser.init", ok: false, detail: String(err?.message || err) }], ran_at: new Date().toISOString() };
+        render();
+      });
       return;
     }
     if (t.dataset.scope) {
@@ -1646,12 +2319,14 @@
       const r = await fetch("/api/health");
       if (r.ok) {
         const j = await r.json();
+        state.localServer = true;
         state.serverMode = j.mode === "gemini" || j.mode === "federation" ? "gemini" : "local-fallback";
       }
     } catch (_) { /* static hosting: local fallback */ }
-    // Firebase browser integration runs in parallel; any failure keeps the
-    // deterministic local analyst active.
+    // Firebase browser integration and the Web3/ZK Sepolia verifier run in
+    // parallel; any failure keeps the deterministic local analyst active.
     initFirebase();
+    initWeb3();
     render();
   }
 

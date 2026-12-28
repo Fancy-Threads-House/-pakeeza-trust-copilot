@@ -1,0 +1,641 @@
+{
+  "schema": "pakeeza.web3-zk-status/v1",
+  "generated_at": "2026-12-28T01:42:34Z",
+  "network": "ethereum-sepolia",
+  "chain_id": 11155111,
+  "offline": {
+    "ok": true,
+    "checks": [
+      {
+        "id": "circuit.source_sha256",
+        "ok": true,
+        "detail": "quality_check.zok sha256 74a37d7cbef1f943…"
+      },
+      {
+        "id": "circuit.source_text_matches",
+        "ok": true,
+        "detail": "circuit file equals zk-verification source_text"
+      },
+      {
+        "id": "proof.sha256",
+        "ok": true,
+        "detail": "proof.json sha256 cfbe7d3b34f1dd6f…"
+      },
+      {
+        "id": "proof.keccak256",
+        "ok": true,
+        "detail": "proof.json keccak256 0xe232837f3c77ccd7…"
+      },
+      {
+        "id": "proof.zk_anchor_hash_binding",
+        "ok": true,
+        "detail": "proof keccak256 equals ZK anchor merkle_root in zk-verification + manifest"
+      },
+      {
+        "id": "proof.public_inputs",
+        "ok": true,
+        "detail": "public inputs [threshold, result] = [10, 1]"
+      },
+      {
+        "id": "proof.scheme_curve",
+        "ok": true,
+        "detail": "Groth16 over BN128"
+      },
+      {
+        "id": "zk.recorded_eth_call_tests",
+        "ok": true,
+        "detail": "recorded verifyTx tests: [10,1]=true, [10,0]=false, [1,1]=false"
+      },
+      {
+        "id": "bundle.sha256",
+        "ok": true,
+        "detail": "bundle sha256 78e1ccbdfa282c24…"
+      },
+      {
+        "id": "bundle.record_count_breakdown",
+        "ok": true,
+        "detail": "85 records — lease 30, settlement 30, vault_withdraw 25"
+      },
+      {
+        "id": "bundle.ui_six",
+        "ok": true,
+        "detail": "18 ui_six records (6 UI chains)"
+      },
+      {
+        "id": "bundle.merkle_root_recomputed",
+        "ok": true,
+        "detail": "85 leaves recomputed → root 0xb7c79fe910d20bb39cb98ff5acd76d2b5623cab9ac5376724ec1df38fd567406"
+      },
+      {
+        "id": "bundle.attestation_message_sha256",
+        "ok": true,
+        "detail": "message sha256 b5c0513826889415… binds root + leaves=85"
+      },
+      {
+        "id": "bundle.attestation_signer_binding",
+        "ok": true,
+        "detail": "signer 0x20226680EC0747e9FbD295b1C4Faa967458EA6F3 matches bundle recovered_address and anchor tx sender"
+      },
+      {
+        "id": "chain.sepolia_only",
+        "ok": true,
+        "detail": "chainId 11155111 (Ethereum Sepolia) is consistent across artifacts"
+      },
+      {
+        "id": "verifier.deploy_consistency",
+        "ok": true,
+        "detail": "verifier 0xe34f12a2fe169890a040df793abb196b74197d8a deploy tx 0x0ad9b1151ff61e53…"
+      },
+      {
+        "id": "zk_anchor.consistency",
+        "ok": true,
+        "detail": "ZK proof anchored in token #3 at 0x90d763Fcd493D45B0386e592e2d672800DC63364 tx 0x29172a5ce16003ab…"
+      },
+      {
+        "id": "ledger_anchor.consistency",
+        "ok": true,
+        "detail": "ledger bundle anchored in token #2 tx 0x20a2aee4ecb97bf5… (85/85 verifyData)"
+      },
+      {
+        "id": "mainnet.not_deployed_not_claimed",
+        "ok": true,
+        "detail": "mainnet_deployed=false, mainnet_claimed=false, no mainnet transactions"
+      },
+      {
+        "id": "artifacts.no_private_keys",
+        "ok": true,
+        "detail": "no private key blocks or private_key fields in data/web3 artifacts"
+      },
+      {
+        "id": "verifier.recorded_interface",
+        "ok": true,
+        "detail": "recorded function verifyTx(((uint256,uint256),(uint256[2],uint256[2]),(uint256,uint256)),uint256[2]) returns (bool) selector 0x43cd76fc"
+      }
+    ],
+    "summary": {
+      "schema": "pakeeza.web3-zk-summary/v1",
+      "network": "ethereum-sepolia",
+      "chain_id": 11155111,
+      "scheme": "g16",
+      "curve": "bn128",
+      "circuit": {
+        "source": "quality_check.zok",
+        "source_sha256": "74a37d7cbef1f9436ea3f1998301f6998ed26b307876f6b11d7aea0c8df95dd5",
+        "source_text": "def main(private field actual_value, public field threshold) -> bool {\n    return actual_value <= threshold;\n}\n",
+        "description": "ZoKrates Groth16 BN128 circuit: main(private field actual_value, public field threshold) -> bool { return actual_value <= threshold; }"
+      },
+      "proof": {
+        "sha256": "cfbe7d3b34f1dd6fd7358120232c0eb80bfe656a5b3c322012b7c22b769aee25",
+        "keccak256": "0xe232837f3c77ccd7cb1756cbb6b1ca25a9ad1e496b4d4100e4c36c5cff6af7a9",
+        "public_inputs": [
+          "0x000000000000000000000000000000000000000000000000000000000000000a",
+          "0x0000000000000000000000000000000000000000000000000000000000000001"
+        ],
+        "public_inputs_decimal": [
+          10,
+          1
+        ],
+        "groth16": {
+          "a": [
+            "0x2c6c5227aa64791e6bb8c056f7ff90d81183b4ffb93831dd98aff1053a31fe95",
+            "0x2ca6a28a879dfe624374d8715b09d0e21f36f6afdf012bac3490c33ae3d88a17"
+          ],
+          "b": [
+            [
+              "0x0b038a4667fd6922cd8557584742ccbed59630efdcb1027b630f9fe0e93cc83e",
+              "0x1e48d4ea4d9dd5cdba903f049235aec1a847e0080d1d657d1fbf7645b838df45"
+            ],
+            [
+              "0x296d5b5f3a775cd2a63acd8c3028215527826e00d57349a7cc522c13b7127eed",
+              "0x2cc3bf06214d3a0ac8ac7b4674aaeeeda6a01363dfbb7b6bbc752f89af3e5c0c"
+            ]
+          ],
+          "c": [
+            "0x19f986313e132e51816ebecd151a0e808506352bf6b14a839520f24e3dbf5152",
+            "0x0235eaf2e2d5ec968595aab6dcfe09d0fde2da8b4042007eb694227b9b8600bc"
+          ]
+        }
+      },
+      "verifier": {
+        "address": "0xe34f12a2fe169890a040df793abb196b74197d8a",
+        "artifact_contract_name": "Verifier",
+        "bytecode_sha256": "e2ddb37e87a71c0cc1e83e594f12ad3e424216ca34cdb42ca4341a7b1b751dde",
+        "deployer": "0x20226680EC0747e9FbD295b1C4Faa967458EA6F3",
+        "deployment_tx": "0x0ad9b1151ff61e53b92948700c58ea4d4238a510d4d83e6ee1c35121889cb084",
+        "deployment_block_hex": "0xbce182",
+        "deployment_block": 12378498,
+        "verification_function": "verifyTx(((uint256,uint256),(uint256[2],uint256[2]),(uint256,uint256)),uint256[2]) returns (bool)",
+        "verification_selector": "0x43cd76fc"
+      },
+      "zk_anchor": {
+        "contract_address": "0x90d763Fcd493D45B0386e592e2d672800DC63364",
+        "contract_name": "Pakeeza Golden Layer (PGL)",
+        "token_id": 3,
+        "merkle_root": "0xe232837f3c77ccd7cb1756cbb6b1ca25a9ad1e496b4d4100e4c36c5cff6af7a9",
+        "token_cid": "pakeeza://zk-proof/g16/bn128/sha256/cfbe7d3b34f1dd6fd7358120232c0eb80bfe656a5b3c322012b7c22b769aee25",
+        "transaction_hash": "0x29172a5ce16003abb9a63f02591614055497d9c61df2d95d9f596cc225d810c0",
+        "block_number_hex": "0xbce18d",
+        "block_number": 12378509
+      },
+      "ledger_anchor": {
+        "contract_address": "0x90d763Fcd493D45B0386e592e2d672800DC63364",
+        "contract_name": "Pakeeza Golden Layer (PGL)",
+        "token_id": 2,
+        "merkle_root": "0xb7c79fe910d20bb39cb98ff5acd76d2b5623cab9ac5376724ec1df38fd567406",
+        "token_cid": "pakeeza://ledger-proof/v1/sha256/78e1ccbdfa282c2425ec89576f08ab9877d6ea094a25509fab72f68411019689",
+        "bundle_sha256": "78e1ccbdfa282c2425ec89576f08ab9877d6ea094a25509fab72f68411019689",
+        "transaction_hash": "0x20a2aee4ecb97bf5dba70b51eb24ecb7658c46e77e11d10ce25a0677faf15926",
+        "block_number_hex": "0xbce16d",
+        "block_number": 12378477,
+        "block_hash": "0x7c20afd476b797ba72e15369f71dca1b0992c9b79ec198e162a8f64f98d77a8a"
+      },
+      "ledger_bundle": {
+        "schema": "pakeeza.ledger-proof-bundle/v1",
+        "generated_at": "2026-12-20T20:32:10Z",
+        "records": 85,
+        "breakdown": {
+          "lease": 30,
+          "settlement": 30,
+          "vault_withdraw": 25
+        },
+        "ui_six_records": 18,
+        "merkle_algorithm": "keccak256 sorted-pair Merkle tree, duplicate-last",
+        "merkle_leaf": "keccak256(utf8(canonical_json(record)))",
+        "computed_merkle_root": "0xb7c79fe910d20bb39cb98ff5acd76d2b5623cab9ac5376724ec1df38fd567406",
+        "source_jsonl_sha256": "00cc62308ab6d34f2fdaf98a91cdb3212f5af152063d0075ad1fc597e7fe3998",
+        "source_ledger_json_sha256": "a570dd76012118a4304a29accd748c73a3594d2fb12da1d05e624e81a484e0a0",
+        "record_roles": {
+          "lease": 30,
+          "vault_withdraw": 25,
+          "settlement": 30
+        }
+      },
+      "attestation": {
+        "scheme": "EIP-191 personal_sign",
+        "signer": "0x20226680EC0747e9FbD295b1C4Faa967458EA6F3",
+        "recovered_address": "0x20226680EC0747e9FbD295b1C4Faa967458EA6F3",
+        "message_sha256": "b5c0513826889415a10ed48a18dbc398e98f92f82c2fc0da74ba85b2cd72d38b",
+        "message": "Pakeeza Sovereign Ledger Proof Anchor\nchainId=11155111\ncontract=0x90d763Fcd493D45B0386e592e2d672800DC63364\nroot=0xb7c79fe910d20bb39cb98ff5acd76d2b5623cab9ac5376724ec1df38fd567406\nleaves=85\nsource_jsonl_sha256=00cc62308ab6d34f2fdaf98a91cdb3212f5af152063d0075ad1fc597e7fe3998\ngenerated_at=2026-12-20T20:32:10Z",
+        "verified_recorded": true
+      },
+      "deployer": "0x20226680EC0747e9FbD295b1C4Faa967458EA6F3",
+      "deployed_contracts": [
+        {
+          "address": "0x90d763Fcd493D45B0386e592e2d672800DC63364",
+          "name": "Pakeeza Golden Layer (PGL)",
+          "role": "ERC721-style proof anchor; mintDataShard(bytes32,string) used for token IDs 2 and 3; owner is controlled signer",
+          "network": "ethereum-sepolia"
+        },
+        {
+          "address": "0x78408b829Cf1b7fF728Dfad6581aab351a7E5F03",
+          "name": "Pakeeza Golden Layer (PGL)",
+          "role": "prior deployment by same signer",
+          "network": "ethereum-sepolia"
+        },
+        {
+          "address": "0xb0cE489e416aeaD2DB30F7667886d3a1a67A72B2",
+          "name": "Pakeeza Golden Layer (PGL)",
+          "role": "prior deployment by same signer",
+          "network": "ethereum-sepolia"
+        },
+        {
+          "address": "0x2d69F489808DC46b11710C345E9A6f3b37EA6666",
+          "name": "Pakeeza Sovereign Token (PKZ)",
+          "role": "ERC20; owner is controlled signer; totalSupply 20e18",
+          "network": "ethereum-sepolia"
+        },
+        {
+          "address": "0x9069F9BB9197274d5eC886887dc67D93B438aaeE",
+          "name": "Fancy Threads Certificate (FTC)",
+          "role": "existing certificate token deployed by same signer",
+          "network": "ethereum-sepolia"
+        },
+        {
+          "address": "0x64938c0E9499Eb535E8e56Cd83075eED97E93e0a",
+          "name": "Pakeeza-owned anchor contract (owner 0x2022)",
+          "role": "existing on-chain mapping contract created by same signer",
+          "network": "ethereum-sepolia"
+        }
+      ],
+      "contracts": {
+        "source_repo": "fancy-threads/contracts (18 Solidity sources, solc 0.8.24)",
+        "local_compile_verified": true,
+        "zk_gated_contract": "PakeezaCertificateHardened.sol",
+        "zk_gate": "mintCertificate(to, proof, input) calls IZKVerifier(zkVerifierAddress).verifyTx(proof, input) and reverts InvalidZKProof when false; usedProofs[keccak256(abi.encode(to, proof, input))] blocks replay; mintCertificate/setZKVerifier are owner-only.",
+        "verifier_source": "verifier.sol (Groth16 BN128 pairing verifier, verifyTx selector 0x43cd76fc)",
+        "anchor_contract": "Pakeeza Golden Layer (PGL), ERC-721-style proof anchor via mintDataShard(bytes32,string) selector 0x7cfd5cd5"
+      },
+      "mainnet": {
+        "deployed": false,
+        "claimed": false,
+        "transactions": [],
+        "checked_at_utc": "2026-12-28T00:00:00Z",
+        "testnet_only": true,
+        "note": "No mainnet deployment transaction has been sent and no mainnet contract/transaction is claimed. The controlled deployer signer had zero native gas on Ethereum and Polygon mainnet when checked on 2026-12-28. Third-party funded wallets (Polygon Safe / treasury) are not controlled and were not used."
+      },
+      "recorded_onchain_verification": {
+        "function": "verifyTx(((uint256,uint256),(uint256[2],uint256[2]),(uint256,uint256)),uint256[2]) returns (bool)",
+        "selector": "0x43cd76fc",
+        "method": "eth_call (view function; no state-changing tx required)",
+        "tests": [
+          {
+            "inputs": [
+              10,
+              1
+            ],
+            "expected": true,
+            "observed": true
+          },
+          {
+            "inputs": [
+              10,
+              0
+            ],
+            "expected": false,
+            "observed": false
+          },
+          {
+            "inputs": [
+              1,
+              1
+            ],
+            "expected": false,
+            "observed": false
+          }
+        ],
+        "proof_valid_on_deployed_verifier": true
+      },
+      "artifacts": {
+        "quality_check.zok": {
+          "sha256": "74a37d7cbef1f9436ea3f1998301f6998ed26b307876f6b11d7aea0c8df95dd5",
+          "bytes": 111
+        },
+        "proof.json": {
+          "sha256": "cfbe7d3b34f1dd6fd7358120232c0eb80bfe656a5b3c322012b7c22b769aee25",
+          "bytes": 923
+        },
+        "zk-verification.json": {
+          "sha256": "d342b44e4b9933ce25037a2b771cebf6801194528e7dd08a3255d106143adf08",
+          "bytes": 3092
+        },
+        "anchor-receipt.json": {
+          "sha256": "17d097a2a8e1ab7f5bfb9471435ca3ddcf8666d925b01a9db9bce30a72ac1289",
+          "bytes": 1987
+        },
+        "deployment-manifest.json": {
+          "sha256": "db158e7996a5af21ab99a078a6c19e58ba954c82aca6a1add1885303b16d48a3",
+          "bytes": 6348
+        },
+        "pakeeza-ledger-proof-bundle.json": {
+          "sha256": "78e1ccbdfa282c2425ec89576f08ab9877d6ea094a25509fab72f68411019689",
+          "bytes": 159369
+        },
+        "mainnet-status.json": {
+          "sha256": "44fa8f52cd946d359c56a6041bbe1f77961f934032af7f9cc09ef22cef1d8c8b",
+          "bytes": 1840
+        }
+      }
+    }
+  },
+  "live": {
+    "ok": true,
+    "checked_at": "2026-12-28T01:42:33Z",
+    "rpc_url": "https://sepolia.gateway.tenderly.co",
+    "checks": [
+      {
+        "id": "live.chain_id",
+        "ok": true,
+        "detail": "eth_chainId → 11155111"
+      },
+      {
+        "id": "live.verifier_runtime_code",
+        "ok": true,
+        "detail": "3880 bytes, selector 0x43cd76fc present, keccak 0xc5bc780a57c3af1a…"
+      },
+      {
+        "id": "live.verifyTx_10_1_true",
+        "ok": true,
+        "detail": "eth_call verifyTx([10,1]) → true"
+      },
+      {
+        "id": "live.verifyTx_10_0_false",
+        "ok": true,
+        "detail": "eth_call verifyTx([10,0]) → false"
+      },
+      {
+        "id": "live.verifyTx_1_1_false",
+        "ok": true,
+        "detail": "eth_call verifyTx([1,1]) → false"
+      },
+      {
+        "id": "live.deploy_receipt",
+        "ok": true,
+        "detail": "deploy tx status=0x1 contract=0xe34f12a2fe169890a040df793abb196b74197d8a block=12378498"
+      },
+      {
+        "id": "live.zk_anchor_receipt",
+        "ok": true,
+        "detail": "zk anchor receipt status=0x1 tokenId #3 → 0x20226680EC0747e9FbD295b1C4Faa967458EA6F3 block=12378509"
+      },
+      {
+        "id": "live.ledger_anchor_receipt",
+        "ok": true,
+        "detail": "ledger anchor receipt status=0x1 tokenId #2 → 0x20226680EC0747e9FbD295b1C4Faa967458EA6F3 block=12378477"
+      },
+      {
+        "id": "live.zk_anchor_tx_input",
+        "ok": true,
+        "detail": "mintDataShard selector 0x7cfd5cd5; input contains proof keccak root + token CID"
+      },
+      {
+        "id": "live.ledger_anchor_tx_input",
+        "ok": true,
+        "detail": "mintDataShard selector 0x7cfd5cd5; input contains ledger Merkle root + token CID"
+      },
+      {
+        "id": "live.deployer_balance_read",
+        "ok": true,
+        "detail": "deployer 0x20226680EC0747e9FbD295b1C4Faa967458EA6F3 Sepolia balance 0.018686 ETH (recorded, not a condition)"
+      }
+    ],
+    "values": {
+      "chain_id": 11155111,
+      "latest_block": 12426877,
+      "verifier_runtime_code_bytes": 3880,
+      "verifier_runtime_code_keccak256": "0xc5bc780a57c3af1a532c8f3ef9c59980eb40e58beb1cd640cb38273205311c14",
+      "verify_10_1": true,
+      "verify_10_0": false,
+      "verify_1_1": false,
+      "deployer_balance_wei": "18685538822068359",
+      "deployer_balance_eth": "0.018686"
+    }
+  },
+  "summary": {
+    "schema": "pakeeza.web3-zk-summary/v1",
+    "network": "ethereum-sepolia",
+    "chain_id": 11155111,
+    "scheme": "g16",
+    "curve": "bn128",
+    "circuit": {
+      "source": "quality_check.zok",
+      "source_sha256": "74a37d7cbef1f9436ea3f1998301f6998ed26b307876f6b11d7aea0c8df95dd5",
+      "source_text": "def main(private field actual_value, public field threshold) -> bool {\n    return actual_value <= threshold;\n}\n",
+      "description": "ZoKrates Groth16 BN128 circuit: main(private field actual_value, public field threshold) -> bool { return actual_value <= threshold; }"
+    },
+    "proof": {
+      "sha256": "cfbe7d3b34f1dd6fd7358120232c0eb80bfe656a5b3c322012b7c22b769aee25",
+      "keccak256": "0xe232837f3c77ccd7cb1756cbb6b1ca25a9ad1e496b4d4100e4c36c5cff6af7a9",
+      "public_inputs": [
+        "0x000000000000000000000000000000000000000000000000000000000000000a",
+        "0x0000000000000000000000000000000000000000000000000000000000000001"
+      ],
+      "public_inputs_decimal": [
+        10,
+        1
+      ],
+      "groth16": {
+        "a": [
+          "0x2c6c5227aa64791e6bb8c056f7ff90d81183b4ffb93831dd98aff1053a31fe95",
+          "0x2ca6a28a879dfe624374d8715b09d0e21f36f6afdf012bac3490c33ae3d88a17"
+        ],
+        "b": [
+          [
+            "0x0b038a4667fd6922cd8557584742ccbed59630efdcb1027b630f9fe0e93cc83e",
+            "0x1e48d4ea4d9dd5cdba903f049235aec1a847e0080d1d657d1fbf7645b838df45"
+          ],
+          [
+            "0x296d5b5f3a775cd2a63acd8c3028215527826e00d57349a7cc522c13b7127eed",
+            "0x2cc3bf06214d3a0ac8ac7b4674aaeeeda6a01363dfbb7b6bbc752f89af3e5c0c"
+          ]
+        ],
+        "c": [
+          "0x19f986313e132e51816ebecd151a0e808506352bf6b14a839520f24e3dbf5152",
+          "0x0235eaf2e2d5ec968595aab6dcfe09d0fde2da8b4042007eb694227b9b8600bc"
+        ]
+      }
+    },
+    "verifier": {
+      "address": "0xe34f12a2fe169890a040df793abb196b74197d8a",
+      "artifact_contract_name": "Verifier",
+      "bytecode_sha256": "e2ddb37e87a71c0cc1e83e594f12ad3e424216ca34cdb42ca4341a7b1b751dde",
+      "deployer": "0x20226680EC0747e9FbD295b1C4Faa967458EA6F3",
+      "deployment_tx": "0x0ad9b1151ff61e53b92948700c58ea4d4238a510d4d83e6ee1c35121889cb084",
+      "deployment_block_hex": "0xbce182",
+      "deployment_block": 12378498,
+      "verification_function": "verifyTx(((uint256,uint256),(uint256[2],uint256[2]),(uint256,uint256)),uint256[2]) returns (bool)",
+      "verification_selector": "0x43cd76fc"
+    },
+    "zk_anchor": {
+      "contract_address": "0x90d763Fcd493D45B0386e592e2d672800DC63364",
+      "contract_name": "Pakeeza Golden Layer (PGL)",
+      "token_id": 3,
+      "merkle_root": "0xe232837f3c77ccd7cb1756cbb6b1ca25a9ad1e496b4d4100e4c36c5cff6af7a9",
+      "token_cid": "pakeeza://zk-proof/g16/bn128/sha256/cfbe7d3b34f1dd6fd7358120232c0eb80bfe656a5b3c322012b7c22b769aee25",
+      "transaction_hash": "0x29172a5ce16003abb9a63f02591614055497d9c61df2d95d9f596cc225d810c0",
+      "block_number_hex": "0xbce18d",
+      "block_number": 12378509
+    },
+    "ledger_anchor": {
+      "contract_address": "0x90d763Fcd493D45B0386e592e2d672800DC63364",
+      "contract_name": "Pakeeza Golden Layer (PGL)",
+      "token_id": 2,
+      "merkle_root": "0xb7c79fe910d20bb39cb98ff5acd76d2b5623cab9ac5376724ec1df38fd567406",
+      "token_cid": "pakeeza://ledger-proof/v1/sha256/78e1ccbdfa282c2425ec89576f08ab9877d6ea094a25509fab72f68411019689",
+      "bundle_sha256": "78e1ccbdfa282c2425ec89576f08ab9877d6ea094a25509fab72f68411019689",
+      "transaction_hash": "0x20a2aee4ecb97bf5dba70b51eb24ecb7658c46e77e11d10ce25a0677faf15926",
+      "block_number_hex": "0xbce16d",
+      "block_number": 12378477,
+      "block_hash": "0x7c20afd476b797ba72e15369f71dca1b0992c9b79ec198e162a8f64f98d77a8a"
+    },
+    "ledger_bundle": {
+      "schema": "pakeeza.ledger-proof-bundle/v1",
+      "generated_at": "2026-12-20T20:32:10Z",
+      "records": 85,
+      "breakdown": {
+        "lease": 30,
+        "settlement": 30,
+        "vault_withdraw": 25
+      },
+      "ui_six_records": 18,
+      "merkle_algorithm": "keccak256 sorted-pair Merkle tree, duplicate-last",
+      "merkle_leaf": "keccak256(utf8(canonical_json(record)))",
+      "computed_merkle_root": "0xb7c79fe910d20bb39cb98ff5acd76d2b5623cab9ac5376724ec1df38fd567406",
+      "source_jsonl_sha256": "00cc62308ab6d34f2fdaf98a91cdb3212f5af152063d0075ad1fc597e7fe3998",
+      "source_ledger_json_sha256": "a570dd76012118a4304a29accd748c73a3594d2fb12da1d05e624e81a484e0a0",
+      "record_roles": {
+        "lease": 30,
+        "vault_withdraw": 25,
+        "settlement": 30
+      }
+    },
+    "attestation": {
+      "scheme": "EIP-191 personal_sign",
+      "signer": "0x20226680EC0747e9FbD295b1C4Faa967458EA6F3",
+      "recovered_address": "0x20226680EC0747e9FbD295b1C4Faa967458EA6F3",
+      "message_sha256": "b5c0513826889415a10ed48a18dbc398e98f92f82c2fc0da74ba85b2cd72d38b",
+      "message": "Pakeeza Sovereign Ledger Proof Anchor\nchainId=11155111\ncontract=0x90d763Fcd493D45B0386e592e2d672800DC63364\nroot=0xb7c79fe910d20bb39cb98ff5acd76d2b5623cab9ac5376724ec1df38fd567406\nleaves=85\nsource_jsonl_sha256=00cc62308ab6d34f2fdaf98a91cdb3212f5af152063d0075ad1fc597e7fe3998\ngenerated_at=2026-12-20T20:32:10Z",
+      "verified_recorded": true
+    },
+    "deployer": "0x20226680EC0747e9FbD295b1C4Faa967458EA6F3",
+    "deployed_contracts": [
+      {
+        "address": "0x90d763Fcd493D45B0386e592e2d672800DC63364",
+        "name": "Pakeeza Golden Layer (PGL)",
+        "role": "ERC721-style proof anchor; mintDataShard(bytes32,string) used for token IDs 2 and 3; owner is controlled signer",
+        "network": "ethereum-sepolia"
+      },
+      {
+        "address": "0x78408b829Cf1b7fF728Dfad6581aab351a7E5F03",
+        "name": "Pakeeza Golden Layer (PGL)",
+        "role": "prior deployment by same signer",
+        "network": "ethereum-sepolia"
+      },
+      {
+        "address": "0xb0cE489e416aeaD2DB30F7667886d3a1a67A72B2",
+        "name": "Pakeeza Golden Layer (PGL)",
+        "role": "prior deployment by same signer",
+        "network": "ethereum-sepolia"
+      },
+      {
+        "address": "0x2d69F489808DC46b11710C345E9A6f3b37EA6666",
+        "name": "Pakeeza Sovereign Token (PKZ)",
+        "role": "ERC20; owner is controlled signer; totalSupply 20e18",
+        "network": "ethereum-sepolia"
+      },
+      {
+        "address": "0x9069F9BB9197274d5eC886887dc67D93B438aaeE",
+        "name": "Fancy Threads Certificate (FTC)",
+        "role": "existing certificate token deployed by same signer",
+        "network": "ethereum-sepolia"
+      },
+      {
+        "address": "0x64938c0E9499Eb535E8e56Cd83075eED97E93e0a",
+        "name": "Pakeeza-owned anchor contract (owner 0x2022)",
+        "role": "existing on-chain mapping contract created by same signer",
+        "network": "ethereum-sepolia"
+      }
+    ],
+    "contracts": {
+      "source_repo": "fancy-threads/contracts (18 Solidity sources, solc 0.8.24)",
+      "local_compile_verified": true,
+      "zk_gated_contract": "PakeezaCertificateHardened.sol",
+      "zk_gate": "mintCertificate(to, proof, input) calls IZKVerifier(zkVerifierAddress).verifyTx(proof, input) and reverts InvalidZKProof when false; usedProofs[keccak256(abi.encode(to, proof, input))] blocks replay; mintCertificate/setZKVerifier are owner-only.",
+      "verifier_source": "verifier.sol (Groth16 BN128 pairing verifier, verifyTx selector 0x43cd76fc)",
+      "anchor_contract": "Pakeeza Golden Layer (PGL), ERC-721-style proof anchor via mintDataShard(bytes32,string) selector 0x7cfd5cd5"
+    },
+    "mainnet": {
+      "deployed": false,
+      "claimed": false,
+      "transactions": [],
+      "checked_at_utc": "2026-12-28T00:00:00Z",
+      "testnet_only": true,
+      "note": "No mainnet deployment transaction has been sent and no mainnet contract/transaction is claimed. The controlled deployer signer had zero native gas on Ethereum and Polygon mainnet when checked on 2026-12-28. Third-party funded wallets (Polygon Safe / treasury) are not controlled and were not used."
+    },
+    "recorded_onchain_verification": {
+      "function": "verifyTx(((uint256,uint256),(uint256[2],uint256[2]),(uint256,uint256)),uint256[2]) returns (bool)",
+      "selector": "0x43cd76fc",
+      "method": "eth_call (view function; no state-changing tx required)",
+      "tests": [
+        {
+          "inputs": [
+            10,
+            1
+          ],
+          "expected": true,
+          "observed": true
+        },
+        {
+          "inputs": [
+            10,
+            0
+          ],
+          "expected": false,
+          "observed": false
+        },
+        {
+          "inputs": [
+            1,
+            1
+          ],
+          "expected": false,
+          "observed": false
+        }
+      ],
+      "proof_valid_on_deployed_verifier": true
+    },
+    "artifacts": {
+      "quality_check.zok": {
+        "sha256": "74a37d7cbef1f9436ea3f1998301f6998ed26b307876f6b11d7aea0c8df95dd5",
+        "bytes": 111
+      },
+      "proof.json": {
+        "sha256": "cfbe7d3b34f1dd6fd7358120232c0eb80bfe656a5b3c322012b7c22b769aee25",
+        "bytes": 923
+      },
+      "zk-verification.json": {
+        "sha256": "d342b44e4b9933ce25037a2b771cebf6801194528e7dd08a3255d106143adf08",
+        "bytes": 3092
+      },
+      "anchor-receipt.json": {
+        "sha256": "17d097a2a8e1ab7f5bfb9471435ca3ddcf8666d925b01a9db9bce30a72ac1289",
+        "bytes": 1987
+      },
+      "deployment-manifest.json": {
+        "sha256": "db158e7996a5af21ab99a078a6c19e58ba954c82aca6a1add1885303b16d48a3",
+        "bytes": 6348
+      },
+      "pakeeza-ledger-proof-bundle.json": {
+        "sha256": "78e1ccbdfa282c2425ec89576f08ab9877d6ea094a25509fab72f68411019689",
+        "bytes": 159369
+      },
+      "mainnet-status.json": {
+        "sha256": "44fa8f52cd946d359c56a6041bbe1f77961f934032af7f9cc09ef22cef1d8c8b",
+        "bytes": 1840
+      }
+    }
+  },
+  "external_checks": [
+    "EIP-191 attestation signature independently verified with Foundry `cast wallet verify` on 2026-12-28 (recovered signer 0x20226680EC0747e9FbD295b1C4Faa967458EA6F3).",
+    "Solidity sources in local repo fancy-threads/contracts (18 files including PakeezaCertificateHardened.sol and verifier.sol) compiled locally with `forge build` (solc 0.8.24) on 2026-12-28."
+  ]
+}
