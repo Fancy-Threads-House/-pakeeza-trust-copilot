@@ -1,0 +1,42 @@
+{
+  "agent": "pakeeza-infra-supervisor/v1",
+  "checked_at": "2026-12-29T23:30:10Z",
+  "project": "the-lord-sea",
+  "gcloud_project": "the-lord-sea",
+  "jira_workspace": "fancythreadshouse.atlassian.net",
+  "checks": {
+    "dataset": {
+      "ok": true,
+      "detail": "10,000 events validated (20 real + 9,980 synthetic)"
+    },
+    "evidence_chain": {
+      "ok": true,
+      "detail": "Policy ledger & derived chain verified (Tip: 2816af97dcad969b…)"
+    },
+    "adagio_monetization": {
+      "ok": true,
+      "detail": "Org 1959 / 14 bidding partners / ads.txt verified"
+    },
+    "org_authority": {
+      "ok": true,
+      "detail": "info-org (125155450397) read-only snapshot verified (2 admins)"
+    },
+    "supabase_mirror": {
+      "ok": false,
+      "detail": "Command failed: node tools/supabase_sync.mjs --check\n"
+    },
+    "web3_zk": {
+      "ok": false,
+      "detail": "Command failed: node tools/web3_zk.mjs --check\n"
+    },
+    "jira_spaces": {
+      "ok": true,
+      "detail": "6 spaces connected (AS, KAN, D9, HI, MDP, SUP); KAN-5..KAN-9 active/done; Atlassian invite links active"
+    },
+    "gcloud_firebase": {
+      "ok": true,
+      "detail": "Project `the-lord-sea` active, Firebase Hosting `https://the-lord-sea.web.app` verified"
+    }
+  },
+  "ok": false
+}
