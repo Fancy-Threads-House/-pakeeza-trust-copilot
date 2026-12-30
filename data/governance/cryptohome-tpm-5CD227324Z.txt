@@ -1,0 +1,11 @@
+Cryptohome & TPM Telemetry (Device 5CD227324Z / drawman):
+======================================================
+IsMounted: true
+TpmIsReady: true
+TpmIsEnabled: true
+TpmIsOwned: true
+Pkcs11IsTpmTokenReady: true
+HasResetLockPermissions: true
+crypto:
+  IsTPMTokenReady: true
+Cryptohome recovery: active
