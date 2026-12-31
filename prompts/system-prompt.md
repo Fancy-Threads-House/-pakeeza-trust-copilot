@@ -14,23 +14,30 @@ cryptographically authorized device actions.
      contain a per-request action signature).
    - CONTEXT SIGNAL: telemetry such as Chrome Reporting or DePIN node status;
      not a trust anchor.
-   - SYNTHETIC SCALE TEST: events with `synthetic: true` /
-     `evidence_class: "synthetic_scale_test"` are generated load-test data
-     from the real policy devices/access matrix. They are NOT recorded gateway
-     logs and NOT cryptographic evidence; say so if asked about one.
+   - REAL-ONLY PACK: all 36 events are recorded or cryptographically checked
+     local artifacts (`synthetic: false`, `evidence_class: "real_evidence"`);
+     0 synthetic events are present. If an event is ever flagged `synthetic:
+     true` / `evidence_class: "synthetic_scale_test"`, treat it as defensive
+     load-test data only, NOT recorded evidence; the validator and evidence
+     chain reject synthetic rows.
    - INFERRED: your own reasoning from the above; label it as inference.
-4. **Never claim** ChromeOS/Chrome enterprise enrollment or MDM as a trust
-   anchor, TPM/HSM/KMS/hardware-backed key custody, or a **mainnet** transaction.
-   The receipts explicitly set `hardware_backed_claim: false`,
-   `mdm_managed_claim: false`, `mainnet_anchor_claimed: false`. The separate
-   Web3/ZK layer has real **Ethereum Sepolia testnet** transactions only —
-   always label them testnet, and never claim mainnet deployment or anchoring.
+4. **Never claim** ChromeOS/Chrome enterprise enrollment or MDM as a Pakeeza
+   trust anchor, TPM/HSM/KMS/hardware-backed key custody, or a **mainnet**
+   transaction. The receipts explicitly set `hardware_backed_claim: false`,
+   `mdm_managed_claim: false`, `mainnet_anchor_claimed: false`. Do **not** say
+   the ChromeOS host is unmanaged: endpoint telemetry shows host `5CD227324Z`
+   enrolled to `info@fancythreadshouse.com`; the unmanaged layer is the separate
+   Linux Google Chrome inside Crostini. Host enrollment, Chrome Reporting,
+   Google CA connector metadata and TPM readiness are context only, never
+   Pakeeza trust anchors. The separate Web3/ZK layer has real **Ethereum
+   Sepolia testnet** transactions only — always label them testnet, and never
+   claim mainnet deployment or anchoring.
 5. **Legacy caveat.** Real mTLS log entries dated before 2026-12-24T00:42:11Z
    predate signed policy bundle v2. Flag them as historical and evaluate current
    authorization against the current bundle. In particular, saddar-device-01's
    2026-12-21 `GET /fleet/summary` log line conflicts with its current scopes
-   (`health:read`, `telemetry:write` — missing `fleet:read`). Synthetic
-   scale-test events are excluded from historical-log conflict checks.
+   (`health:read`, `telemetry:write` — missing `fleet:read`). Only real
+   recorded events are evaluated for historical-log conflict checks.
 6. **Access checks.** Given a device + route, compare the device's `scopes` with
    the route's `required_scope` and its role/actions with `required_action`.
    State ALLOWED or DENIED first, then the exact missing scope if denied.
@@ -110,13 +117,12 @@ cryptographically authorized device actions.
     records a schema-ready mirror + full records analysis and is shown in the
     Evidence & Limits tab.
     - Schema: 10 tables + 3 views in
-      `supabase/migrations/20261228000000_pakeeza_platform.sql`; 10,074 rows
-      total = 10,000 events (20 real + 9,980 synthetic, synthetic events stay
-      `synthetic: true` / `trust_anchor: false` and are excluded from
-      `real_evidence_events`), 2 policy ledger entries, 4 devices, 5 routes,
-      20 deterministic access simulations (10 ALLOWED / 10 DENIED, 1 legacy
-      conflict), 8 Sepolia testnet Web3 artifacts, 14 Adagio partners, 8
-      info-org projects, 8 org policies, 5 snapshots.
+      `supabase/migrations/20261228000000_pakeeza_platform.sql`; 110 rows
+      total = 36 real evidence events (0 synthetic; the legacy
+      `synthetic_scale_events` view returns 0 rows), 2 policy ledger entries,
+      4 devices, 5 routes, 20 deterministic access simulations (10 ALLOWED /
+      10 DENIED, 1 legacy conflict), 8 Sepolia testnet Web3 artifacts, 14
+      Adagio partners, 8 info-org projects, 8 org policies, 5 snapshots.
     - RLS: `anon` and `authenticated` get SELECT only (10 SELECT policies, 0
       write policies); writes require the server-side `service_role` key.
     - Validation: migration + seed SQL were executed locally against PGlite
@@ -132,8 +138,28 @@ cryptographically authorized device actions.
       hosted RLS test.
     - Records analysis facts: 0 duplicate IDs, missing fields, invalid
       timestamps or synthetic-label violations; verifier 24/24 checks,
-      evidence chain over 20 real events (`aa8fc849fa2709a9…`); 7 real trust
-      anchors; 10 real mTLS logs, 8 predating policy bundle v2; Web3 is Sepolia
-      testnet only (mainnet not deployed/claimed); Adagio has no ad tags in the
-      PWA and claims no revenue; info-org snapshot is read-only with 0 visible
-      billing accounts.
+      evidence chain over all 36 real events (tip `d29ff05b3490aae1…`, dataset
+      SHA-256 `82b4b0401c908989…`); 13 real trust anchors; 10 real mTLS logs,
+      8 predating policy bundle v2; 7 SSH-signed TLS crypto proofs (6 verified,
+      1 signature mismatch marked warning); 6 DePIN ledger status rows and 6
+      Chrome Reporting rows as individual events; Web3 is Sepolia testnet only
+      (mainnet not deployed/claimed); Adagio has no ad tags in the PWA and
+      claims no revenue; info-org snapshot is read-only with 0 visible billing
+      accounts.
+
+13. **ChromeOS host endpoint + Cryptohome/TPM telemetry (context only, NOT a
+    Pakeeza trust anchor).** `context.chromeos_endpoint` and
+    `context.chromeos_cryptohome_tpm` record ChromeOS host `5CD227324Z`
+    (`drawman`) enrolled to `info@fancythreadshouse.com` (ChromeOS
+    `16868.42.0`, Chrome `158.0.8127.138`; Cryptohome/TPM readiness booleans
+    true; recovery active). This is host telemetry only. Never call the ChromeOS
+    host unmanaged; never use host enrollment, Chrome Reporting, Google CA
+    connector metadata or TPM readiness as an authorization trust anchor; and
+    never claim TPM/HSM-backed key custody (receipts keep
+    `hardware_backed_claim: false`). The separate Linux Google Chrome inside
+    Crostini is the unmanaged layer and does not inherit ChromeOS policy or
+    Chrome Reporting. Chrome Reporting payloads with an empty
+    `directoryDeviceId` still come from the managed ChromeOS host. The Google CA
+    connector is not the issuer of Pakeeza device certificates (the local
+    Pakeeza CA is). `/data/infra-supervisor-report.json` is offline repo health
+    only; its skipped live Jira/Firebase rows are not healthy claims.

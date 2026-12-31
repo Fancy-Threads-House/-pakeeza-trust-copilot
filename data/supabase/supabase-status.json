@@ -1,6 +1,6 @@
 {
   "schema": "pakeeza.supabase-status/v1",
-  "checked_at": "2026-12-28T13:09:44Z",
+  "checked_at": "2026-12-31T19:52:42Z",
   "collection_mode": "local read-only analysis of dataset + evidence chain + Web3/ZK/Adagio/info-org snapshots + Supabase schema validation; optional Supabase REST probe/push only when env credentials are present; no secret is stored",
   "project": {
     "name": "pakeeza-trust-copilot",
@@ -17,8 +17,8 @@
     "config_path": "supabase/config.toml",
     "config_present": true,
     "migration_path": "supabase/migrations/20261228000000_pakeeza_platform.sql",
-    "migration_sha256": "f28432e86d120612a9109a6f074a84abcaade76c7a93fb7feca8187cbd62bc52",
-    "migration_bytes": 15705,
+    "migration_sha256": "b3628cd1f866c449697681761ee42810092be667cffd82fad73d7a25fd249f7a",
+    "migration_bytes": 15816,
     "tables": [
       "evidence_events",
       "policy_ledger",
@@ -43,57 +43,48 @@
     "write_policies_for_anon_authenticated": 0,
     "public_read_only": true,
     "synthetic_separated": true,
-    "expected_total_rows": 10074
+    "expected_total_rows": 110
   },
   "platform_analysis": {
     "schema": "pakeeza.platform-analysis/v1",
-    "checked_at": "2026-12-28T13:09:44Z",
+    "checked_at": "2026-12-31T19:52:42Z",
     "dataset": {
       "schema": "pakeeza.trust-copilot.dataset.v1",
-      "generated_at": "2026-12-25T20:06:06Z",
+      "generated_at": "2026-12-31T19:51:50Z",
       "project": "the-lord-sea",
       "title": "Pakeeza Trust Copilot — evidence pack",
-      "events_total": 10000,
-      "real_events": 20,
-      "synthetic_events": 9980,
+      "events_total": 36,
+      "real_events": 36,
+      "synthetic_events": 0,
       "real_by_decision": {
         "denied": 1,
-        "verified": 16,
-        "warning": 3
+        "verified": 22,
+        "warning": 13
       },
       "real_by_type": {
-        "depin_node_status": 1,
+        "crypto_proof": 7,
+        "depin_node_status": 6,
         "device_status": 1,
         "gateway_receipt": 1,
         "ghostlane_broadcast": 2,
         "mtls_handshake": 10,
-        "network_signal": 2,
+        "network_signal": 6,
         "policy_anchor": 2,
         "policy_change": 1
       },
       "real_by_actor": {
-        "5CD227324Z": 2,
-        "penguin": 1,
+        "5CD227324Z": 6,
+        "penguin": 13,
         "penguin-sovereign-01": 4,
         "penguin-test-client": 1,
         "policy-signing-key 666e26ee19ce69a9": 3,
         "saddar-device-01": 7,
         "the-lord-sea": 2
       },
-      "synthetic_by_decision": {
-        "denied": 3802,
-        "verified": 6178
-      },
-      "synthetic_by_type": {
-        "mtls_handshake": 9980
-      },
-      "synthetic_by_actor": {
-        "clifton-gateway-02": 2279,
-        "nginx-proxy-01": 1705,
-        "penguin-sovereign-01": 4004,
-        "saddar-device-01": 1992
-      },
-      "real_trust_anchors": 7,
+      "synthetic_by_decision": {},
+      "synthetic_by_type": {},
+      "synthetic_by_actor": {},
+      "real_trust_anchors": 13,
       "synthetic_trust_anchors": 0,
       "real_mtls_logs": 10,
       "legacy_mtls_predating_policy_v2": 8,
@@ -104,74 +95,26 @@
       "synthetic_label_mismatches": 0,
       "synthetic_trust_anchor_violations": 0,
       "real_time_range": {
-        "earliest": "2026-12-19T03:13:28.677Z",
+        "earliest": "2026-12-17T12:33:08.000Z",
         "latest": "2026-12-24T14:36:40.000Z"
       },
       "synthetic_time_range": {
-        "earliest": "2026-12-13T19:15:57.000Z",
-        "latest": "2026-12-18T23:59:59.000Z"
+        "earliest": null,
+        "latest": null
       },
       "all_time_range": {
-        "earliest": "2026-12-13T19:15:57.000Z",
+        "earliest": "2026-12-17T12:33:08.000Z",
         "latest": "2026-12-24T14:36:40.000Z"
       },
-      "scale_test": {
-        "generator": "data/scale_events.py",
-        "seed": 20261226,
-        "method": "synthetic_scale_test",
-        "events_total": 9980,
-        "verified": 6178,
-        "denied": 3802,
-        "warnings": 0,
-        "source": "Synthetic scale-test replay (not real gateway data)",
-        "note": "Generated synthetic event for scale/load testing. Not a recorded gateway log and not cryptographic evidence.",
-        "derived_from": [
-          "devices (signed policy bundle)",
-          "access_matrix"
-        ],
-        "devices_count": 4,
-        "routes_count": 5
-      },
+      "scale_test": null,
       "real_events_index": [
         {
-          "id": "ghostlane-a08ce4f2f1ec91f8",
-          "ts": "2026-12-24T14:36:40Z",
-          "type": "ghostlane_broadcast",
+          "id": "policy-anchor-1",
+          "ts": "2026-12-24T00:41:54Z",
+          "type": "policy_anchor",
           "decision": "verified",
-          "actor": "the-lord-sea",
+          "actor": "policy-signing-key 666e26ee19ce69a9",
           "trust_anchor": true
-        },
-        {
-          "id": "device-status-20261224",
-          "ts": "2026-12-24T00:44:34Z",
-          "type": "device_status",
-          "decision": "verified",
-          "actor": "penguin-sovereign-01",
-          "trust_anchor": true
-        },
-        {
-          "id": "gateway-receipt-20261224",
-          "ts": "2026-12-24T00:43:07Z",
-          "type": "gateway_receipt",
-          "decision": "verified",
-          "actor": "penguin-sovereign-01",
-          "trust_anchor": true
-        },
-        {
-          "id": "mtls-09",
-          "ts": "2026-12-24T00:43:07.745715+00:00",
-          "type": "mtls_handshake",
-          "decision": "verified",
-          "actor": "penguin-sovereign-01",
-          "trust_anchor": false
-        },
-        {
-          "id": "mtls-08",
-          "ts": "2026-12-24T00:43:07.726832+00:00",
-          "type": "mtls_handshake",
-          "decision": "verified",
-          "actor": "penguin-sovereign-01",
-          "trust_anchor": false
         },
         {
           "id": "policy-anchor-2",
@@ -190,72 +133,24 @@
           "trust_anchor": true
         },
         {
-          "id": "policy-anchor-1",
-          "ts": "2026-12-24T00:41:54Z",
-          "type": "policy_anchor",
+          "id": "gateway-receipt-20261224",
+          "ts": "2026-12-24T00:43:07Z",
+          "type": "gateway_receipt",
           "decision": "verified",
-          "actor": "policy-signing-key 666e26ee19ce69a9",
+          "actor": "penguin-sovereign-01",
           "trust_anchor": true
         },
         {
-          "id": "chrome-extensions",
-          "ts": "2026-12-22T16:06:35Z",
-          "type": "network_signal",
-          "decision": "warning",
-          "actor": "5CD227324Z",
-          "trust_anchor": false
-        },
-        {
-          "id": "mtls-07",
-          "ts": "2026-12-21T22:28:04.863152+00:00",
-          "type": "mtls_handshake",
+          "id": "device-status-20261224",
+          "ts": "2026-12-24T00:44:34Z",
+          "type": "device_status",
           "decision": "verified",
-          "actor": "saddar-device-01",
-          "trust_anchor": false
+          "actor": "penguin-sovereign-01",
+          "trust_anchor": true
         },
         {
-          "id": "mtls-06",
-          "ts": "2026-12-21T22:27:50.585852+00:00",
-          "type": "mtls_handshake",
-          "decision": "verified",
-          "actor": "saddar-device-01",
-          "trust_anchor": false
-        },
-        {
-          "id": "mtls-05",
-          "ts": "2026-12-21T22:26:57.345863+00:00",
-          "type": "mtls_handshake",
-          "decision": "verified",
-          "actor": "saddar-device-01",
-          "trust_anchor": false
-        },
-        {
-          "id": "mtls-04",
-          "ts": "2026-12-21T22:26:32.824911+00:00",
-          "type": "mtls_handshake",
-          "decision": "verified",
-          "actor": "saddar-device-01",
-          "trust_anchor": false
-        },
-        {
-          "id": "mtls-03",
-          "ts": "2026-12-21T22:24:57.307972+00:00",
-          "type": "mtls_handshake",
-          "decision": "denied",
-          "actor": "penguin-test-client",
-          "trust_anchor": false
-        },
-        {
-          "id": "depin-mysterium-latest",
-          "ts": "2026-12-19T19:48:36Z",
-          "type": "depin_node_status",
-          "decision": "warning",
-          "actor": "penguin",
-          "trust_anchor": false
-        },
-        {
-          "id": "mtls-02",
-          "ts": "2026-12-19T03:30:08.998904+00:00",
+          "id": "mtls-00",
+          "ts": "2026-12-19T03:13:28.677697+00:00",
           "type": "mtls_handshake",
           "decision": "verified",
           "actor": "saddar-device-01",
@@ -270,6 +165,70 @@
           "trust_anchor": false
         },
         {
+          "id": "mtls-02",
+          "ts": "2026-12-19T03:30:08.998904+00:00",
+          "type": "mtls_handshake",
+          "decision": "verified",
+          "actor": "saddar-device-01",
+          "trust_anchor": false
+        },
+        {
+          "id": "mtls-03",
+          "ts": "2026-12-21T22:24:57.307972+00:00",
+          "type": "mtls_handshake",
+          "decision": "denied",
+          "actor": "penguin-test-client",
+          "trust_anchor": false
+        },
+        {
+          "id": "mtls-04",
+          "ts": "2026-12-21T22:26:32.824911+00:00",
+          "type": "mtls_handshake",
+          "decision": "verified",
+          "actor": "saddar-device-01",
+          "trust_anchor": false
+        },
+        {
+          "id": "mtls-05",
+          "ts": "2026-12-21T22:26:57.345863+00:00",
+          "type": "mtls_handshake",
+          "decision": "verified",
+          "actor": "saddar-device-01",
+          "trust_anchor": false
+        },
+        {
+          "id": "mtls-06",
+          "ts": "2026-12-21T22:27:50.585852+00:00",
+          "type": "mtls_handshake",
+          "decision": "verified",
+          "actor": "saddar-device-01",
+          "trust_anchor": false
+        },
+        {
+          "id": "mtls-07",
+          "ts": "2026-12-21T22:28:04.863152+00:00",
+          "type": "mtls_handshake",
+          "decision": "verified",
+          "actor": "saddar-device-01",
+          "trust_anchor": false
+        },
+        {
+          "id": "mtls-08",
+          "ts": "2026-12-24T00:43:07.726832+00:00",
+          "type": "mtls_handshake",
+          "decision": "verified",
+          "actor": "penguin-sovereign-01",
+          "trust_anchor": false
+        },
+        {
+          "id": "mtls-09",
+          "ts": "2026-12-24T00:43:07.745715+00:00",
+          "type": "mtls_handshake",
+          "decision": "verified",
+          "actor": "penguin-sovereign-01",
+          "trust_anchor": false
+        },
+        {
           "id": "ghostlane-67a88992eb1e4ff2",
           "ts": "2026-12-19T03:26:04Z",
           "type": "ghostlane_broadcast",
@@ -278,7 +237,103 @@
           "trust_anchor": true
         },
         {
-          "id": "chrome-bad-navigation",
+          "id": "ghostlane-a08ce4f2f1ec91f8",
+          "ts": "2026-12-24T14:36:40Z",
+          "type": "ghostlane_broadcast",
+          "decision": "verified",
+          "actor": "the-lord-sea",
+          "trust_anchor": true
+        },
+        {
+          "id": "depin-mysterium-01",
+          "ts": "2026-12-19T03:32:57Z",
+          "type": "depin_node_status",
+          "decision": "warning",
+          "actor": "penguin",
+          "trust_anchor": false
+        },
+        {
+          "id": "depin-mysterium-02",
+          "ts": "2026-12-19T03:32:59Z",
+          "type": "depin_node_status",
+          "decision": "warning",
+          "actor": "penguin",
+          "trust_anchor": false
+        },
+        {
+          "id": "depin-mysterium-03",
+          "ts": "2026-12-19T03:33:31Z",
+          "type": "depin_node_status",
+          "decision": "warning",
+          "actor": "penguin",
+          "trust_anchor": false
+        },
+        {
+          "id": "depin-mysterium-04",
+          "ts": "2026-12-19T03:34:02Z",
+          "type": "depin_node_status",
+          "decision": "warning",
+          "actor": "penguin",
+          "trust_anchor": false
+        },
+        {
+          "id": "depin-mysterium-05",
+          "ts": "2026-12-19T03:34:42Z",
+          "type": "depin_node_status",
+          "decision": "warning",
+          "actor": "penguin",
+          "trust_anchor": false
+        },
+        {
+          "id": "depin-mysterium-06",
+          "ts": "2026-12-19T19:48:36Z",
+          "type": "depin_node_status",
+          "decision": "warning",
+          "actor": "penguin",
+          "trust_anchor": false
+        },
+        {
+          "id": "chrome-extension-01",
+          "ts": "2026-12-18T12:41:40Z",
+          "type": "network_signal",
+          "decision": "warning",
+          "actor": "5CD227324Z",
+          "trust_anchor": false
+        },
+        {
+          "id": "chrome-extension-02",
+          "ts": "2026-12-21T00:25:37Z",
+          "type": "network_signal",
+          "decision": "warning",
+          "actor": "5CD227324Z",
+          "trust_anchor": false
+        },
+        {
+          "id": "chrome-extension-03",
+          "ts": "2026-12-22T16:06:35Z",
+          "type": "network_signal",
+          "decision": "warning",
+          "actor": "5CD227324Z",
+          "trust_anchor": false
+        },
+        {
+          "id": "chrome-bad-navigation-01",
+          "ts": "2026-12-19T03:14:34Z",
+          "type": "network_signal",
+          "decision": "warning",
+          "actor": "5CD227324Z",
+          "trust_anchor": false
+        },
+        {
+          "id": "chrome-bad-navigation-02",
+          "ts": "2026-12-19T03:14:47Z",
+          "type": "network_signal",
+          "decision": "warning",
+          "actor": "5CD227324Z",
+          "trust_anchor": false
+        },
+        {
+          "id": "chrome-bad-navigation-03",
           "ts": "2026-12-19T03:15:03Z",
           "type": "network_signal",
           "decision": "warning",
@@ -286,12 +341,60 @@
           "trust_anchor": false
         },
         {
-          "id": "mtls-00",
-          "ts": "2026-12-19T03:13:28.677697+00:00",
-          "type": "mtls_handshake",
+          "id": "tls-proof-20261217-173308",
+          "ts": "2026-12-17T12:33:08Z",
+          "type": "crypto_proof",
           "decision": "verified",
-          "actor": "saddar-device-01",
+          "actor": "penguin",
+          "trust_anchor": true
+        },
+        {
+          "id": "tls-proof-20261217-224116",
+          "ts": "2026-12-17T17:41:16Z",
+          "type": "crypto_proof",
+          "decision": "warning",
+          "actor": "penguin",
           "trust_anchor": false
+        },
+        {
+          "id": "tls-proof-20261217-224652",
+          "ts": "2026-12-17T17:46:52Z",
+          "type": "crypto_proof",
+          "decision": "verified",
+          "actor": "penguin",
+          "trust_anchor": true
+        },
+        {
+          "id": "tls-proof-20261217-225156",
+          "ts": "2026-12-17T17:51:56Z",
+          "type": "crypto_proof",
+          "decision": "verified",
+          "actor": "penguin",
+          "trust_anchor": true
+        },
+        {
+          "id": "tls-proof-20261218-071704",
+          "ts": "2026-12-18T02:17:04Z",
+          "type": "crypto_proof",
+          "decision": "verified",
+          "actor": "penguin",
+          "trust_anchor": true
+        },
+        {
+          "id": "tls-proof-20261218-073532",
+          "ts": "2026-12-18T02:35:32Z",
+          "type": "crypto_proof",
+          "decision": "verified",
+          "actor": "penguin",
+          "trust_anchor": true
+        },
+        {
+          "id": "tls-proof-20261218-074933",
+          "ts": "2026-12-18T02:49:33Z",
+          "type": "crypto_proof",
+          "decision": "verified",
+          "actor": "penguin",
+          "trust_anchor": true
         }
       ]
     },
@@ -299,13 +402,13 @@
       "verifier_ok": true,
       "verifier_checks_total": 24,
       "verifier_checks_passed": 24,
-      "dataset_sha256": "d954d10af0b2b82ab415e602e4d43c959225069f6387b1c3e5a73bf0a3bf7d1d",
+      "dataset_sha256": "82b4b0401c90898933ec91b40db4722da76346b7e5af6731c3e99a6d025a7d84",
       "chain_schema": "pakeeza.evidence-chain.v1",
       "chain_root": "5c578f676c2fd4d7e3729566db00158884692ac257001cc9e4db94a0756b9f29",
-      "chain_tip": "aa8fc849fa2709a96e475797ff98357871684a4964e81427e4d7e25c8a245d13",
-      "chain_event_count": 20,
-      "chain_links": 20,
-      "synthetic_excluded": 9980,
+      "chain_tip": "d29ff05b3490aae186e18bafd9c1d86b7ae709f48a787b534de9a7b3217b0ff9",
+      "chain_event_count": 36,
+      "chain_links": 36,
+      "synthetic_excluded": 0,
       "ledger_entries": 2,
       "ledger_chain_valid": true,
       "bundle_signature_valid": true,
@@ -435,12 +538,12 @@
     }
   },
   "records": {
-    "total_rows": 10074,
+    "total_rows": 110,
     "tables": [
       {
         "name": "evidence_events",
-        "expected_rows": 10000,
-        "rows": 10000,
+        "expected_rows": 36,
+        "rows": 36,
         "primary_key": [
           "id"
         ],
@@ -540,18 +643,18 @@
       }
     ],
     "views_expected": {
-      "real_evidence_events": 20,
-      "synthetic_scale_events": 9980,
+      "real_evidence_events": 36,
+      "synthetic_scale_events": 0,
       "platform_counts": {
-        "evidence_events_total": 10000,
-        "real_events": 20,
-        "synthetic_events": 9980,
-        "real_verified": 16,
+        "evidence_events_total": 36,
+        "real_events": 36,
+        "synthetic_events": 0,
+        "real_verified": 22,
         "real_denied": 1,
-        "real_warning": 3,
-        "synthetic_verified": 6178,
-        "synthetic_denied": 3802,
-        "real_trust_anchors": 7,
+        "real_warning": 13,
+        "synthetic_verified": 0,
+        "synthetic_denied": 0,
+        "real_trust_anchors": 13,
         "synthetic_trust_anchors": 0,
         "real_mtls_logs": 10,
         "legacy_mtls_predating_policy_v2": 8,
@@ -576,18 +679,18 @@
     },
     "local_pg_validation": {
       "schema": "pakeeza.supabase-local-pg-validation/v1",
-      "validated_at": "2026-12-28T13:04:51Z",
+      "validated_at": "2026-12-31T19:52:41Z",
       "engine": "PGlite 0.6.4 (PostgreSQL 19 WASM) — local Postgres-compatible engine, NOT a hosted Supabase project",
       "ok": true,
       "checks_total": 12,
       "checks_passed": 12,
       "migration_path": "supabase/migrations/20261228000000_pakeeza_platform.sql",
-      "migration_sha256": "f28432e86d120612a9109a6f074a84abcaade76c7a93fb7feca8187cbd62bc52",
-      "seed_sql_sha256": "97ab5c8d409c385ec5847d057c71e8a79a017e68f7be480eb457a42ece5a637b",
-      "seed_sql_bytes": 9131115,
-      "seed_sql_rows": 10074,
+      "migration_sha256": "b3628cd1f866c449697681761ee42810092be667cffd82fad73d7a25fd249f7a",
+      "seed_sql_sha256": "b2a9af2478332cd3f7c7da5ebb6fb091f71692b4fa758c98552e0ec4228a76d5",
+      "seed_sql_bytes": 117190,
+      "seed_sql_rows": 110,
       "row_counts": {
-        "evidence_events": 10000,
+        "evidence_events": 36,
         "policy_ledger": 2,
         "devices": 4,
         "access_matrix": 5,
@@ -599,18 +702,18 @@
         "platform_snapshots": 5
       },
       "views_expected": {
-        "real_evidence_events": 20,
-        "synthetic_scale_events": 9980,
+        "real_evidence_events": 36,
+        "synthetic_scale_events": 0,
         "platform_counts": {
-          "evidence_events_total": 10000,
-          "real_events": 20,
-          "synthetic_events": 9980,
-          "real_verified": 16,
+          "evidence_events_total": 36,
+          "real_events": 36,
+          "synthetic_events": 0,
+          "real_verified": 22,
           "real_denied": 1,
-          "real_warning": 3,
-          "synthetic_verified": 6178,
-          "synthetic_denied": 3802,
-          "real_trust_anchors": 7,
+          "real_warning": 13,
+          "synthetic_verified": 0,
+          "synthetic_denied": 0,
+          "real_trust_anchors": 13,
           "synthetic_trust_anchors": 0,
           "real_mtls_logs": 10,
           "legacy_mtls_predating_policy_v2": 8,
@@ -667,12 +770,12 @@
         {
           "id": "seed.executes_and_is_idempotent",
           "ok": true,
-          "detail": "row counts match expected (10074 total) after double apply"
+          "detail": "row counts match expected (110 total) after double apply"
         },
         {
           "id": "views.real_vs_synthetic_counts",
           "ok": true,
-          "detail": "real_evidence_events=20, synthetic_scale_events=9980"
+          "detail": "real_evidence_events=36, synthetic_scale_events=0"
         },
         {
           "id": "views.platform_counts_match_analysis",
@@ -697,7 +800,7 @@
         {
           "id": "rls.service_role_can_write",
           "ok": true,
-          "detail": "insert/update/delete ok, invalid synthetic trust_anchor rejected, final rows=10000"
+          "detail": "insert/update/delete ok, invalid synthetic trust_anchor rejected, final rows=36"
         },
         {
           "id": "data.constraints_enforced",
@@ -728,18 +831,18 @@
   },
   "local_validation": {
     "schema": "pakeeza.supabase-local-pg-validation/v1",
-    "validated_at": "2026-12-28T13:04:51Z",
+    "validated_at": "2026-12-31T19:52:41Z",
     "engine": "PGlite 0.6.4 (PostgreSQL 19 WASM) — local Postgres-compatible engine, NOT a hosted Supabase project",
     "ok": true,
     "checks_total": 12,
     "checks_passed": 12,
     "migration_path": "supabase/migrations/20261228000000_pakeeza_platform.sql",
-    "migration_sha256": "f28432e86d120612a9109a6f074a84abcaade76c7a93fb7feca8187cbd62bc52",
-    "seed_sql_sha256": "97ab5c8d409c385ec5847d057c71e8a79a017e68f7be480eb457a42ece5a637b",
-    "seed_sql_bytes": 9131115,
-    "seed_sql_rows": 10074,
+    "migration_sha256": "b3628cd1f866c449697681761ee42810092be667cffd82fad73d7a25fd249f7a",
+    "seed_sql_sha256": "b2a9af2478332cd3f7c7da5ebb6fb091f71692b4fa758c98552e0ec4228a76d5",
+    "seed_sql_bytes": 117190,
+    "seed_sql_rows": 110,
     "row_counts": {
-      "evidence_events": 10000,
+      "evidence_events": 36,
       "policy_ledger": 2,
       "devices": 4,
       "access_matrix": 5,
@@ -751,18 +854,18 @@
       "platform_snapshots": 5
     },
     "views_expected": {
-      "real_evidence_events": 20,
-      "synthetic_scale_events": 9980,
+      "real_evidence_events": 36,
+      "synthetic_scale_events": 0,
       "platform_counts": {
-        "evidence_events_total": 10000,
-        "real_events": 20,
-        "synthetic_events": 9980,
-        "real_verified": 16,
+        "evidence_events_total": 36,
+        "real_events": 36,
+        "synthetic_events": 0,
+        "real_verified": 22,
         "real_denied": 1,
-        "real_warning": 3,
-        "synthetic_verified": 6178,
-        "synthetic_denied": 3802,
-        "real_trust_anchors": 7,
+        "real_warning": 13,
+        "synthetic_verified": 0,
+        "synthetic_denied": 0,
+        "real_trust_anchors": 13,
         "synthetic_trust_anchors": 0,
         "real_mtls_logs": 10,
         "legacy_mtls_predating_policy_v2": 8,
@@ -819,12 +922,12 @@
       {
         "id": "seed.executes_and_is_idempotent",
         "ok": true,
-        "detail": "row counts match expected (10074 total) after double apply"
+        "detail": "row counts match expected (110 total) after double apply"
       },
       {
         "id": "views.real_vs_synthetic_counts",
         "ok": true,
-        "detail": "real_evidence_events=20, synthetic_scale_events=9980"
+        "detail": "real_evidence_events=36, synthetic_scale_events=0"
       },
       {
         "id": "views.platform_counts_match_analysis",
@@ -849,7 +952,7 @@
       {
         "id": "rls.service_role_can_write",
         "ok": true,
-        "detail": "insert/update/delete ok, invalid synthetic trust_anchor rejected, final rows=10000"
+        "detail": "insert/update/delete ok, invalid synthetic trust_anchor rejected, final rows=36"
       },
       {
         "id": "data.constraints_enforced",
@@ -873,7 +976,7 @@
   },
   "limits": [
     "This is a public, read-only data mirror of the local evidence pack and status snapshots; it is not a security audit, blockchain or mainnet anchor.",
-    "Of the 10,000 evidence events, only 20 are real recorded/cryptographically checked artifacts; 9,980 are deterministic synthetic scale-test events (synthetic=true, evidence_class=synthetic_scale_test, trust_anchor=false) and are excluded from real-evidence views and the evidence chain.",
+    "All 36 evidence events are real recorded or cryptographically checked local artifacts (synthetic=false, evidence_class=real_evidence); 0 synthetic/generated events are present (the legacy synthetic_scale_events view returns 0 rows).",
     "Access simulations are deterministic scope checks, not live TLS handshakes; 8 real mTLS logs predate signed policy bundle v2 and one (saddar-device-01 GET /fleet/summary) conflicts with current scopes.",
     "Web3/ZK data is Ethereum Sepolia testnet only (chainId 11155111); mainnet is NOT deployed and NOT claimed, and no TPM/HSM/KMS custody is claimed.",
     "Adagio data is read-only org 1959 / 14 bidding partners metadata; no ad tag, Prebid bundle or placement is installed in the PWA and no revenue, fill or impressions are claimed.",
@@ -885,6 +988,6 @@
     "Hosted Supabase project not linked: SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are not set in the environment, no Supabase CLI login exists, and Docker is unavailable for a local Supabase stack.",
     "Push to a hosted project requires the user to create/link a Supabase project (supabase link --project-ref <ref>, supabase db push) and provide SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY + SUPABASE_ANON_KEY to run tools/supabase_sync.mjs --push --live --write.",
     "Supabase Auth/Storage/Realtime are not configured and no Supabase client key is shipped to the PWA; the app continues to read static JSON + Firestore, with the Supabase panel backed by data/supabase/supabase-status.json.",
-    "Adagio no Adagio/Prebid tags in the PWA, GTM API, billing-dependent Google Cloud services and mainnet Web3 anchoring remain blocked as documented elsewhere."
+    "Adagio/Prebid tags in the PWA, GTM API, billing-dependent Google Cloud services and mainnet Web3 anchoring remain blocked as documented elsewhere."
   ]
 }

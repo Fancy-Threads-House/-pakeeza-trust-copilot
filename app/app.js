@@ -53,6 +53,13 @@
       data: null,
       error: null,
     },
+    // ChromeOS host endpoint telemetry + infrastructure supervisor report.
+    // Host enrollment/TPM readiness is context only — never a Pakeeza trust anchor.
+    endpoint: {
+      status: "idle",
+      report: null,
+      error: null,
+    },
     // Firebase browser integration: App Check (reCAPTCHA Enterprise), Firebase AI
     // Logic (Gemini Developer API, one-time App Check tokens) and the read-only
     // Firestore public status snapshot. All fields are non-secret.
@@ -115,6 +122,7 @@
     ghostlane_broadcast: "GhostLane broadcast",
     depin_node_status: "DePIN status",
     network_signal: "Chrome Reporting",
+    crypto_proof: "TLS crypto proof",
   };
   const SOURCE_SHORT = {
     "mTLS gateway receipt": "Gateway receipt",
@@ -125,7 +133,7 @@
     "GhostLane gateway ledger + GCP Pub/Sub": "GhostLane + Pub/Sub",
     "Mysterium / DePIN node monitor → ledger + Pub/Sub": "DePIN monitor",
     "Chrome Reporting (Admin console → Pub/Sub Id_topic-sub)": "Chrome Reporting",
-    "Synthetic scale-test replay (not real gateway data)": "Synthetic replay",
+    "SSH-signed TLS crypto proof (the-lord-sea-ops)": "TLS crypto proof",
   };
 
   function toast(msg) {
@@ -278,7 +286,7 @@
       }
     }
     const allowed = reasons.length > 0 && reasons.every((r) => r.ok);
-    // Synthetic scale-test events must never create a historical-log conflict.
+    // Any defensively-detected synthetic event must never create a historical-log conflict.
     const legacyLogs = dev
       ? ds().events.filter((e) => isReal(e) && e.type === "mtls_handshake" && e.actor === cn && e.action === route && e.decision === "verified")
       : [];
@@ -297,7 +305,7 @@
   }
   function buildEventContext(event) {
     const d = ds();
-    // Never send a 10,000-item index to Gemini. Include a capped, relevant slice:
+    // Never send the full event index to Gemini. Include a capped, relevant slice:
     // real peer events + most recent events, then note the full total.
     const picked = [];
     const seen = new Set([event.id]);
@@ -326,7 +334,7 @@
       honesty: d.honesty,
       event_index: picked.map(summarizeEvent),
       event_index_total: d.events.length,
-      event_index_note: "Capped context: at most 40 related/recent events shown; full pack has event_index_total events. Synthetic events (synthetic=true) are load-test data only, never real evidence.",
+      event_index_note: "Capped context: at most 40 related/recent events shown; full pack has event_index_total events, all real evidence (synthetic=false).",
       metrics: d.metrics,
     };
   }
@@ -383,15 +391,15 @@
         return [
           `**مصنوعی لوڈ ٹیسٹ واقعہ — حقیقی ثبوت نہیں۔** \`${ev.actor}\` → \`${ev.action}\` کا نتیجہ \`${ev.decision}\` ہے۔`,
           "- یہ واقعہ پالیسی اسکوپ کے اصول سے پیدا کیا گیا ہے؛ یہ نہ گیٹ وے لاگ ہے نہ کرپٹوگرافک تصدیق۔",
-          "- اصل ثبوت دیکھنے کے لیے 'Real evidence' فلٹر استعمال کریں۔",
+          "- اصل ثبوت کے لیے 'All events' فلٹر استعمال کریں (اس پیک میں تمام واقعات حقیقی ہیں)۔",
           `نوٹ: آف لائن تجزیہ کار۔ Event id: ${ev.id}۔`,
         ].join("\n");
       }
       lines.push(`**SYNTHETIC LOAD-TEST EVENT — not real evidence.** Simulated \`${ev.actor}\` → \`${ev.action}\` is \`${ev.decision}\`.`);
       lines.push(`- The verdict is a deterministic scope-rule replay from signed policy bundle v${data.policy.sequence}: device scopes ${(evd.scopes || []).map((s) => `\`${s}\``).join(", ") || "none"}; ${evd.required_scope ? `required scope \`${evd.required_scope}\` is ${evd.scope_satisfied ? "present" : "missing"}.` : "the route has no scope requirement."}`);
-      lines.push(`- Generator \`${evd.generator || "data/scale_events.py"}\`, seed \`${evd.seed ?? "—"}\`. It carries \`synthetic: true\`, \`evidence_class: synthetic_scale_test\`, \`trust_anchor: false\` — it is not a recorded gateway log, not a handshake, and not cryptographic proof.`);
+      lines.push(`- Generator \`${evd.generator || "synthetic generator"}\`, seed \`${evd.seed ?? "—"}\`. It carries \`synthetic: true\`, \`evidence_class: synthetic_scale_test\`, \`trust_anchor: false\` — it is not a recorded gateway log, not a handshake, and not cryptographic proof.`);
       if (has("real", "recorded", "proof", "prove", "trust", "meaning")) {
-        lines.push("- Synthetic events exist only to exercise pagination, search and filters at scale. Exclude them from any audit conclusion; the 20 genuine events are under the **Real evidence** scope filter.");
+        lines.push(`- This pack is real-only (${data.metrics.real_events ?? data.metrics.events_total} recorded/cryptographically checked events, 0 synthetic). Any event flagged synthetic=true would be load-test data only and must be excluded from audit conclusions.`);
       }
       lines.push(`Note: Offline local analyst fallback (no Gemini server key detected). Event id: ${ev.id}.`);
       return lines.join("\n");
@@ -442,7 +450,7 @@
         lines.push(`- Policy: signed bundle v${pol.sequence}, bundle verified \`${boolText(pol.bundle_verified)}\`, anchor verified \`${boolText(pol.ledger_anchor_verified)}\` at ledger entry ${pol.ledger_anchor?.entry_sequence}; scopes ${(id.scopes || []).map((s) => `\`${s}\``).join(", ")}.`);
       }
       if (has("unmanaged")) {
-        lines.push("- `unmanaged_by_design` means Pakeeza authorization does not depend on ChromeOS/Chrome enterprise enrollment or an MDM device record; it relies on the mTLS device identity, signed policy and (per action) signatures. It does not claim MDM management or TPM/HSM custody.");
+        lines.push("- `unmanaged_by_design` is the Pakeeza posture: Pakeeza authorization does not depend on ChromeOS/Chrome enterprise enrollment or an MDM device record; it relies on the mTLS device identity, signed policy and (per action) signatures. This does not mean the host is unmanaged: the ChromeOS host is enrolled to `info@fancythreadshouse.com`, while the separate Linux Chrome inside Crostini is the unmanaged layer. Pakeeza makes no TPM/HSM-backed custody claim.");
       }
       if (has("not claimed", "honest", "what is real")) {
         lines.push("- **Not claimed:** ChromeOS/Chrome enterprise enrollment or MDM, TPM/HSM/hardware-backed key custody, or a mainnet anchor. The receipt sets `hardware_backed_claim: false`, `mdm_managed_claim: false`, `mainnet_anchor_claimed: false`.");
@@ -487,8 +495,8 @@
       const detail = evd.extensions
         ? evd.extensions.map((x) => `${x.extensionName} ${x.extensionAction} ${x.extensionVersion}`).join("; ")
         : `${(evd.events || []).length} badNavigationEvent records`;
-      lines.push(`- Chrome Reporting telemetry from unmanaged device \`${evd.deviceName || "5CD227324Z"}\` (user \`${evd.deviceUser}\`, empty \`directoryDeviceId\`): ${detail}.`);
-      lines.push("- This is **context only, not a trust anchor**: it is Chrome Reporting telemetry from a device with no directory/MDM record, and Pakeeza does not use MDM enrollment for authorization. It does **not** affect allow/deny decisions, which rest on mTLS identity, signed policy and per-action signatures.");
+      lines.push(`- Chrome Reporting telemetry from managed ChromeOS host \`${evd.deviceName || "5CD227324Z"}\` (enrolled to \`${data.context?.chromeos_endpoint?.enrollmentDomain || "info@fancythreadshouse.com"}\`, user \`${evd.deviceUser}\`): ${detail}.`);
+      lines.push("- This is **context only, not a trust anchor**. The empty `directoryDeviceId` in the reporting payload does not mean the host is unmanaged: current endpoint telemetry records the ChromeOS host as enrolled, while the separate Linux Google Chrome inside Crostini is the unmanaged layer. Pakeeza does not use ChromeOS/MDM enrollment for authorization; allow/deny decisions rest on mTLS identity, signed policy and per-action signatures.");
     } else if (ev.type === "mtls_handshake" && has("prove", "signature", "log", "handshake", "explain", "what", "summar")) {
       detailed = true;
       lines.push(`- Log record \`${evd.event}\` · peer \`${evd.peer || "—"}\` · \`${ev.action}\` · CN \`${evd.cn || ev.actor}\` (${evd.role || "—"}) · scopes-in-log ${(evd.scopes || []).map((s) => `\`${s}\``).join(", ") || "none"}.`);
@@ -509,9 +517,7 @@
       const pv = data.policy.verification;
       const m = data.metrics;
       lines.push(`- Real evidence: ${m.real_events ?? m.events_total} events — ${m.real_verified ?? m.verified} verified, ${m.real_denied ?? m.denied} denied, ${m.real_warnings ?? m.warnings} warnings; policy bundle v${m.policy_sequence} signature \`${boolText(pv.bundle_signature_valid)}\`; ledger ${data.ledger.length} entries, hash chain \`${boolText(pv.ledger_chain_valid)}\`.`);
-      if (m.synthetic_events) {
-        lines.push(`- Scale test: ${fmtInt(m.synthetic_events)} synthetic events (${fmtInt(m.synthetic_verified)} simulated verified, ${fmtInt(m.synthetic_denied)} simulated denied) — load-test data only, total ${fmtInt(m.events_total)} events.`);
-      }
+      lines.push(`- Synthetic events: ${fmtInt(m.synthetic_events || 0)} — this is a real-only evidence pack; every event comes from a recorded local artifact or gateway log.`);
     }
 
     if (!ev.trust_anchor) {
@@ -751,6 +757,24 @@
     } catch (err) {
       state.supabase.status = "error";
       state.supabase.error = String(err?.message || err);
+    }
+    render();
+  }
+
+  // ---------- ChromeOS host endpoint + infrastructure supervisor (context only) ----------
+  async function initEndpoint() {
+    state.endpoint.status = "loading";
+    try {
+      const res = await fetch("/data/infra-supervisor-report.json", { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const doc = await res.json();
+      if (!doc || doc.agent !== "pakeeza-infra-supervisor/v1") throw new Error("unexpected supervisor report schema");
+      state.endpoint.report = doc;
+      state.endpoint.status = "ready";
+      state.endpoint.error = null;
+    } catch (err) {
+      state.endpoint.status = "error";
+      state.endpoint.error = String(err?.message || err);
     }
     render();
   }
@@ -1247,7 +1271,7 @@
                   <li><strong>No independent security audit</strong> of the circuit, verifier, PGL contract or certificate contract; testnet proof-of-concept only, not production/value-bearing use.</li>
                   <li><strong>No local Groth16 pairing proof.</strong> The browser/CLI encodes calldata and trusts the deployed verifier + public RPC response for the boolean result.</li>
                   <li><strong>Not the full ledger:</strong> the Merkle bundle anchors 85 selected records from a 5,000-record snapshot, not every record.</li>
-                  <li>No MDM enrollment as a trust anchor and no claim that synthetic scale-test events are cryptographic evidence.</li>
+                  <li>No MDM enrollment as a trust anchor; Chrome Reporting and DePIN node-status rows are context signals, not cryptographic authorization proofs.</li>
                 </ul>
               </div>
             </div>
@@ -1276,13 +1300,13 @@
     "You are Trust Copilot, an AI explainer embedded in the Pakeeza Trust Copilot evidence pack.",
     "Answer using ONLY the JSON evidence supplied in the user message. Cite concrete identifiers (event id, block id, CN, policy sequence, hashes, timestamps, scopes, topics).",
     "Never invent facts. If something is not in the evidence, say: That is not in the evidence pack.",
-    "Honesty labels: VERIFIED = cryptographic check performed; RECORDED LOG = gateway log only (mTLS handshake log lines do not contain a per-request action signature); CONTEXT SIGNAL = telemetry (Chrome Reporting, DePIN node status), not a trust anchor; SYNTHETIC SCALE TEST = events with synthetic:true / evidence_class synthetic_scale_test are load-test data only, NOT recorded gateway logs and NOT cryptographic evidence; INFERRED = your own reasoning.",
-    "Never claim ChromeOS/Chrome enterprise enrollment or MDM as a trust anchor, TPM/HSM/KMS/hardware-backed key custody, or a mainnet/on-chain anchor.",
+    "Honesty labels: VERIFIED = cryptographic check performed; RECORDED LOG = gateway log only (mTLS handshake log lines do not contain a per-request action signature); CONTEXT SIGNAL = telemetry (Chrome Reporting, DePIN node status), not a trust anchor; INFERRED = your own reasoning. This evidence pack is real-only (36 recorded/cryptographically checked events, 0 synthetic); if an event is ever flagged synthetic:true / evidence_class synthetic_scale_test, treat it as load-test data only and NOT evidence.",
+    "Never claim ChromeOS/Chrome enterprise enrollment or MDM as a trust anchor, TPM/HSM/KMS/hardware-backed key custody, or a mainnet/on-chain anchor. Do not call the ChromeOS host unmanaged: endpoint telemetry shows host 5CD227324Z enrolled to info@fancythreadshouse.com; the unmanaged layer is the separate Linux Google Chrome inside Crostini. Host enrollment, Chrome Reporting, connector metadata and TPM readiness are context only, never Pakeeza trust anchors.",
     "Web3/ZK layer: Ethereum Sepolia TESTNET ONLY (chainId 11155111), stored in data/web3 and the Web3 & ZK tab; mainnet is NOT deployed and NOT claimed. Cite exact verifier/anchor token IDs/tx hashes/Merkle root from the web3_zk context or say not in evidence. No TPM/HSM/KMS custody and no independent audit; the Groth16 pairing check runs on the deployed verifier via read-only eth_call, not in the browser.",
     "Monetization/Adagio sync: org 1959 / publisher pub-1841947605974196, 14 connected bidding partners from the Darogha UI export. ads.txt is live at /ads.txt and matches the local SHA-256, but NO Adagio/Prebid ad tag or slot is installed in this PWA and NO revenue, fill rate or impressions are claimed. Partner seat API returns 403; whitelisting status is read only from ads.txt comments. pakeeza.io and js.adagio.io do not resolve; Adkernel and Admatic have no ads.txt lines yet.",
     "Google Cloud organization authority: info-org (organizations/125155450397) is read-only metadata from data/governance/info-org-status.json. Both user:info@fancythreadshouse.com and user:faysaljahangir666@gmail.com hold roles/resourcemanager.organizationAdmin at the org; 14 org-level permissions each were confirmed via read-only testIamPermissions (no IAM changed). The org has 1 folder (deploy-666, 0 projects), 8 projects (including the-lord-sea #274550704572), 8 org policies (7 enforced, 1 reset to default), org-governance-manager@the-lord-sea.iam.gserviceaccount.com as orgpolicy.policyAdmin with 0 user-managed keys, and 0 visible billing accounts. orgpolicy.googleapis.com was enabled once on the-lord-sea during setup; the sync and snapshot are read-only. Organization Administrator does NOT grant Workspace/Chrome Admin, Tag Manager, Adagio, billing or mainnet access.",
-    "Supabase/Postgres mirror and platform records analysis: data/supabase/supabase-status.json records a 10-table / 3-view schema (10,074 rows: 10,000 events = 20 real + 9,980 synthetic, 2 policy ledger entries, 4 devices, 5 routes, 20 deterministic access simulations, 8 Sepolia testnet artifacts, 14 Adagio partners, 8 info-org projects, 8 org policies, 5 snapshots) with RLS public read-only (anon/authenticated SELECT only, 0 write policies; writes require the server-side service_role key). The migration + seed were validated locally against PGlite (PostgreSQL 19 WASM); no hosted Supabase project is linked in this environment (hosted_project_provisioned=false), no Supabase key is stored or shipped to the PWA, and the PWA reads the static status JSON rather than querying Supabase directly. Local Postgres validation is not a hosted Supabase test. Synthetic events stay synthetic=true/trust_anchor=false and are excluded from real-evidence views.",
-    "Legacy caveat: mTLS log entries before 2026-12-24T00:42:11Z predate signed policy bundle v2; flag them as historical and evaluate current authorization against the current bundle. saddar-device-01's 2026-12-21 GET /fleet/summary log conflicts with its current scopes (health:read, telemetry:write — missing fleet:read). Synthetic events are excluded from historical-log conflict checks.",
+    "Supabase/Postgres mirror and platform records analysis: data/supabase/supabase-status.json records a 10-table / 3-view schema (110 rows: 36 real evidence events + 0 synthetic, 2 policy ledger entries, 4 devices, 5 routes, 20 deterministic access simulations, 8 Sepolia testnet artifacts, 14 Adagio partners, 8 info-org projects, 8 org policies, 5 snapshots) with RLS public read-only (anon/authenticated SELECT only, 0 write policies; writes require the server-side service_role key). The migration + seed were validated locally against PGlite (PostgreSQL 19 WASM); no hosted Supabase project is linked in this environment (hosted_project_provisioned=false), no Supabase key is stored or shipped to the PWA, and the PWA reads the static status JSON rather than querying Supabase directly. Local Postgres validation is not a hosted Supabase test. The pack is real-only (synthetic=false, 0 synthetic rows); the legacy synthetic_scale_events view returns 0 rows and synthetic events remain excluded from the evidence chain.",
+    "Legacy caveat: mTLS log entries before 2026-12-24T00:42:11Z predate signed policy bundle v2; flag them as historical and evaluate current authorization against the current bundle. saddar-device-01's 2026-12-21 GET /fleet/summary log conflicts with its current scopes (health:read, telemetry:write — missing fleet:read). Only real recorded events are evaluated for historical-log conflicts.",
     "Access checks: compare the device's scopes with the route's required_scope and role/actions with required_action. State ALLOWED or DENIED first, then the exact missing scope if denied.",
     "Style: concise; lead with a one-line verdict, then 2-4 bullets of evidence, then a short caveat if needed. No markdown tables. If asked in Urdu (or with 'Urdu'), answer in Urdu; otherwise English.",
     "No fabrication of confidence. If evidence is partial, say what would be needed to verify it.",
@@ -1317,7 +1341,7 @@
     if (evidence.length > 60000) evidence = `${evidence.slice(0, 60000)}…(truncated)`;
     return [
       "You are given a Pakeeza Trust Copilot evidence pack (JSON) and a question.",
-      "Answer ONLY from the evidence; cite ids/hashes/scopes; distinguish VERIFIED real cryptographic checks from RECORDED logs, CONTEXT telemetry and SYNTHETIC load-test events. Never invent facts. Never claim MDM, TPM/HSM or mainnet anchoring.",
+      "Answer ONLY from the evidence; cite ids/hashes/scopes; distinguish VERIFIED real cryptographic checks from RECORDED logs, CONTEXT telemetry and (defensive-only) SYNTHETIC flags. Never invent facts. Never claim MDM, host TPM/hardware custody or mainnet anchoring as Pakeeza evidence; the ChromeOS host is managed, the Linux Chrome inside Crostini is the unmanaged layer.",
       "EVIDENCE PACK:",
       "```json",
       evidence,
@@ -1458,7 +1482,7 @@
   // ---------- suggestions ----------
   function suggestionsForEvent(ev) {
     if (isSynthetic(ev))
-      return ["Is this a real recorded event?", "What decided this simulated verdict?", "What does synthetic load-test data mean?"];
+      return ["Is this a real recorded event?", "What flagged this event as synthetic?", "What would synthetic load-test data mean?"];
     if (ev.type === "gateway_receipt")
       return ["Explain this receipt in plain English", "What was verified — and what is NOT claimed?", "Translate the verdict to Urdu"];
     if (ev.type === "device_status")
@@ -1490,6 +1514,7 @@
       { id: "timeline", label: "Trust Timeline", dot: true },
       { id: "access", label: "Access Check" },
       { id: "web3", label: "Web3 & ZK" },
+      { id: "endpoint", label: "Endpoint & Ops" },
       { id: "evidence", label: "Evidence & Limits" },
     ];
     tabsEl.innerHTML = tabs
@@ -1509,7 +1534,7 @@
       <span class="pill violet" title="Project">the-lord-sea</span>
       <span class="pill ${isLiveAi() ? "info" : "warn"}" title="${esc(modeTitle)}">✦ ${esc(modeLabel)}</span>
     `;
-    $("#footerMeta").textContent = `evidence pack built ${d.generated_at} · ${fmtInt(d.metrics.events_total)} events (${fmtInt(d.metrics.real_events ?? d.metrics.events_total)} real + ${fmtInt(d.metrics.synthetic_events || 0)} synthetic scale-test) · schema ${d.schema}`;
+    $("#footerMeta").textContent = `evidence pack built ${d.generated_at} · ${fmtInt(d.metrics.events_total)} real evidence events (0 synthetic) · schema ${d.schema}`;
   }
 
   function heroHtml() {
@@ -1519,11 +1544,11 @@
       <section class="hero">
         <div>
           <h1>Ask your audit trail <em>what happened — and why.</em></h1>
-          <p>Pakeeza Trust Copilot turns signed receipts, a hash-chained policy ledger, mTLS handshake logs and GhostLane broadcasts into plain-language answers — grounded in the real evidence pack, with an honest line between proof and telemetry. A clearly-labelled synthetic scale test shows the same timeline working at ${fmtInt(m.events_total)} events.</p>
+          <p>Pakeeza Trust Copilot turns signed receipts, a hash-chained policy ledger, mTLS handshake logs, GhostLane broadcasts, SSH-signed TLS proofs and Chrome Reporting signals into plain-language answers — grounded in a real-only evidence pack, with an honest line between cryptographic verification and telemetry.</p>
         </div>
         <div class="hero-chips">
-          <span class="pill ok">● ${realVerified} verified real events</span>
-          <span class="pill info">${fmtInt(m.events_total)} events · ${fmtInt(m.synthetic_events || 0)} synthetic</span>
+          <span class="pill ok">● ${fmtInt(realVerified)} verified real events</span>
+          <span class="pill info">${fmtInt(m.events_total)} real events · 0 synthetic</span>
           <span class="pill violet">Ed25519 + mTLS</span>
           <span class="pill info">Built for Google AI Studio</span>
         </div>
@@ -1532,17 +1557,17 @@
 
   function statsHtml() {
     const m = ds().metrics;
-    const realTotal = m.real_events ?? m.events_total;
     const realVerified = m.real_verified ?? m.verified;
     const realDenied = m.real_denied ?? m.denied;
     const realWarnings = m.real_warnings ?? m.warnings;
+    const realAnchors = m.real_trust_anchors ?? 0;
     return `
       <section class="stats" aria-label="Evidence pack metrics">
-        <div class="stat"><div class="num">${fmtInt(m.events_total)}</div><div class="lbl">Total events</div></div>
-        <div class="stat ok"><div class="num">${fmtInt(realTotal)}</div><div class="lbl">Real evidence · ${realVerified} verified</div></div>
-        <div class="stat deny"><div class="num">${realDenied}</div><div class="lbl">Real denied</div></div>
-        <div class="stat warn"><div class="num">${realWarnings}</div><div class="lbl">Real warnings</div></div>
-        <div class="stat info"><div class="num">${fmtInt(m.synthetic_events || 0)}</div><div class="lbl">Synthetic load-test</div></div>
+        <div class="stat"><div class="num">${fmtInt(m.events_total)}</div><div class="lbl">Real events · 0 synthetic</div></div>
+        <div class="stat ok"><div class="num">${fmtInt(realVerified)}</div><div class="lbl">Verified</div></div>
+        <div class="stat deny"><div class="num">${realDenied}</div><div class="lbl">Denied</div></div>
+        <div class="stat warn"><div class="num">${realWarnings}</div><div class="lbl">Warnings</div></div>
+        <div class="stat ok"><div class="num">${fmtInt(realAnchors)}</div><div class="lbl">Trust anchors</div></div>
         <div class="stat violet"><div class="num">v${m.policy_sequence}</div><div class="lbl">Policy seq</div></div>
         <div class="stat info"><div class="num">${m.devices}</div><div class="lbl">Devices</div></div>
       </section>`;
@@ -1590,7 +1615,7 @@
         const synthetic = isSynthetic(e);
         let badge = "";
         if (synthetic) {
-          badge = '<span class="badge warning" title="Synthetic scale-test event — generated load-test data, not real evidence">synthetic</span>';
+          badge = '<span class="badge warning" title="Defensive check: event flagged synthetic — should not exist in this real-only pack">synthetic</span>';
         } else if (e.type === "policy_anchor") {
           badge = '<span class="badge info">ledger</span>';
         } else if (e.type === "mtls_handshake") {
@@ -1647,9 +1672,8 @@
   function scopeHtml() {
     const m = ds().metrics;
     const defs = [
-      ["all", "All events", m.events_total],
+      ["all", "All events (real-only)", m.events_total],
       ["real", "Real evidence", m.real_events ?? m.events_total],
-      ["synthetic", "Synthetic scale test", m.synthetic_events || 0],
     ];
     return defs
       .map(([id, label, count]) => `<button class="filter-btn scope-btn ${state.scope === id ? "active" : ""}" data-scope="${id}">${label}<span class="count">${fmtInt(count)}</span></button>`)
@@ -1764,7 +1788,7 @@
       blocks.push(kvWide("Scopes", (ev.scopes || []).join(", ") || "—"));
       blocks.push(kv("Required scope", ev.required_scope || "— (no scope requirement)", true));
       blocks.push(kv("Scope satisfied", boolText(ev.scope_satisfied), false, valueClass(ev.scope_satisfied)));
-      blocks.push(kv("Generator", ev.generator || "data/scale_events.py", true));
+      blocks.push(kv("Generator", ev.generator || "synthetic generator", true));
       blocks.push(kv("Seed", String(ev.seed ?? "—")));
       blocks.push(kv("Trust anchor", "NO — synthetic load-test data", false, "warn"));
     } else if (e.type === "mtls_handshake") {
@@ -1791,7 +1815,8 @@
       blocks.push(kvWide("Cloud topics", (ev.cloud_events || []).map((c) => `${c.topic} (${c.event})`).join(" · ") || "—"));
     } else if (e.type === "depin_node_status") {
       blocks.push(kv("Overall status", ev.overall_status || "—", false, ev.overall_status === "DEGRADED" ? "warn" : "ok"));
-      blocks.push(kv("Occurrences", String(ev.occurrences_in_ledger ?? "—")));
+      if (ev.ledger_records_total != null) blocks.push(kv("Ledger status record", `${ev.ledger_record_index ?? "—"} of ${ev.ledger_records_total}`));
+      if (ev.occurrences_in_ledger != null) blocks.push(kv("Occurrences", String(ev.occurrences_in_ledger)));
       blocks.push(kv("Host", ev.host || "—", true));
       blocks.push(kv("Service is_active", boolText(ev.mysterium_service?.is_active), false, valueClass(ev.mysterium_service?.is_active)));
       blocks.push(kv("TequilAPI reachable", boolText(ev.tequilapi?.ok), false, valueClass(ev.tequilapi?.ok)));
@@ -1801,6 +1826,20 @@
       blocks.push(kv("Device", ev.deviceName || e.actor, true));
       blocks.push(kv("User", ev.deviceUser || "—"));
       blocks.push(kv("Trust anchor", "NO — telemetry only", false, "warn"));
+      if (ev.event === "badNavigationEvent") {
+        blocks.push(kvWide("Blocked URL", ev.url || "—", true));
+        blocks.push(kv("Bad navigation reason", ev.reason || "—"));
+        blocks.push(kv("Navigation result", ev.result || "—", false, ev.result === "BYPASSED" ? "warn" : "ok"));
+        blocks.push(kv("Remote IP", ev.remoteIp || "—", true));
+      } else {
+        blocks.push(kv("Event", ev.event || "—", true));
+        if (ev.extensionName) blocks.push(kv("Extension", `${ev.extensionName} ${ev.extensionVersion || ""}`.trim()));
+        if (ev.extensionAction) blocks.push(kv("Extension action", ev.extensionAction));
+        if (ev.extensionSource) blocks.push(kv("Extension source", ev.extensionSource));
+        if (ev.extensionId) blocks.push(kv("Extension ID", ev.extensionId, true));
+        blocks.push(kv("Browser", ev.browserVersion || "—"));
+        blocks.push(kv("Remote IP", ev.remoteIp || "—", true));
+      }
       if (ev.extensions) {
         blocks.push(kvWide("Extensions", ev.extensions.map((x) => `${x.extensionName} ${x.extensionVersion} (${x.extensionAction})`).join(" · ")));
         blocks.push(kvWide("Remote IPs", ev.extensions.map((x) => x.remoteIp).filter(Boolean).join(", ") || "—", true));
@@ -1809,12 +1848,23 @@
         blocks.push(kvWide("Navigation events", ev.events.map((x) => `${x.result} · ${x.reason} · ${x.url}`).join(" | ")));
         blocks.push(kvWide("Remote IPs", (ev.remoteIps || []).join(", ") || "—", true));
       }
+    } else if (e.type === "crypto_proof") {
+      blocks.push(kv("Proof host", ev.host || e.actor || "—", true));
+      blocks.push(kv("Proof user", ev.user || "—"));
+      blocks.push(kv("Project", ev.project || "—"));
+      blocks.push(kv("Key fingerprint", ev.key_fingerprint || "—", true));
+      blocks.push(kv("Canonical SHA-256 matches", boolText(ev.canonical_sha256_matches), false, valueClass(ev.canonical_sha256_matches)));
+      blocks.push(kvWide("Recorded SHA-256", ev.sha256 || "—", true));
+      blocks.push(kvWide("Recomputed SHA-256", ev.canonical_sha256_recomputed || "—", true));
+      blocks.push(kv("SSH signature verified", boolText(ev.signature_verified), false, valueClass(ev.signature_verified)));
+      blocks.push(kv("Signature file", ev.signature_file || "—", true));
+      blocks.push(kv("Verify namespace", "tls-proof", true));
     }
 
     // Notes
     const notes = [];
     if (isSynthetic(e)) {
-      notes.push(`<div class="note-box warn"><strong>Synthetic scale-test event.</strong> Generated deterministically by <code>${esc(ev.generator || "data/scale_events.py")}</code> (seed ${esc(ev.seed ?? "—")}) for pagination and filter load testing. It is <strong>not</strong> a recorded gateway handshake, has no signature or ledger proof, and must not be cited as audit evidence.</div>`);
+      notes.push(`<div class="note-box warn"><strong>Synthetic event (defensive check).</strong> Flagged <code>synthetic: true</code> / <code>${esc(ev.generator || "synthetic generator")}</code> (seed ${esc(ev.seed ?? "—")}). This real-only evidence pack should contain 0 synthetic events; do not cite this row as audit evidence.</div>`);
     } else if (e.decision === "denied" && e.type === "mtls_handshake") {
       notes.push(`<div class="note-box rose"><strong>Denied handshake.</strong> The log records <code>mtls_handshake_denied</code> for <code>${esc(e.actor)}</code>. The specific failure reason is not recorded in the log; the test client is not a device in signed policy bundle v${ds().policy.sequence}.</div>`);
     }
@@ -1826,7 +1876,7 @@
     if (honestyNote) {
       notes.push(`<div class="note-box warn"><strong>Honesty note.</strong> ${esc(honestyNote)}</div>`);
     }
-    if (ev.note && !isSynthetic(e)) {
+    if (ev.note) {
       notes.push(`<div class="note-box ${e.trust_anchor === false ? "warn" : ""}">${esc(ev.note)}</div>`);
     }
     if (ev.log_note && !ev.scope_conflict_under_current_policy && !ev.temporal_caveat) {
@@ -1897,14 +1947,14 @@
               <h2 class="detail-title">${esc(ev.action)}</h2>
               <div class="detail-sub">
                 <span class="badge ${ev.decision}">${esc(DECISION_LABEL[ev.decision] || ev.decision)}</span>
-                ${isSynthetic(ev) ? '<span class="badge warning" title="Synthetic load-test data — not real evidence">synthetic</span>' : ""}
+                ${isSynthetic(ev) ? '<span class="badge warning" title="Defensive check: event flagged synthetic — should not exist in this real-only pack">synthetic</span>' : ""}
                 <span>${esc(TYPE_LABEL[ev.type] || ev.type)}</span>
                 <code>${esc(ev.actor)}</code>
                 ${ev.role ? `<span>· ${esc(ev.role)}</span>` : ""}
               </div>
               <div class="detail-sub" style="margin-top:6px">
                 <span>${esc(fmtTs(ev.ts))}</span><span>·</span><span>${esc(ev.source)}</span>
-                ${isSynthetic(ev) ? '<span class="pill warn" style="font-size:10px;padding:1px 7px">synthetic load test — not evidence</span>' : ev.trust_anchor === false ? '<span class="pill warn" style="font-size:10px;padding:1px 7px">not a trust anchor</span>' : '<span class="pill ok" style="font-size:10px;padding:1px 7px">trust anchor</span>'}
+                ${isSynthetic(ev) ? '<span class="pill warn" style="font-size:10px;padding:1px 7px">synthetic — unexpected</span>' : ev.trust_anchor === false ? '<span class="pill warn" style="font-size:10px;padding:1px 7px">not a trust anchor</span>' : '<span class="pill ok" style="font-size:10px;padding:1px 7px">trust anchor</span>'}
               </div>
             </div>
             <button class="btn small" data-copy="${esc(ev.id)}" title="Copy event JSON">Copy JSON</button>
@@ -2302,19 +2352,19 @@
             ${kv("Hosted Supabase project", `${proj.hosted_project_provisioned === true ? "linked" : "NOT provisioned"} · push ${proj.hosted_push_performed === true ? "performed" : "not performed"}`)}
             ${kv("Write model", `service_role only · client write=${integ.client_write_access === true} · key in client=false`)}
             ${kv("Migration SHA-256", shortHash(si.migration_sha256, 24), true)}
-            ${kv("Events (records)", `${fmtInt(ds.events_total || 0)} = ${fmtInt(ds.real_events || 0)} real (${ds.real_by_decision?.verified ?? "—"} verified, ${ds.real_by_decision?.denied ?? "—"} denied, ${ds.real_by_decision?.warning ?? "—"} warning) + ${fmtInt(ds.synthetic_events || 0)} synthetic (${fmtInt(ds.synthetic_by_decision?.verified || 0)} simulated verified, ${fmtInt(ds.synthetic_by_decision?.denied || 0)} simulated denied)`, true)}
+            ${kv("Events (records)", `${fmtInt(ds.events_total || 0)} real evidence events (${ds.real_by_decision?.verified ?? "—"} verified, ${ds.real_by_decision?.denied ?? "—"} denied, ${ds.real_by_decision?.warning ?? "—"} warning) + ${fmtInt(ds.synthetic_events || 0)} synthetic (real-only pack)`, true)}
             ${kv("Data quality", `${ds.duplicate_ids ?? "—"} duplicate IDs · ${ds.missing_required_fields ?? "—"} missing fields · ${ds.invalid_timestamps ?? "—"} invalid timestamps · ${ds.synthetic_label_mismatches ?? "—"} label mismatches`)}
             ${kv("Integrity", `verifier ${chain.verifier_checks_passed ?? "—"}/${chain.verifier_checks_total ?? "—"} · ledger ${chain.ledger_entries ?? "—"} entries valid=${chain.ledger_chain_valid === true} · chain ${chain.chain_event_count ?? "—"} real links`)}
             ${kv("Access simulation", `${acc.devices ?? "—"} devices × ${acc.routes ?? "—"} routes = ${acc.simulations ?? "—"} (${acc.allowed ?? "—"} ALLOWED / ${acc.denied ?? "—"} DENIED) · legacy conflicts ${acc.legacy_conflict_count ?? "—"}`)}
             ${kv("Web3/ZK (testnet)", `${w3.network || "—"} chain ${w3.chain_id ?? "—"} · offline ${w3.offline_checks_passed ?? "—"}/${w3.offline_checks_total ?? "—"} · mainnet NOT deployed/claimed`)}
             ${kv("Adagio (read-only)", `org ${ad.organization_id ?? "—"} · ${ad.partners_total ?? "—"} partners (${ad.partners_active_ads_txt ?? "—"} active) · no ad tag in PWA · no revenue claimed`)}
             ${kv("Google Cloud org", `${org.display_name || "info-org"} (${org.organization_id ?? "—"}) · ${org.org_admin_principals ?? "—"} admins × ${org.permissions_per_probe ?? "—"} permissions · ${org.projects ?? "—"} projects · ${org.org_policies ?? "—"} policies · ${org.billing_accounts_visible ?? "—"} billing accounts`, true)}
-            ${kv("Synthetic separation", `real trust anchors ${ds.real_trust_anchors ?? "—"} · synthetic trust anchors ${ds.synthetic_trust_anchors ?? "—"} · legacy mTLS predating policy v2 ${ds.legacy_mtls_predating_policy_v2 ?? "—"}/${ds.real_mtls_logs ?? "—"}`)}
+            ${kv("Trust anchors & legacy logs", `trust anchors ${ds.real_trust_anchors ?? "—"} · synthetic trust anchors ${ds.synthetic_trust_anchors ?? "—"} · legacy mTLS predating policy v2 ${ds.legacy_mtls_predating_policy_v2 ?? "—"}/${ds.real_mtls_logs ?? "—"}`)}
             ${kv("Snapshot", `${doc.schema || "—"} · ${doc.checked_at || "—"}`, true)}
           </div>
           <div class="note-box" style="margin-top:10px"><strong>Rows per table:</strong> <span style="font-family:var(--mono);font-size:11px">${esc(tablesText)}</span></div>
           <div class="note-box warn" style="margin-top:10px">
-            <strong>Read-only and honest:</strong> the Supabase/Postgres schema (<code>supabase/migrations/20261228000000_pakeeza_platform.sql</code>, ${si.table_count ?? "—"} tables + ${si.view_count ?? "—"} views) and generated seed SQL were executed locally against <strong>PGlite</strong> (PostgreSQL 19 WASM) with RLS verified: <code>anon</code>/<code>authenticated</code> can SELECT only, writes are denied, and <code>service_role</code> writes work; this is <strong>not</strong> a hosted Supabase test. <strong>No hosted Supabase project is linked here</strong> (no SUPABASE_URL / anon / service-role key in the environment), no Supabase key is stored in the repo, status JSON or Firestore, and this PWA reads the static <code>/data/supabase/supabase-status.json</code> rather than querying Supabase directly. Supabase Auth/Storage/Realtime are not configured. ${live.configured === true ? "" : "Live Supabase probe: not configured. "}Synthetic events remain <code>synthetic: true</code> / <code>trust_anchor: false</code> and are excluded from real-evidence views; Web3 remains Sepolia testnet only; Adagio installs no ad tags and claims no revenue; info-org is a read-only snapshot.
+            <strong>Read-only and honest:</strong> the Supabase/Postgres schema (<code>supabase/migrations/20261228000000_pakeeza_platform.sql</code>, ${si.table_count ?? "—"} tables + ${si.view_count ?? "—"} views) and generated seed SQL were executed locally against <strong>PGlite</strong> (PostgreSQL 19 WASM) with RLS verified: <code>anon</code>/<code>authenticated</code> can SELECT only, writes are denied, and <code>service_role</code> writes work; this is <strong>not</strong> a hosted Supabase test. <strong>No hosted Supabase project is linked here</strong> (no SUPABASE_URL / anon / service-role key in the environment), no Supabase key is stored in the repo, status JSON or Firestore, and this PWA reads the static <code>/data/supabase/supabase-status.json</code> rather than querying Supabase directly. Supabase Auth/Storage/Realtime are not configured. ${live.configured === true ? "" : "Live Supabase probe: not configured. "}The pack is real-only (36 events, <code>synthetic: false</code>, 0 synthetic rows; the legacy <code>synthetic_scale_events</code> view returns 0 rows); Web3 remains Sepolia testnet only; Adagio installs no ad tags and claims no revenue; info-org is a read-only snapshot.
           </div>
           ${blockers ? `<div class="note-box" style="margin-top:10px"><strong>Blockers (see docs/supabase.md):</strong><ul class="list-plain" style="margin-top:6px">${blockers}</ul></div>` : ""}
           <div class="note-box" style="margin-top:10px"><strong>Limits:</strong> ${(doc.limits || []).map((x) => esc(x)).join(" ")}</div>
@@ -2323,6 +2373,116 @@
   }
 
   // ---------- rendering: evidence & limits ----------
+  // ---------- rendering: managed endpoint & ops (host context only) ----------
+  function endpointHtml() {
+    const d = ds();
+    const ep = d.context?.chromeos_endpoint || {};
+    const tpm = d.context?.chromeos_cryptohome_tpm || {};
+    const sup = state.endpoint;
+    const rpt = sup.report;
+    const hostBool = (v) => (v === true ? "true ✓" : v === false ? "false ✕" : "—");
+    const epAvailable = ep.available === true;
+    const tpmAvailable = tpm.available === true;
+
+    const tpmItems = [
+      ["IsMounted", tpm.mounted],
+      ["TpmIsReady", tpm.tpm_ready],
+      ["TpmIsEnabled", tpm.tpm_enabled],
+      ["TpmIsOwned", tpm.tpm_owned],
+      ["Pkcs11IsTpmTokenReady", tpm.pkcs11_tpm_token_ready],
+      ["HasResetLockPermissions", tpm.has_reset_lock_permissions],
+      ["crypto.IsTPMTokenReady", tpm.crypto_tpm_token_ready],
+    ].map(([label, val]) =>
+      kv(label, hostBool(val), true, val === true ? "ok" : val === false ? "deny" : "warn")
+    ).join("");
+    const recovery = tpm.cryptohome_recovery
+      ? kv("Cryptohome recovery", tpm.cryptohome_recovery, true, tpm.cryptohome_recovery === "active" ? "ok" : "warn")
+      : "";
+
+    const rptChecks = Object.entries(rpt?.checks || {});
+    const skippedCount = rptChecks.filter(([, c]) => c?.skipped === true || c?.ok === null || typeof c?.ok === "undefined").length;
+    const failedCount = rptChecks.filter(([, c]) => c?.skipped !== true && c?.ok !== null && typeof c?.ok !== "undefined" && c?.ok !== true).length;
+    const supPill = rpt
+      ? `<span class="pill ${rpt.ok === true ? "ok" : "warn"}">${rpt.ok === true ? `offline checks healthy${skippedCount ? ` · ${skippedCount} live skipped` : ""}` : `${failedCount} check${failedCount === 1 ? "" : "s"} failed`}</span>`
+      : `<span class="pill ${sup.status === "error" ? "warn" : "info"}">${sup.status === "loading" || sup.status === "idle" ? "loading…" : "unavailable"}</span>`;
+    let supBody;
+    if (!rpt) {
+      supBody = `<div class="note-box">${sup.status === "error" ? `Infrastructure supervisor report not loaded: ${esc(sup.error || "unknown error")}.` : "Loading the latest infrastructure supervisor report…"}</div>`;
+    } else {
+      const checks = rptChecks;
+      const rows = checks.length
+        ? checks.map(([key, c]) => {
+            const skipped = c?.skipped === true || c?.ok === null || typeof c?.ok === "undefined";
+            const ok = c?.ok === true;
+            const label = skipped ? "SKIP" : ok ? "PASS" : "FAIL";
+            const cls = skipped ? "info" : ok ? "ok" : "warn";
+            const mark = skipped ? "–" : ok ? "✓" : "!";
+            const suffix = c?.context_only === true ? " · context only · not a trust anchor" : "";
+            return `
+            <div class="anchor-row">
+              <div class="anchor-seq" style="${skipped ? "background:var(--sky-soft);color:var(--sky)" : ""}">${mark}</div>
+              <div class="anchor-body">
+                <div><strong style="color:var(--text)">${esc(key)}</strong> <span class="pill ${cls}" style="font-size:10px;padding:1px 7px">${label}</span><span style="font-size:10px;color:var(--dim)">${esc(suffix)}</span></div>
+                <div style="margin-top:2px;font-size:11.5px">${esc(c?.detail || "—")}</div>
+              </div>
+            </div>`;
+          }).join("")
+        : `<div class="note-box">No checks recorded in the supervisor report.</div>`;
+      supBody = `
+        <div class="kv-grid" style="margin-bottom:8px">
+          ${kv("Agent", rpt.agent || "—", true)}
+          ${kv("Mode", rpt.mode || "—", true)}
+          ${kv("Checked at", fmtTs(rpt.checked_at))}
+          ${kv("Project", rpt.project || "—", true)}
+          ${kv("Workspace", rpt.jira_workspace || "—", true)}
+          ${kv("Check summary", `${rpt.summary?.passed ?? "—"} passed · ${rpt.summary?.failed ?? "—"} failed · ${rpt.summary?.skipped ?? skippedCount} skipped (live)`)}
+        </div>
+        ${rows}
+        ${skippedCount ? `<div class="note-box" style="margin-top:8px">Live Jira / Firebase-GCloud rows are marked <strong>SKIP</strong>: this offline supervisor run did not contact those services and makes no live health claim about them.</div>` : ""}`;
+    }
+
+    return `
+      <div class="evidence-grid">
+        <div class="panel span-2">
+          <div class="panel-head"><span class="panel-title">ChromeOS host endpoint — ${esc(ep.displayName || "5CD227324Z")}</span><span class="pill warn">managed host · context only · NOT a Pakeeza trust anchor</span></div>
+          <div class="panel-body">
+            <div class="kv-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+              ${kv("Display name / serial", `${ep.displayName || "—"} / ${ep.serialNumber || "—"}`, true)}
+              ${kv("Manufacturer / model", `${ep.deviceManufacturer || "—"} / ${ep.deviceModel || "—"}`, true)}
+              ${kv("OS / OS version", `${ep.os || "—"} ${ep.osVersion || "—"}`, true)}
+              ${kv("Browser version", ep.browserVersion || "—", true)}
+              ${kv("Enrollment domain", ep.enrollmentDomain || "—", true, ep.enrollmentDomain === "info@fancythreadshouse.com" ? "ok" : "")}
+              ${kv("Used as Pakeeza trust anchor", ep.used_as_trust_anchor === true ? "YES — unexpected" : "NO", true, ep.used_as_trust_anchor === true ? "deny" : "ok")}
+              ${kv("Device / profile affiliation", `${(ep.affiliationIds || []).join(", ") || "—"} / ${(ep.profileAffiliationIds || []).join(", ") || "—"}`, true)}
+              ${kv("Disk encrypted flag", String(ep.diskEncrypted ?? "—"), true)}
+              ${kv("Screen lock secured / allowed", `${ep.screenLockSecured ?? "—"} / ${String(ep.allowScreenLock ?? "—")}`, true)}
+              ${kv("Safe Browsing level", String(ep.safeBrowsingProtectionLevel ?? "—"), true)}
+              ${kv("Site isolation / built-in DNS", `${String(ep.siteIsolationEnabled ?? "—")} / ${String(ep.builtInDnsClientEnabled ?? "—")}`, true)}
+              ${kv("Realtime URL check / warning trigger", `${ep.realtimeUrlCheckMode ?? "—"} / ${ep.passwordProtectionWarningTrigger ?? "—"}`, true)}
+              ${kvWide("Source", ep.source || "data/governance/endpoint-telemetry-5CD227324Z.json", true)}
+            </div>
+            <div class="note-box warn" style="margin-top:10px"><strong>Management boundary — do not blur the two layers.</strong> The ChromeOS host device <code>5CD227324Z</code> is genuinely enrolled/managed by <code>info@fancythreadshouse.com</code> (${esc(epAvailable ? "endpoint telemetry recorded" : "endpoint telemetry not present in this build")}). The separate <strong>Linux Google Chrome inside Crostini is the unmanaged layer</strong> and does not inherit ChromeOS policy. Pakeeza runs in Crostini and authorizes with the local Pakeeza CA mTLS certificate, signed policy bundle, ledger anchor and per-action signatures — <strong>not</strong> with ChromeOS enrollment, Chrome Reporting, the Google CA connector or host TPM readiness. This endpoint panel is context only.</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">Cryptohome / TPM readiness — host telemetry</span><span class="pill warn">context only · not Pakeeza key custody</span></div>
+          <div class="panel-body">
+            ${tpmAvailable ? `<div class="kv-grid">${tpmItems}${recovery}</div>` : `<div class="note-box">Cryptohome/TPM telemetry is not present in this evidence pack build.</div>`}
+            <div class="note-box" style="margin-top:10px">Host readiness checks only (<code>${esc(tpm.source || "data/governance/cryptohome-tpm-5CD227324Z.txt")}</code>). Pakeeza receipts keep <code>hardware_backed_claim: false</code>; TPM readiness is <strong>not</strong> an authorization trust anchor and is not claimed as TPM/HSM-backed key custody.</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">Infrastructure supervisor — health report</span>${supPill}</div>
+          <div class="panel-body">
+            ${supBody}
+            <div class="note-box" style="margin-top:10px">Repository/infra health check recorded by <code>tools/ai/infra-supervisor.mjs</code>; not an independent audit and not part of Pakeeza cryptographic evidence.</div>
+          </div>
+        </div>
+      </div>`;
+  }
+
   function evidenceHtml() {
     const d = ds();
     const p = d.policy;
@@ -2375,7 +2535,7 @@
               ${kv("Synthetic excluded", fmtInt(chain.synthetic_excluded), false)}
               ${kv("Dataset SHA-256", shortHash(chain.dataset_sha256, 24), false)}
             </div>
-            <div class="note-box" style="margin-top:10px"><strong>How it connects:</strong> verified policy v${p.sequence} → ledger tip anchor → root → ${fmtInt(chain.event_count)} real evidence links (oldest first) → tip. Recompute locally with <code>npm run verify</code>, <code>GET /api/verify</code> on the Node server, or MCP tool <code>pakeeza_verify_evidence</code>. This is a SHA-256 local tamper-evidence chain over the 20 real events; synthetic events are excluded. It is <strong>not</strong> a blockchain, consensus system or mainnet anchor, and it complements (does not replace) the original Ed25519 receipts.</div>
+            <div class="note-box" style="margin-top:10px"><strong>How it connects:</strong> verified policy v${p.sequence} → ledger tip anchor → root → ${fmtInt(chain.event_count)} real evidence links (oldest first) → tip. Recompute locally with <code>npm run verify</code>, <code>GET /api/verify</code> on the Node server, or MCP tool <code>pakeeza_verify_evidence</code>. This is a SHA-256 local tamper-evidence chain over all ${fmtInt(chain.event_count)} real events (0 synthetic events in the pack). It is <strong>not</strong> a blockchain, consensus system or mainnet anchor, and it complements (does not replace) the original Ed25519 receipts.</div>
           </div>
         </div>` : "";
 
@@ -2447,7 +2607,8 @@
             <div class="kv-grid">
               ${kv("ChromeOS device", d.context.chrome_reporting_snapshot.deviceName, true)}
               ${kv("Device user", d.context.chrome_reporting_snapshot.deviceUser)}
-              ${kv("Directory device ID", d.context.chrome_reporting_snapshot.directoryDeviceId || "(empty) — unmanaged", true)}
+              ${kv("Enrollment domain", d.context.chrome_reporting_snapshot.enrollmentDomain || d.context.chromeos_endpoint?.enrollmentDomain || "—", true)}
+              ${kv("Directory device ID", d.context.chrome_reporting_snapshot.directoryDeviceId ? d.context.chrome_reporting_snapshot.directoryDeviceId : "(empty in reporting payload; host still managed)", true)}
               ${kv("OS / Browser", `ChromeOS ${d.context.chrome_reporting_snapshot.osVersion} · Chrome ${d.context.chrome_reporting_snapshot.browserVersion}`)}
               ${kv("Remote IPs", d.context.chrome_reporting_snapshot.remoteIps.join(", "), true)}
               ${kv("Host LAN IP", d.context.chrome_reporting_snapshot.hostLanIp, true)}
@@ -2469,7 +2630,8 @@
               ${kv("CA connections", `${d.context.chrome_browser_management_policy?.certificates?.certificate_authority_connections?.count ?? "—"} (${d.context.chrome_browser_management_policy?.certificates?.certificate_authority_connections?.applied || "—"})`)}
               ${kv("Certificate provisioning profiles", `${d.context.chrome_browser_management_policy?.certificates?.certificate_provisioning_profiles?.count ?? "—"} (${d.context.chrome_browser_management_policy?.certificates?.certificate_provisioning_profiles?.applied || "—"})`)}
             </div>
-            <div class="note-box warn" style="margin-top:10px"><strong>Not a trust anchor.</strong> Chrome Reporting events (extensions, bad navigations), Admin console connector/policy metadata and DePIN node status are context only. Pakeeza authorization uses mTLS identity, signed policy, and per-action signatures — not MDM enrollment and not these browser policies. The Google CA connector is not the issuer of Pakeeza device certificates (those come from the local Pakeeza CA).</div>
+            <div class="note-box" style="margin-top:10px"><strong>Host vs Crostini boundary:</strong> ${esc(d.context.chrome_reporting_snapshot.managementNote || "The ChromeOS host is managed; the separate Linux Google Chrome inside Crostini is the unmanaged layer.")}</div>
+            <div class="note-box warn" style="margin-top:10px"><strong>Not a trust anchor.</strong> Chrome Reporting events (extensions, bad navigations), Admin console connector/policy metadata, host endpoint telemetry, TPM readiness and DePIN node status are context only. The ChromeOS host is enrolled to <code>info@fancythreadshouse.com</code>, while the separate Linux Google Chrome inside Crostini is the unmanaged layer. Pakeeza authorization uses mTLS identity, signed policy and per-action signatures — not ChromeOS/MDM enrollment and not these browser policies. The Google CA connector is not the issuer of Pakeeza device certificates (those come from the local Pakeeza CA).</div>
           </div>
         </div>
 
@@ -2477,9 +2639,9 @@
           <div class="panel-head"><span class="panel-title">How Trust Copilot works</span><span class="pill info">Google AI Studio + Gemini</span></div>
           <div class="panel-body">
             <div class="kv-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
-              <div class="kv"><div class="k">1 · Real evidence pack + scale test</div><div class="v">Built by <code style="font-family:var(--mono)">data/build_dataset.py</code> from signed receipts, policy ledger, mTLS &amp; GhostLane logs. <code style="font-family:var(--mono)">data/scale_events.py</code> adds clearly-labelled synthetic load-test events (currently ${fmtInt(d.metrics.synthetic_events || 0)}) so the UI is exercised at ${fmtInt(d.metrics.events_total)} events; they are never counted as real proof.</div></div>
-              <div class="kv"><div class="k">2 · Deterministic access logic</div><div class="v">Access Check compares device scopes against gateway route dependencies, and flags legacy logs that predate policy v2 — no model guessing involved. Synthetic events are excluded from historical-log conflicts.</div></div>
-              <div class="kv"><div class="k">3 · Gemini explanation layer</div><div class="v">On the hosted site, Gemini runs in the browser via <strong>Firebase AI Logic</strong> with <strong>App Check</strong> (reCAPTCHA Enterprise, one-time tokens) — no Gemini API key ships in the client. The local Node server adds a provider-agnostic AI federation when self-hosted. Both receive the structured evidence + strict system prompt (evidence only, label inferences and synthetic data, never claim MDM/TPM/mainnet); the deterministic local analyst takes over offline or when live AI is unavailable.</div></div>
+              <div class="kv"><div class="k">1 · Real-only evidence pack</div><div class="v">Built by <code style="font-family:var(--mono)">data/build_dataset.py</code> from signed receipts, policy ledger, mTLS &amp; GhostLane logs, per-row Chrome Reporting signals, every DePIN ledger status row and SSH-signed TLS crypto proofs. All ${fmtInt(d.metrics.events_total)} events are real (${fmtInt(d.metrics.synthetic_events || 0)} synthetic); there is no scale-test padding.</div></div>
+              <div class="kv"><div class="k">2 · Deterministic access logic</div><div class="v">Access Check compares device scopes against gateway route dependencies, and flags legacy logs that predate policy v2 — no model guessing involved. Only real recorded logs are evaluated for historical-log conflicts.</div></div>
+              <div class="kv"><div class="k">3 · Gemini explanation layer</div><div class="v">On the hosted site, Gemini runs in the browser via <strong>Firebase AI Logic</strong> with <strong>App Check</strong> (reCAPTCHA Enterprise, one-time tokens) — no Gemini API key ships in the client. The local Node server adds a provider-agnostic AI federation when self-hosted. Both receive the structured evidence + strict system prompt (evidence only, label inferences, never claim MDM/TPM/mainnet); the deterministic local analyst takes over offline or when live AI is unavailable.</div></div>
             </div>
           </div>
         </div>
@@ -2493,7 +2655,8 @@
     const content =
       state.tab === "timeline" ? timelineHtml() :
       state.tab === "access" ? accessHtml() :
-      state.tab === "web3" ? web3Html() : evidenceHtml();
+      state.tab === "web3" ? web3Html() :
+      state.tab === "endpoint" ? endpointHtml() : evidenceHtml();
     $("#view").innerHTML = heroHtml() + statsHtml() + content;
     scrollChatToBottom();
   }
@@ -2646,6 +2809,7 @@
     initMonetization();
     initGovernance();
     initSupabase();
+    initEndpoint();
     render();
   }
 

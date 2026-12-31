@@ -17,7 +17,7 @@ Managed Google Play.
 | Debug/sideload APK | `private-app/twa/app/build/outputs/apk/release/app-release.apk` |
 | Saved build artifacts | `~/.pakeeza/private-app/artifacts/pakeeza-trust-copilot-1.0.0-release.{aab,apk}` + `SHA256SUMS.txt` (pre-root-migration 1.0.0 builds; rebuild if you need the TWA to start directly at `/`) |
 | Upload key SHA-256 | `F9:76:E6:9D:84:82:BE:66:E3:B2:99:BE:DA:DD:53:3E:72:0A:53:C7:5C:15:84:57:50:DA:B6:5F:F7:F5:D3:36` |
-| Hosted status (26 Dec 2026) | Redeployed to Firebase Hosting `the-lord-sea` at root `/`: scaled PWA (scope filters, search, 50/page pagination), `/data/trust-events.json` 10,000-event pack (20 real + 9,980 synthetic, 9,994,839 bytes), `/data/evidence-chain.json`; legacy `/prototype/*` 301-redirects to `/`; `/.well-known/assetlinks.json` and `/ads.txt` preserved |
+| Hosted status (31 Dec 2026) | Firebase Hosting `the-lord-sea` at root `/`: PWA with scope filters, search, 50/page pagination, **Web3 & ZK** and **Endpoint & Ops** tabs, `/data/trust-events.json` real-only 36-event pack (36 real + 0 synthetic), `/data/evidence-chain.json`, `/data/infra-supervisor-report.json`, `/data/governance/endpoint-telemetry-5CD227324Z.json`, `/data/governance/cryptohome-tpm-5CD227324Z.txt`; legacy `/prototype/*` 301-redirects to `/`; `/.well-known/assetlinks.json` and `/ads.txt` preserved |
 | Build status (25 Dec 2026) | `bundleRelease assembleRelease` succeeded; AAB (`412K`) `jar verified`; APK (`439K`) verifies with `apksigner` (v1 + v2); both signed by the upload key above |
 
 ## What gets deployed
@@ -25,9 +25,11 @@ Managed Google Play.
 `python3 tools/build_hosting.py` assembles the git-ignored `private-app/hosting/`
 bundle from tracked sources:
 
-- `app/` → `/` (PWA shell, manifest, service worker, icons; scaled UI with scope chips + pagination)
-- `data/trust-events.json` → `/data/trust-events.json` (10,000 events = 20 real evidence + 9,980 labelled synthetic scale-test)
-- `data/evidence-chain.json` → `/data/evidence-chain.json` (derived SHA-256 chain over the 20 real events)
+- `app/` → `/` (PWA shell, manifest, service worker, icons; timeline with filters + pagination, Web3 & ZK, Endpoint & Ops)
+- `data/trust-events.json` → `/data/trust-events.json` (real-only pack: 36 real evidence events, 0 synthetic)
+- `data/evidence-chain.json` → `/data/evidence-chain.json` (derived SHA-256 chain over the 36 real events)
+- `data/infra-supervisor-report.json` → `/data/infra-supervisor-report.json` (offline supervisor report; skipped live checks stay skipped)
+- `data/governance/endpoint-telemetry-5CD227324Z.json` and `data/governance/cryptohome-tpm-5CD227324Z.txt` → `/data/governance/*` (managed host endpoint + TPM context only, not a Pakeeza trust anchor)
 - `private-app/assetlinks.json` → `/.well-known/assetlinks.json` (Digital Asset Links for TWA)
 - `private-app/ads.txt` → `/ads.txt` (preserves the existing AdSense/ads.txt content on the site)
 - `firebase.json` 301-redirects the legacy `/prototype` and `/prototype/**` paths to `/`
@@ -135,23 +137,28 @@ access; they cannot be performed from the shell.
 
 ### Managed Google Play prerequisites and current gaps
 
-- The stored Admin sync (17 Dec 2026) showed **0 managed ChromeOS devices and 0 managed
-  Chrome browsers**; mobile device count was not verified because the Admin API token
-  lacked scope. The current Chromebook `5CD227324Z` is unmanaged.
+- The earlier stored Admin sync (17 Dec 2026) showed **0 managed ChromeOS devices and
+  0 managed Chrome browsers**; mobile device count was not verified because the Admin
+  API token lacked scope. Newer host telemetry shows ChromeOS host `5CD227324Z` is
+  genuinely managed by `info@fancythreadshouse.com`; the separate Linux Google Chrome
+  inside Crostini is the unmanaged layer. Live Admin console/Chrome Policy API queries
+  from this environment currently return `403 ACCESS_TOKEN_SCOPE_INSUFFICIENT`, so live
+  management authority is not claimed.
 - A Play private app assigned from Admin console only reaches **managed** Android or
   ChromeOS devices (ChromeOS devices need Play Store/Android apps support and the app
-  allowlisted/assigned). For an unmanaged Chromebook or phone, test with:
+  allowlisted/assigned). For a device not yet assigned in the org, test with:
   `adb install -r private-app/twa/app/build/outputs/apk/release/app-release.apk`
-  (or install the Play private app after enrolling/adding the device to the org).
+  (or install the Play private app after assigning the device to the org).
 - The Play Console organization account and Managed Google Play association were not
   accessible from this workspace; verify them before creating the app.
 
 ## 4. Verification checklist
 
 - [x] `assetlinks.json` served as `application/json` from `/.well-known/assetlinks.json` (upload key fingerprint live)
-- [x] `/` loads the Pakeeza Trust Copilot UI at root (scaled 10,000-event timeline, scope chips, 50/page pagination); service worker v3 registers at `/sw.js`
-- [x] `/data/trust-events.json` returns the 10,000-event pack (20 real evidence + 9,980 synthetic scale-test) and is tagged honestly
+- [x] `/` loads the Pakeeza Trust Copilot UI at root (real-only 36-event timeline, scope chips, 50/page pagination, Web3 & ZK and Endpoint & Ops tabs); service worker `pakeeza-trust-copilot-v11` registers at `/sw.js`
+- [x] `/data/trust-events.json` returns the real-only 36-event pack (36 real evidence + 0 synthetic) and is tagged honestly
 - [x] `/data/evidence-chain.json` returns the derived real-evidence chain; `node tools/verify.mjs` passes
+- [x] `/data/infra-supervisor-report.json` and `/data/governance/endpoint-telemetry-5CD227324Z.json` + `cryptohome-tpm-5CD227324Z.txt` are served as context-only ops data
 - [x] `/ads.txt` still returns the existing 1190-byte ads.txt
 - [x] `app-release.aab` exists and is signed (`jarsigner -verify` → `jar verified`); `app-release.apk` verifies with `apksigner` (v1 + v2)
 - [ ] Upload `app-release.aab` to Play Console (organization account) and accept Play App Signing

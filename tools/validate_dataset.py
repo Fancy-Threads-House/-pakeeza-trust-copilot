@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Validate the Pakeeza Trust Copilot evidence pack after build.
 
-Checks schema shape, unique IDs, honesty tags for real vs synthetic events,
-metric consistency and absence of obviously private key material.
+Checks schema shape, unique IDs, real-only honesty tags (synthetic events are
+forbidden), metric consistency and absence of obviously private key material.
 Run in CI (.github/workflows/ci.yml) and before deploying hosting.
 
 Usage:
@@ -54,7 +54,7 @@ def main() -> None:
     real_events = []
     synthetic_events = []
     for i, e in enumerate(events):
-        for key in ("id", "ts", "source", "type", "actor", "action", "decision", "summary", "evidence", "trust_anchor"):
+        for key in ("id", "ts", "source", "type", "actor", "action", "decision", "summary", "evidence", "trust_anchor", "evidence_class", "synthetic"):
             if key not in e:
                 fail(f"event[{i}] missing key {key!r}")
         if e["id"] in ids:
@@ -64,29 +64,19 @@ def main() -> None:
             fail(f"event {e['id']} has invalid decision {e['decision']!r}")
         if not isinstance(e["evidence"], dict):
             fail(f"event {e['id']} evidence must be an object")
-        if e.get("synthetic") is True:
-            if e.get("evidence_class") != "synthetic_scale_test":
-                fail(f"synthetic event {e['id']} must set evidence_class='synthetic_scale_test'")
-            if e.get("trust_anchor") is not False:
-                fail(f"synthetic event {e['id']} must set trust_anchor=false")
-            if e["evidence"].get("synthetic") is not True:
-                fail(f"synthetic event {e['id']} must set evidence.synthetic=true")
-            if not e["evidence"].get("note"):
-                fail(f"synthetic event {e['id']} must carry an honesty note")
-            if e.get("type") != "mtls_handshake":
-                fail(f"synthetic event {e['id']} has unexpected type {e.get('type')!r}")
+        if e.get("synthetic") is not False:
             synthetic_events.append(e)
-        else:
-            if e.get("evidence_class") != "real_evidence":
-                fail(f"real event {e['id']} must set evidence_class='real_evidence'")
-            if e.get("synthetic") is not False:
-                fail(f"real event {e['id']} must set synthetic=false")
-            real_events.append(e)
+            fail(f"event {e['id']} is synthetic ({e.get('evidence_class')!r}); this pack must contain only real evidence")
+        if e.get("evidence_class") != "real_evidence":
+            fail(f"real event {e['id']} must set evidence_class='real_evidence'")
+        if e["type"] in ("network_signal", "depin_node_status") and e.get("trust_anchor") is not False:
+            fail(f"context event {e['id']} must keep trust_anchor=false")
+        if e.get("role") == "unmanaged-chromeos-device":
+            fail(f"event {e['id']} uses stale role unmanaged-chromeos-device; the ChromeOS host is managed")
+        real_events.append(e)
 
     if not real_events:
         fail("no real evidence events found")
-    if not synthetic_events and data["metrics"].get("synthetic_events", 0) > 0:
-        fail("metrics claim synthetic events but none found")
 
     decisions_all = Counter(e["decision"] for e in events)
     decisions_real = Counter(e["decision"] for e in real_events)
@@ -119,15 +109,20 @@ def main() -> None:
         fail("policy ledger chain is not verified in dataset")
     if data["metrics"].get("real_trust_anchors", 0) < 1:
         fail("expected at least one real trust anchor event")
-
-    # Synthetic IDs must never collide with real IDs (unique check already ran)
-    # and synthetic timestamps must stay older than the newest real evidence so
-    # real evidence stays at the top of the timeline.
-    if synthetic_events and real_events:
-        newest_real = max(e["ts"] for e in real_events)
-        newest_syn = max(e["ts"] for e in synthetic_events)
-        if newest_syn >= newest_real:
-            fail(f"newest synthetic event ({newest_syn}) must be older than newest real event ({newest_real})")
+    if data["metrics"].get("synthetic_events", 0) != 0 or synthetic_events:
+        fail("dataset must contain zero synthetic events")
+    if data["metrics"].get("events_total") != len(real_events):
+        fail("events_total must equal real_events (all events are real)")
+    if not str(data.get("provenance", {}).get("note", "")).lower().count("no synthetic"):
+        fail("provenance note must state that no synthetic events are included")
+    ctx = data.get("context", {})
+    for key in ("chromeos_endpoint", "chromeos_cryptohome_tpm"):
+        block = ctx.get(key)
+        if block is not None and block.get("used_as_trust_anchor") is not False:
+            fail(f"context.{key}.used_as_trust_anchor must be false")
+    ep = ctx.get("chromeos_endpoint")
+    if isinstance(ep, dict) and ep.get("available") and not ep.get("enrollmentDomain"):
+        fail("context.chromeos_endpoint must record the enrollmentDomain when endpoint telemetry is available")
 
     print("validate_dataset: OK")
     print(

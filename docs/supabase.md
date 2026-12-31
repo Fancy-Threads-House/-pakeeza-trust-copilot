@@ -4,7 +4,7 @@ Pakeeza Trust Copilot keeps a **public, read-only Postgres mirror** of its
 verified evidence pack and read-only status snapshots, defined as SQL migrations
 that apply cleanly to Supabase (or any PostgreSQL 15+ database).
 
-> **Current status (2026-12-28): schema-ready and locally Postgres-validated;
+> **Current status (2026-12-30): schema-ready and locally Postgres-validated;
 > no hosted Supabase project is linked.** The migration and generated seed SQL
 > were executed against **PGlite 0.6.4 (PostgreSQL 19 WASM)** locally — 12/12
 > checks — because this environment has no `SUPABASE_URL` / keys, no Supabase
@@ -34,7 +34,7 @@ The migration copy is not in `hosting/` (the browser only needs
 
 | Table | Rows | Source |
 |---|---:|---|
-| `evidence_events` | 10,000 | `data/trust-events.json` (20 real + 9,980 synthetic; `synthetic`, `evidence_class`, `trust_anchor`, `predates_policy_bundle_v2`) |
+| `evidence_events` | 36 | `data/trust-events.json` (36 real, 0 synthetic; `synthetic`, `evidence_class`, `trust_anchor`, `predates_policy_bundle_v2`) |
 | `policy_ledger` | 2 | `dataset.ledger` (SHA-256 hash chain entries) |
 | `devices` | 4 | `dataset.devices` (scopes, registry flag, certificate) |
 | `access_matrix` | 5 | `dataset.access_matrix` (route → required scope/action) |
@@ -44,16 +44,17 @@ The migration copy is not in `hosting/` (the browser only needs
 | `org_projects` | 8 | `data/governance/info-org-status.json` projects (no IAM emails) |
 | `org_policies` | 8 | `info-org` org policy constraints/state (no IAM emails) |
 | `platform_snapshots` | 5 | combined snapshots: evidence chain, Web3/ZK summary, Adagio summary, redacted info-org summary, platform analysis |
-| **Total** | **10,074** | |
+| **Total** | **110** | |
 
 Views (all `security_invoker = true`):
 
-- `real_evidence_events` — 20 rows (`synthetic = false`).
-- `synthetic_scale_events` — 9,980 rows (`synthetic = true`, never proof).
+- `real_evidence_events` — 36 rows (`synthetic = false`).
+- `synthetic_scale_events` — 0 rows (legacy view kept for schema compatibility;
+  if a defensive synthetic row ever existed it would never be proof).
 - `platform_counts` — single row of 29 aggregate counters used by UI/sync
   verification (`evidence_events_total`, `real_events`, `synthetic_events`,
-  `real_verified=16`, `real_denied=1`, `real_warning=3`,
-  `synthetic_verified=6178`, `synthetic_denied=3802`, `real_trust_anchors=7`,
+  `real_verified=22`, `real_denied=1`, `real_warning=13`,
+  `synthetic_verified=0`, `synthetic_denied=0`, `real_trust_anchors=13`,
   `synthetic_trust_anchors=0`, `real_mtls_logs=10`,
   `legacy_mtls_predating_policy_v2=8`, `devices_total=4`, `routes_total=5`,
   `access_simulations_total=20`, `access_allowed=10`, `access_denied=10`,
@@ -93,8 +94,9 @@ Local PGlite verification (`data/supabase/local-pg-validation.json`, 12/12):
 
 - migration applies twice idempotently (10 tables, 3 views, RLS on all 10,
   10 SELECT-only policies);
-- seed SQL (generated, 9.1 MB) applies twice idempotently with exact counts;
-- views return 20 / 9,980 and `platform_counts` matches computed analysis;
+- seed SQL (generated, 116 KB) applies twice idempotently with exact counts
+  (110 rows);
+- views return 36 / 0 and `platform_counts` matches computed analysis;
 - `anon` SELECT works; INSERT/UPDATE/DELETE denied (`permission denied for table
   evidence_events`);
 - `authenticated` SELECT works; INSERT/DELETE denied;
@@ -111,7 +113,7 @@ node tools/supabase_sync.mjs --write            # regenerate data/supabase/supab
 node tools/supabase_sync.mjs --check            # 34 offline CI checks
 node tools/supabase_sync.mjs --check --json     # machine-readable checks
 
-# Deterministic seed SQL (not committed; ~9 MB)
+# Deterministic seed SQL (not committed; ~116 KB)
 node tools/supabase_sync.mjs --export-sql supabase/seed.sql
 # or: npm run supabase:seed
 
@@ -121,7 +123,7 @@ SUPABASE_ANON_KEY=... \
 node tools/supabase_sync.mjs --live --write
 # or: npm run supabase:status  (env only; keys never printed/stored)
 
-# Push the 10,074 rows (needs server-side service role key) then probe counts
+# Push the 110 rows (needs server-side service role key) then probe counts
 SUPABASE_URL=https://<ref>.supabase.co \
 SUPABASE_ANON_KEY=... \
 SUPABASE_SERVICE_ROLE_KEY=... \
@@ -167,7 +169,7 @@ PGLITE_MODULE=/tmp/pglite/node_modules/@electric-sql/pglite/dist/index.js \
 
    ```sql
    -- as anon / authenticated: reads succeed, writes must fail
-   select count(*) from public.real_evidence_events;   -- 20
+   select count(*) from public.real_evidence_events;   -- 36
    select * from public.platform_counts;               -- 1 row of counters
    insert into public.evidence_events (id, ts, source, type, actor, action, decision, summary)
      values ('x', now(), 'x', 'x', 'x', 'x', 'verified', 'x'); -- must fail
@@ -214,17 +216,19 @@ PGLITE_MODULE=/tmp/pglite/node_modules/@electric-sql/pglite/dist/index.js \
    Firestore, status snapshots, or the browser bundle. There is no Supabase
    client in the PWA and no client write path.
 4. **Records analysis scope** is derived only from tracked local evidence:
-   20 real events (10 mTLS logs, 8 pre-v2, 1 legacy scope conflict, 3 context
-   warnings, 1 denied handshake, 7 trust anchors) plus 9,980 synthetic
-   load-test events, Web3 Sepolia testnet artifacts, Adagio read-only org
-   metadata, and the read-only Google Cloud `info-org` snapshot. It is not an
-   independent audit and makes no MDM/TPM/HSM/KMS/mainnet/revenue claims.
+   36 real events (10 mTLS logs, 8 pre-v2, 1 legacy scope conflict, 6 DePIN
+   status warnings, 6 Chrome Reporting warnings, 1 denied handshake, 13 trust
+   anchors — including 6 verified SSH-signed TLS proofs and 1 signature-mismatch
+   warning), 0 synthetic events, Web3 Sepolia testnet artifacts, Adagio
+   read-only org metadata, and the read-only Google Cloud `info-org` snapshot.
+   It is not an independent audit and makes no MDM/TPM/HSM/KMS/mainnet/revenue
+   claims.
 5. **Push path is untested against a live Supabase project** (cannot be, without
    credentials). It uses PostgREST upsert (`Prefer:
    resolution=merge-duplicates`) in batches and a read-only count probe; if the
    hosted project's PostgREST schema cache or RLS differs, the probe returns an
    error (keys redacted) and `live.ok=false` rather than claiming success.
 6. **Seed SQL is generated on demand** and not committed (avoids duplicating
-   the 9.6 MB dataset). `data/supabase/local-pg-validation.json` records the
+   the tracked dataset). `data/supabase/local-pg-validation.json` records the
    generated seed SHA-256 at validation time; regenerate the SQL after a
    dataset/status rebuild.

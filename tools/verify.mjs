@@ -11,7 +11,7 @@
  *   - SHA-256 hash-chained policy ledger (recomputed entry hashes + prev_hash links)
  *   - policy bundle metadata binding to the ledger anchor
  *   - derived real-evidence chain (data/evidence-chain.json) from the ledger tip
- *   - explicit synthetic load-test labelling; synthetic events excluded from chain
+ *   - real-only pack enforcement (zero synthetic events)
  */
 import { verifyPack, DATASET_PATH, CHAIN_PATH } from "./evidence_chain.mjs";
 
@@ -31,7 +31,7 @@ try {
   } else {
     console.log(`Pakeeza evidence verifier — ${report.ok ? "VERIFIED ✓" : "FAILED ✕"}`);
     if (report.summary) {
-      console.log(`  dataset: ${report.summary.total_events} events = ${report.summary.real_events} real + ${report.summary.synthetic_events} synthetic (excluded from chain)`);
+      console.log(`  dataset: ${report.summary.total_events} events = ${report.summary.real_events} real + ${report.summary.synthetic_events} synthetic (real-only pack)`);
       console.log(`  ledger: ${report.summary.ledger_entries} entries · tip ${String(report.summary.ledger_tip).slice(0, 16)}…`);
       console.log(`  policy: v${report.summary.policy_sequence} · hash ${String(report.summary.policy_hash).slice(0, 16)}…`);
       console.log(`  evidence chain: ${report.summary.real_events} real events · tip ${String(report.summary.chain_tip || "—").slice(0, 16)}…`);

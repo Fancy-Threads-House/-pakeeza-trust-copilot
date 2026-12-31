@@ -4,14 +4,14 @@
  *
  * Serves:
  *   /                       the app (app/index.html, app.js, styles.css, sw.js, manifest, icons)
- *   /data/trust-events.json the 10,000-event evidence pack
+ *   /data/trust-events.json the real-only 36-event evidence pack
  *   /api/explain            POST {question, context} -> federated AI answer (Gemini -> OpenAI-compatible -> offline analyst)
  *   /api/verify             GET -> offline evidence-chain + policy-ledger verification report
  *   /api/web3/verify        GET -> Web3/ZK artifact verification (offline; ?live=1 adds read-only Sepolia RPC)
  *   /data/monetization/*    Adagio org 1959 / bidding-partner sync status (read-only metadata, no secrets)
  *   /data/governance/*      Google Cloud organization info-org administrator-authority snapshot (read-only)
  *   /data/supabase/*        Supabase/Postgres mirror schema + platform records analysis status (no secrets)
- *   /api/health             GET -> live federation/fallback + Web3/ZK + Adagio + info-org + Supabase status (no secrets)
+ *   /api/health             GET -> live federation/fallback + Web3/ZK + Adagio + info-org + Supabase + endpoint/ops status (no secrets)
  *
  * Run:
  *   GEMINI_API_KEY=... node server.mjs
@@ -79,6 +79,9 @@ const ROUTES = new Map([
   ["/data/monetization/adagio-partners.json", path.join(__dirname, "data", "monetization", "adagio-partners.json")],
   ["/data/governance/info-org-status.json", path.join(__dirname, "data", "governance", "info-org-status.json")],
   ["/data/governance/info-org.json", path.join(__dirname, "data", "governance", "info-org.json")],
+  ["/data/governance/endpoint-telemetry-5CD227324Z.json", path.join(__dirname, "data", "governance", "endpoint-telemetry-5CD227324Z.json")],
+  ["/data/governance/cryptohome-tpm-5CD227324Z.txt", path.join(__dirname, "data", "governance", "cryptohome-tpm-5CD227324Z.txt")],
+  ["/data/infra-supervisor-report.json", path.join(__dirname, "data", "infra-supervisor-report.json")],
   ["/data/supabase/supabase-status.json", path.join(__dirname, "data", "supabase", "supabase-status.json")],
   ["/.well-known/assetlinks.json", path.join(__dirname, "private-app", "assetlinks.json")],
   ["/ads.txt", path.join(__dirname, "private-app", "ads.txt")],
@@ -217,6 +220,33 @@ function getSupabaseHealth() {
   return supabaseHealthPromise;
 }
 
+let endpointHealthPromise = null;
+function getEndpointHealth() {
+  if (!endpointHealthPromise) {
+    endpointHealthPromise = Promise.all([
+      readFile(path.join(__dirname, "data", "governance", "endpoint-telemetry-5CD227324Z.json"), "utf8")
+        .then((raw) => JSON.parse(raw)).catch(() => ({})),
+      readFile(path.join(__dirname, "data", "governance", "cryptohome-tpm-5CD227324Z.txt"), "utf8").catch(() => ""),
+      readFile(path.join(__dirname, "data", "infra-supervisor-report.json"), "utf8")
+        .then((raw) => JSON.parse(raw)).catch(() => ({})),
+    ]).then(([ep, tpm, sup]) => ({
+      enrollment_domain: ep.deviceEnrollmentDomain || null,
+      host_managed: ep.deviceEnrollmentDomain === "info@fancythreadshouse.com",
+      serial: ep.serialNumber || null,
+      os: ep.os || null,
+      os_version: ep.osVersion || null,
+      browser_version: ep.browserVersion || null,
+      tpm_ready: /^\s*TpmIsReady:\s*true\s*$/m.test(tpm),
+      context_only: true,
+      used_as_trust_anchor: false,
+      supervisor_ok: sup.ok === true,
+      supervisor_checked_at: sup.checked_at || null,
+      note: "ChromeOS host telemetry is context only; the Linux Chrome inside Crostini is the unmanaged layer. Neither is a Pakeeza authorization trust anchor.",
+    })).catch((err) => ({ error: String(err?.message || err) }));
+  }
+  return endpointHealthPromise;
+}
+
 function sendJson(res, status, obj) {
   const body = JSON.stringify(obj);
   res.writeHead(status, {
@@ -259,6 +289,7 @@ const server = http.createServer(async (req, res) => {
       const monetization = await getMonetizationHealth();
       const organization = await getOrganizationHealth();
       const supabase = await getSupabaseHealth();
+      const endpoint = await getEndpointHealth();
       return sendJson(res, 200, {
         ok: true,
         mode: status.live ? "federation" : "local-fallback",
@@ -268,6 +299,7 @@ const server = http.createServer(async (req, res) => {
         monetization,
         organization,
         supabase,
+        endpoint,
       });
     }
 

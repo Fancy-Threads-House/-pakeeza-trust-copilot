@@ -12,10 +12,10 @@ assignees: ""
 
 ## Evidence / honesty notes
 
-<!-- Does this touch real evidence, synthetic scale-test events, or AI prompts? Remember: synthetic events are load-test data only, never proof. -->
+<!-- Does this touch real evidence, the real-only counts, or AI prompts? Remember: never fabricate/pad events; synthetic rows are load-test data only, never proof. -->
 
 ## Acceptance checks
 
 - [ ] `python3 tools/validate_dataset.py` passes
 - [ ] `node --check app/app.js` passes
-- [ ] UI still keeps 20 real events separate from 9,980 synthetic scale-test events (if UI changed)
+- [ ] UI still reflects the real-only pack (36 real events, 0 synthetic; 22 verified / 1 denied / 13 warnings; 13 trust anchors) if UI changed

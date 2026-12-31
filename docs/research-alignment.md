@@ -22,9 +22,9 @@ dependencies, endorsements, or claims that Pakeeza implements them.**
 
 | Pakeeza surface | What is implemented today | Honest boundary |
 |---|---|---|
-| Evidence pack | 20 real recorded events + 9,980 clearly tagged synthetic load-test events | Synthetic rows are never evidence and never create access conflicts |
+| Evidence pack | 36 real recorded events, 0 synthetic (real-only frozen snapshot) | No synthetic padding; evidence classes stay distinct |
 | Cryptographic trust | Ed25519 policy bundle v2, 2 ledger entries, gateway receipt, per-action signature fields, recorded mTLS logs | Recorded logs are labelled `trust_anchor: false`; no MDM, TPM/HSM custody, or mainnet anchor |
-| Evidence chain | Derived SHA-256 chain over the 20 real events (`data/evidence-chain.json`), local verifier CLI, `/api/verify`, MCP tool, UI panel | Local tamper-evidence, **not** a blockchain, consensus system, or succinct proof |
+| Evidence chain | Derived SHA-256 chain over the 36 real events (`data/evidence-chain.json`), local verifier CLI, `/api/verify`, MCP tool, UI panel | Local tamper-evidence, **not** a blockchain, consensus system, or succinct proof |
 | Access Check | Deterministic device → route simulation from policy scopes + route map, with the 21 Dec log flagged as predating policy v2 | It simulates a decision and reports historical conflict; it does not enforce a live gateway |
 | AI layer | Gemini → OpenAI-compatible → deterministic offline federation; strict grounded system prompt; MCP evidence server | AI is an explainer only; it never issues the deterministic access verdict |
 
@@ -45,7 +45,7 @@ dependencies, endorsements, or claims that Pakeeza implements them.**
 ### ESAA-Conversational: An Event-Sourced Memory Layer for Continuity, Handoff, and Curation Across Heterogeneous LLM Coding Agents
 - **Date / link:** 22 Jun 2026 · <http://arxiv.org/abs/2606.23752>
 - **Source summary:** normalizes agent logs into a shared append-only event log and deterministically projects read models for context.
-- **Pakeeza mapping:** the evidence chain links the 20 real events oldest-first into a deterministic dataset projection that the offline verifier can recompute.
+- **Pakeeza mapping:** the evidence chain links the 36 real events oldest-first into a deterministic dataset projection that the offline verifier can recompute.
 - **Boundary:** Pakeeza's chain is single-repo SHA-256 tamper-evidence, not a shared event-sourced memory system.
 
 ### Cryptographic certificates of validity for trustworthy AI
@@ -77,7 +77,7 @@ dependencies, endorsements, or claims that Pakeeza implements them.**
 ### Grounded Scaling: Why Agentic AI Needs Deterministic Environments
 - **Date / link:** 21 Jun 2026 · <http://arxiv.org/abs/2606.22495>
 - **Source summary:** argues environmental determinism is a binding constraint for agent scaling and sketches a verifier service, determinism maturity model and determinism telemetry.
-- **Pakeeza mapping:** the deterministic simulator, deterministic synthetic replay generator and offline verifier form a small verifiable substrate around the evidence pack.
+- **Pakeeza mapping:** the deterministic simulator and offline verifier form a small verifiable substrate around the real-only evidence pack.
 - **Boundary:** Pakeeza is a read-only evidence copilot, not a deterministic environment for autonomous agents and not a maturity benchmark.
 
 ### The Gate Is Only as Honest as Its Contracts: ContractGuard for the Contract Layer of Risk-Aware Causal Gating
@@ -111,13 +111,13 @@ dependencies, endorsements, or claims that Pakeeza implements them.**
 ### PARSE: Provenance-Aware Retrieval Sanitization for Professional Domain LLM Agents
 - **Date / link:** 16 Jun 2026 · <http://arxiv.org/abs/2606.17467>
 - **Source summary:** classifies injection likelihood in retrieved documents, sanitizes them while preserving facts and checks consistency.
-- **Pakeeza mapping:** evidence is treated as structured data with explicit trust classes (verified, recorded, context, synthetic), and the app does not let evidence text trigger actions.
+- **Pakeeza mapping:** evidence is treated as structured data with explicit trust classes (verified, recorded, context, defensive synthetic handling), and the app does not let evidence text trigger actions.
 - **Boundary:** no retrieval-sanitization pipeline or prompt-injection classifier is implemented; hosted static hosting has no live LLM endpoint.
 
 ### Poisoned Playbooks: Demystifying Knowledge Poisoning Effects on AI Security Agents
 - **Date / link:** 23 Jun 2026 · <http://arxiv.org/abs/2606.24402>
 - **Source summary:** shows that crafted write-ups in public knowledge sources can steer RAG security agents, and that verification prompting and multi-source retrieval help but do not fully protect sparse-evidence cases.
-- **Pakeeza mapping:** motivates keeping a clear verification boundary: only the signed/anchor events are called verified; logs/context/synthetic rows are labelled so a plausible narrative cannot be promoted to proof.
+- **Pakeeza mapping:** motivates keeping a clear verification boundary: only the signed/anchor events are called verified; logs and context rows are labelled so a plausible narrative cannot be promoted to proof.
 - **Boundary:** this is a study of AI security agents, not a claim that Pakeeza resists knowledge poisoning in general.
 
 ### Governance Decay: How Context Compaction Silently Erases Safety Constraints in Long-Horizon LLM Agents
@@ -135,7 +135,7 @@ dependencies, endorsements, or claims that Pakeeza implements them.**
 - **Source summary (from the abstract):** examines decentralized identity (DID) protocols, particularly Hyperledger Indy and Aries, for verifiable avatar identity; explores ERC-1155 asset tokenization and associated vulnerabilities; and addresses WebGL/Unity SDK cross-site scripting (XSS) gaps while calling for standardized identity protocols and consistent security practices.
 - **Pakeeza mapping:**
   - **Verifiable identity:** Pakeeza anchors device identity in mTLS client-certificate fingerprints and an Ed25519-signed policy bundle v2. It does **not** implement DID, DIDComm, Hyperledger Indy/Aries, avatars or user wallets.
-  - **Anchored records:** Pakeeza's `data/evidence-chain.json` is a local SHA-256 tamper-evidence chain over 20 real events, rooted in the signed policy hash and policy-ledger tip. It is **not** a distributed ledger, consensus network or tokenization platform; Hyperledger Indy in this paper is an independent design reference only.
+  - **Anchored records:** Pakeeza's `data/evidence-chain.json` is a local SHA-256 tamper-evidence chain over 36 real events, rooted in the signed policy hash and policy-ledger tip. It is **not** a distributed ledger, consensus network or tokenization platform; Hyperledger Indy in this paper is an independent design reference only.
   - **Security surface:** Pakeeza's static PWA escapes rendered HTML and serves `nosniff`, frame-deny, referrer and permissions security headers. It has no WebGL or Unity SDK surface, so this paper's XSS findings do not map to tested Pakeeza code.
   - **Asset tokenization:** not applicable — Pakeeza holds no assets, wallets or ERC-1155 contracts.
 - **Boundary:** this is an applied metaverse identity/tokenization security paper, not an agentic-AI or access-policy verification paper. It does not validate Pakeeza's evidence chain as a blockchain or mainnet anchor.

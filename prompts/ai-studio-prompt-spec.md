@@ -8,11 +8,10 @@ Paste this entire prompt into **Google AI Studio → Build** after importing you
 Build a polished full-stack web app called **Pakeeza Trust Copilot**: a Gemini-powered
 explainer for cryptographically authorized device actions. It must be a finished,
 judge-ready demo — not a landing page. Use the embedded real evidence dataset
-(`trust-events.json`) as the only data source; it contains **20 real evidence events**
-plus `scale_test` metadata used to generate **9,980 clearly-labelled synthetic
-scale-test events** client-side so the timeline operates at **10,000 events**.
-No login, no database, no external images, no external API keys other than the
-Gemini API key that AI Studio injects server-side.
+(`trust-events.json`) as the only data source; it contains **36 real evidence
+events and 0 synthetic events** (real-only pack). No login, no database, no
+external images, no external API keys other than the Gemini API key that AI
+Studio injects server-side.
 
 ## 1. Problem & pitch (show this in the UI hero)
 Pakeeza authorizes device actions with mTLS certificates, signed device-policy
@@ -24,9 +23,10 @@ proof, recorded logs and context telemetry.
 
 Hero headline: **"Ask your audit trail what happened — and why."**
 Subhead: explains it turns signed receipts, a hash-chained policy ledger, mTLS
-handshake logs and GhostLane broadcasts into plain-language answers grounded in
-the real evidence pack, with an honest line between proof and telemetry.
-Chips: `16 verified real events`, `10,000 events · 9,980 synthetic load-test`,
+handshake logs, GhostLane broadcasts, SSH-signed TLS proofs and Chrome
+Reporting signals into plain-language answers grounded in a real-only evidence
+pack, with an honest line between cryptographic verification and telemetry.
+Chips: `22 verified real events`, `36 real events · 0 synthetic`,
 `Ed25519 + mTLS`, `Built with Gemini`.
 
 ## 2. Visual design
@@ -38,89 +38,58 @@ Chips: `16 verified real events`, `10,000 events · 9,980 synthetic load-test`,
   `#a78bfa` (policy/ledger).
 - Font: Inter/system sans; monospace for hashes, CNs, keys and block IDs.
 - Layout max-width 1320px. Header: shield logo + "Pakeeza Trust Copilot" +
-  3 pill tabs (**Trust Timeline**, **Access Check**, **Evidence & Limits**) +
-  right-side pills `✓ Policy v2 · chain 2/2`, `the-lord-sea`, and model status
-  pill (`Gemini · server key` or `Local analyst fallback`).
-- Below header on every tab: hero, then a 7-stat strip (Total events 10,000;
-  Real evidence 20 · 16 verified; Real denied 1; Real warnings 3; Synthetic
-  load-test 9,980; Policy seq v2; Devices 4). The strip must be derived from
-  dataset `metrics` + generated scale count, never hard-coded.
+  5 pill tabs (**Trust Timeline**, **Access Check**, **Web3 & ZK**,
+  **Endpoint & Ops**, **Evidence & Limits**) + right-side pills
+  `✓ Policy v2 · chain 2/2`, `the-lord-sea`, and model status pill
+  (`Gemini · server key` or `Local analyst fallback`).
+- Below header on every tab: hero, then a 7-stat strip (Real events 36 · 0
+  synthetic; Verified 22; Denied 1; Warnings 13; Trust anchors 13; Policy seq
+  v2; Devices 4). The strip must be derived from dataset `metrics`, never
+  hard-coded.
 - Responsive: two-column workbench collapses to one column under ~1000px;
   mobile-friendly buttons and readable cards. Avoid horizontal overflow.
 
 ## 3. Data source
 Use the embedded dataset (`pakeeza.trust-copilot.dataset.v1`) verbatim. Its
-`events` array contains **only the 20 real evidence events**; `metrics` holds
-real-only counts (`events_total: 20`, `verified: 16`, `denied: 1`,
-`warnings: 3`, etc.) and `scale_test` holds:
-`{seed, synthetic_count, total_with_scale, source, start_ts, derived_from, sample_events}`.
-Do NOT hard-code totals when they can be derived from the dataset (events
-count, verified/denied/warning counts, devices, policy sequence, ledger
-entries). Key fields:
+`events` array contains **all 36 real evidence events and 0 synthetic events**;
+`metrics` holds real-only counts (`events_total: 36`, `real_events: 36`,
+`verified: 22`, `denied: 1`, `warnings: 13`, `real_trust_anchors: 13`,
+`synthetic_events: 0`, etc.). There is no `scale_test` generator and no
+client-side event generation: every event in the pack is a recorded or
+cryptographically checked local artifact (`synthetic: false`,
+`evidence_class: "real_evidence"`). Do NOT hard-code totals when they can be
+derived from the dataset (events count, verified/denied/warning counts,
+devices, policy sequence, ledger entries). Key fields:
 - `policy`: `{sequence, issued_at, expires_at, policy_hash, key_id, ledger_anchor, revocations, verification}`
 - `ledger`: array of anchor entries (entry_sequence, entry_hash, prev_hash, policy_hash, anchored_at, ...)
 - `devices`: array of `{cn, role, scopes[], policy_known, in_device_registry, revoked, certificate}` (certificate may be null)
 - `access_matrix`: array of `{route, required_scope, required_action}`
 - `events`: array of `{id, ts, source, type, actor, role, action, decision, summary, evidence, trust_anchor, evidence_class, synthetic}`
-- `scale_test`: metadata + 2 `sample_events` showing the exact synthetic event shape
-- `context`, `honesty`, `provenance`, `metrics`, `generated_at`, `project`
+- `context`: includes `chrome_reporting_snapshot` (managed ChromeOS host
+  `5CD227324Z`, enrollment domain `info@fancythreadshouse.com`),
+  `chromeos_endpoint` (host telemetry, `used_as_trust_anchor: false`),
+  `chromeos_cryptohome_tpm` (host TPM readiness, `used_as_trust_anchor: false`),
+  `ghostlane`, and Chrome connector/Browser Management policy metadata.
+- `honesty`, `provenance`, `metrics`, `generated_at`, `project`
 Event types: `gateway_receipt`, `device_status`, `policy_change`, `policy_anchor`,
-`mtls_handshake`, `ghostlane_broadcast`, `depin_node_status`, `network_signal`.
+`mtls_handshake`, `ghostlane_broadcast`, `depin_node_status`, `network_signal`,
+`crypto_proof`.
 Decision values: `verified`, `denied`, `warning`, `info`.
 
-### 3b. Deterministic synthetic scale test (10,000-event timeline)
-At app startup, after loading the embedded dataset, generate
-`scale_test.synthetic_count` (9,980) synthetic load-test events in the browser
-using a seeded PRNG (`mulberry32(scale_test.seed)`) and the REAL `devices` +
-`access_matrix` from the dataset. Combine `events` (20 real) + generated
-(9,980 synthetic) and sort by `ts` descending (real events stay on top because
-their timestamps are newer). This mirrors the Python generator
-`data/scale_events.py` (the hosted reference implementation ships the full
-10,000-event JSON). Keep it fast: build once at load, index by id and a
-lowercased search string, and render only one page of 50 cards.
+### 3b. Real-only evidence pack (36 events, 0 synthetic)
+Do NOT generate synthetic, padded or simulated events in the browser. The
+timeline renders exactly the 36 real events supplied in `events`, sorted by
+`ts` descending. Keep it fast: build once at load, index by id and a lowercased
+search string, and render only one page of 50 cards.
 
-Exact synthetic generation algorithm:
-```
-const rng = mulberry32(scale_test.seed);            // mulberry32 standard
-const allScopes = new Set(devices.flatMap(d => d.scopes));
-const weights = devices.map(d => (d.revoked ? 1 : 5) + d.scopes.length + (d.cn === "penguin-sovereign-01" ? 4 : 0));
-let t = Date.parse(scale_test.start_ts);            // 2026-12-18T23:59:59Z
-for (let i = 1; i <= scale_test.synthetic_count; i++) {
-  const dev = weightedPick(devices, weights, rng);
-  const routeInfo = access_matrix[Math.floor(rng() * access_matrix.length)];
-  const route = routeInfo.route;
-  const [method, ...rest] = route.split(" "); const path = rest.join(" ");
-  // Same deterministic rule as Access Check:
-  // if dev.revoked -> denied; else if required_scope -> dev.scopes.includes(required_scope);
-  // else if required_action && allScopes.has(required_action) -> dev.scopes.includes(required_action);
-  // else -> allowed (signed action header checked at request time).
-  const allowed = evaluateScopeRule(dev, routeInfo, allScopes);
-  const jitter = Math.floor(rng() * 25) - 12;
-  const ts = new Date(t).toISOString().replace(/\.\d{3}Z$/, "Z");
-  events.push({
-    id: `synthetic-mtls-${String(i).padStart(6, "0")}`,
-    ts,
-    source: "Synthetic scale-test replay (not real gateway data)",
-    type: "mtls_handshake",
-    actor: dev.cn, role: dev.role, action: route,
-    decision: allowed ? "verified" : "denied",
-    summary: `[SYNTHETIC LOAD TEST] Simulated mTLS handshake for ${dev.cn} on ${route}: ${allowed ? "verified" : "denied"} by deterministic policy-scope check. Not a recorded gateway event.`,
-    evidence: { event: "synthetic_handshake_simulation", synthetic: true, generator: "data/scale_events.py",
-      seed: scale_test.seed, cn: dev.cn, role: dev.role, method, path, scopes: dev.scopes,
-      required_scope: <gating scope or null>, scope_satisfied: allowed,
-      note: "Generated synthetic event for scale/load testing. Not a recorded gateway log and not cryptographic evidence." },
-    trust_anchor: false, evidence_class: "synthetic_scale_test", synthetic: true,
-  });
-  t -= (45 + jitter) * 1000;
-}
-```
-**Honesty rules for synthetic scale data:**
-- Synthetic events must ALWAYS carry `synthetic: true`, `evidence_class: "synthetic_scale_test"`, `trust_anchor: false`.
-- They are load-test data only: never label them as recorded gateway logs, cryptographic verification, trust anchors, or real evidence.
-- Stats/chips must show real evidence separately (`20 real · 16 verified`) and synthetic count separately (`9,980 synthetic`); total = `events.length` = 10,000.
-- Access Check historical-log conflict detection MUST filter to `!event.synthetic` so synthetic rows never create a conflict.
-- Local fallback answer for a synthetic event must state clearly it is a synthetic load-test event, not real evidence, and that its verdict is a deterministic scope-rule replay.
-- `/api/explain` context for an event must NOT send all 10,000 events: send `focus_event` + at most 40 relevant/recent events in `event_index` plus `event_index_total`, `metrics`, and a note that synthetic events are load-test data only.
+**Honesty rules for the real-only pack:**
+- Every event must carry `synthetic: false`, `evidence_class: "real_evidence"`; `metrics.synthetic_events` must be 0.
+- Keep defensive handling only: if a row ever has `synthetic: true` or `evidence_class: "synthetic_scale_test"`, badge it `synthetic` and never cite it as real evidence. The validator and evidence chain reject synthetic rows.
+- Stats/chips must show `36 real events · 0 synthetic`, `22 verified`, `1 denied`, `13 warnings`, `13 trust anchors`.
+- Access Check historical-log conflict detection MUST filter to real events (`!event.synthetic && event.evidence_class !== "synthetic_scale_test"`) so a defensive synthetic row could never create a conflict.
+- Local fallback answer for any defensive synthetic row must state clearly that it would be load-test data only, not real evidence.
+- `/api/explain` context for an event must NOT send the full event index: send `focus_event` + at most 40 relevant/recent events in `event_index` plus `event_index_total`, `metrics`, and a note that every event in the pack is real evidence.
+- Cite the exact breakdown: 13 trust anchors (verified policy anchor/bundle/receipt/status/GhostLane/crypto-proof rows), 10 recorded mTLS handshake logs (8 predating policy v2, 1 denied, 1 legacy scope conflict), 6 DePIN ledger status rows (context signals, warning), 6 Chrome Reporting rows (context signals, warning), 7 SSH-signed TLS proofs (6 verified, 1 signature mismatch marked warning and `trust_anchor: false`).
 
 ## 4. Tab 1 — Trust Timeline (default)
 Two-column workbench:
@@ -130,25 +99,25 @@ Two-column workbench:
    clickable device chips for every device (`cn` + role) — clicking a chip
    switches to the Access Check tab with that device selected — and policy
    hash/key id in small mono text.
-2. Timeline panel: generated scale events are merged before rendering.
-   - **Scope pills** (top row, derived counts): `All events 10,000`,
-     `Real evidence 20`, `Synthetic scale test 9,980` (default `All events`).
-   - Search input (filters live across all 10,000 events by action, actor,
+2. Timeline panel: renders the real-only event list (no generated events).
+   - **Scope pills** (top row, derived counts): `All events (real-only) 36`,
+     `Real evidence 36` (default `All events`). Keep a defensive `synthetic`
+     filter in code that yields 0 rows; do not render a synthetic scale-test pill.
+   - Search input (filters live across all 36 events by action, actor,
      source, summary, timestamp, id, type label; resets to page 1).
    - Filter pills with counts **within the active scope**: All, Verified,
      Denied, Warnings, Policy (policy_change + policy_anchor), mTLS
      (mtls_handshake), Context signals (network_signal + depin_node_status).
    - Result count line (`N events`) + scrollable event list **paginated at 50
-     per page** with Prev/Next buttons and `1–50 of 10,000 · page 1/200`
-     readout. Only render the current page's 50 cards — do not mount 10,000 DOM
-     nodes.
+     per page** with Prev/Next buttons and `1–36 of 36 · page 1/1`
+     readout. Only render the current page's cards.
    - Each card: colored decision icon/dot (✓ / ✕ / ! / i), action, decision
-     badge, `synthetic` badge (amber) for synthetic scale-test events,
+     badge, optional defensive `synthetic` badge (amber; should never appear),
      `ledger` badge for policy_anchor, `recorded` badge (sky) for real
      mtls_handshake logs (logged handshake only — not an independently verified
      action signature), `context` badge (amber) for other `trust_anchor ===
-     false` telemetry events (`network_signal`, `depin_node_status`), actor in
-     mono, short source name (`Synthetic replay` for synthetic source), compact
+     false` telemetry events (`network_signal`, `depin_node_status` and the
+     unverified `crypto_proof`), actor in mono, short source name, compact
      UTC timestamp, and 2-line summary. Selected card highlighted in emerald.
 
 **Right column (sticky on desktop) — selected event detail panel**
@@ -173,19 +142,29 @@ Two-column workbench:
   - `mtls_handshake` (real): Peer, Log event, Device CN, Role, Request, Recorded
     decision, Scopes in log, Predates policy v2 (yes/no), and
     `Independent action signature: not included in log`.
-  - `mtls_handshake` (synthetic): Evidence class `SYNTHETIC LOAD TEST — not real
-    evidence`, Device CN, Role, Request, Simulated decision, Scopes, Required
-    scope, Scope satisfied, Generator, Seed, `Trust anchor: NO — synthetic
-    load-test data`, plus an amber note box explaining it is generated load-test
-    data, not a recorded handshake, with no signature or ledger proof.
+  - `mtls_handshake` (defensive synthetic only — should not exist in this pack):
+    Evidence class `SYNTHETIC — unexpected in real-only pack`, Device CN, Role,
+    Request, Simulated decision, Scopes, Required scope, Scope satisfied,
+    Generator, Seed, `Trust anchor: NO — synthetic data`, plus an amber note box
+    saying it must not be cited as audit evidence.
   - `ghostlane_broadcast`: Block id, Project, Ghost lane IP, Hardware proof
     verified, Algorithm, Signer label, Public key (short), Signature prefix,
     Broadcast data (JSON), Cloud topics list.
-  - `depin_node_status`: Overall status, Occurrences, Host, Service is_active,
-    TequilAPI reachable, myst CLI available, error if any. Warning styling for
-    DEGRADED.
-  - `network_signal`: Device, User, `Trust anchor: NO — telemetry only`,
-    extensions or navigation events, remote IPs.
+  - `depin_node_status`: Overall status, Ledger status record (`N of 6`), Host,
+    Service is_active, TequilAPI reachable, myst CLI available, error if any.
+    Warning styling for DEGRADED. Each of the 6 ledger rows is its own event
+    (`depin-mysterium-01` … `depin-mysterium-06`).
+  - `network_signal`: Device, User, `Trust anchor: NO — telemetry only`; for a
+    Chrome extension row show Event, Extension name/version/action/source/ID,
+    Browser, Remote IP; for a bad-navigation row show Blocked URL, Reason,
+    Result (WARNED/BYPASSED), Remote IP. Each of the 6 rows is its own event
+    (`chrome-extension-01` … `chrome-extension-03`,
+    `chrome-bad-navigation-01` … `chrome-bad-navigation-03`).
+  - `crypto_proof`: Proof host, Proof user, Project, Key fingerprint, Canonical
+    SHA-256 matches (yes/no), Recorded SHA-256, Recomputed SHA-256, SSH
+    signature verified (yes/no), Signature file, Verify namespace `tls-proof`.
+    Verified rows carry `trust_anchor: true`; `tls-proof-20261217-224116` fails
+    the SSH signature check and is a warning with `trust_anchor: false`.
 - Contextual note boxes (amber/rose/emerald):
   - **Denied mTLS handshake:** rose box explaining `penguin-test-client` was
     denied on `GET /`; this is a recorded log and the exact failure reason is
@@ -288,7 +267,40 @@ verdict ("Why is this request allowed?" / "Why is this request denied?",
 device_match, deterministic_verdict, reasons, legacy_verified_logs,
 legacy_conflict}, policy, devices, access_matrix, honesty, metrics).
 
-## 6. Tab 3 — Evidence & Limits
+## 5.1 Tab 3 — Web3 & ZK (Sepolia testnet only)
+A dedicated tab for the real **Ethereum Sepolia testnet** artifacts under
+`/data/web3/*` (when served): the ZoKrates Groth16 BN128 proof, deployed
+verifier `0xe34f12a2fe169890a040df793abb196b74197d8a` (chainId 11155111), the
+85-record ledger proof bundle / sorted-pair Merkle root and PGL anchors #2/#3.
+The browser recomputes SHA-256/Keccak-256/Merkle root offline and can run
+read-only live Sepolia `eth_call verifyTx` checks. Always label the layer
+**Sepolia testnet only** — mainnet is NOT deployed and NOT claimed; no wallet,
+signing, or hardware custody.
+
+## 5.2 Tab 4 — Endpoint & Ops (managed host context only)
+Read the host telemetry from `context.chromeos_endpoint` and
+`context.chromeos_cryptohome_tpm`; optionally fetch
+`/data/infra-supervisor-report.json` (if absent, show an honest unavailable
+state). Show:
+- **ChromeOS host endpoint** — display name/serial `5CD227324Z`, manufacturer
+  `Google`, model `drawman`, ChromeOS `16868.42.0`, Chrome `158.0.8127.138`,
+  enrollment domain `info@fancythreadshouse.com`, affiliation IDs, disk
+  encryption / screen-lock / Safe Browsing / site-isolation flags,
+  `used_as_trust_anchor: false`.
+- **Cryptohome / TPM readiness** — IsMounted, TpmIsReady, TpmIsEnabled,
+  TpmIsOwned, Pkcs11IsTpmTokenReady, HasResetLockPermissions,
+  crypto.IsTPMTokenReady and recovery status. Host telemetry only; Pakeeza
+  receipts keep `hardware_backed_claim: false` — never claim Pakeeza key custody.
+- **Infrastructure supervisor** — allow/deny/skip each check from the report;
+  skipped live Jira/Firebase rows must render as **SKIP / not checked**, never
+  as PASS. The report is offline repo health, not an independent audit.
+- Amber boundary note on all Endpoint views: the **ChromeOS host is genuinely
+  managed** by `info@fancythreadshouse.com`; the separate **Linux Google Chrome
+  inside Crostini is the unmanaged layer** and does not inherit ChromeOS policy
+  or Chrome Reporting. Neither host enrollment, Chrome Reporting, the Google CA
+  connector nor TPM readiness is a Pakeeza authorization trust anchor.
+
+## 6. Tab 5 — Evidence & Limits
 A 2-column responsive grid of cards:
 1. **What is real ✓** — list `honesty.what_is_real`.
 2. **What is NOT claimed** — rose markers, list `honesty.what_is_not_claimed`.
@@ -303,9 +315,11 @@ A 2-column responsive grid of cards:
 6. **Provenance — source artifacts** — provenance.note, list of sources in mono
    rows, and honesty.note note box.
 7. **Context signals (not trust anchors)** — Chrome Reporting snapshot
-   (deviceName, deviceUser, empty directoryDeviceId labeled "unmanaged",
-   OS/browser, remote IPs, host LAN IP, Crostini IP, GhostLane IP 10.0.0.100 on
-   dummy0), plus `context.chrome_reporting_connector` when present (provider,
+   (deviceName, deviceUser, enrollment domain `info@fancythreadshouse.com`,
+   directoryDeviceId shown as empty in the reporting payload without implying
+   the host is unmanaged, OS/browser, remote IPs, host LAN IP, Crostini IP,
+   GhostLane IP 10.0.0.100 on dummy0), host endpoint/TPM telemetry summary
+   (context only, not a trust anchor), plus `context.chrome_reporting_connector` when present (provider,
    organization, topic_full_path, subscription_used_for_ingest,
    configuration_id, connected_org_units, organizational_units),
    plus `context.chrome_certificate_authority_connector` when present
@@ -315,10 +329,11 @@ A 2-column responsive grid of cards:
    counts, certificate counts/application), and an amber box: Chrome Reporting
    extensions/bad navigations, DePIN status, connector metadata and Browser
    Management policy are context only; Pakeeza uses mTLS identity, signed
-   policy and per-action signatures — not MDM enrollment, not browser policies
-   and not these connectors as trust anchors. Explicitly note the Google CA
-   connector is not the issuer of Pakeeza device certificates (those come from
-   the local Pakeeza CA).
+   policy and per-action signatures — not ChromeOS/MDM enrollment, not browser
+   policies and not these connectors as trust anchors. Explicitly state the
+   ChromeOS host is managed while the separate Linux Chrome inside Crostini is
+   the unmanaged layer, and note the Google CA connector is not the issuer of
+   Pakeeza device certificates (those come from the local Pakeeza CA).
 8. **How Trust Copilot works** (full width) — 3 cards: 1 Real evidence pack
    (`data/build_dataset.py` recomputes signatures/hashes), 2 Deterministic
    access logic (no model guessing), 3 Gemini explanation layer with strict
@@ -343,16 +358,17 @@ A 2-column responsive grid of cards:
 11. **Supabase / Postgres mirror & platform records analysis** (full width,
     optional if `/data/supabase/supabase-status.json` is served) — read-only
     panel backed by `data/supabase/supabase-status.json`: 10 tables + 3 views,
-    10,074 rows (10,000 events = 20 real + 9,980 synthetic, 2 policy ledger
-    entries, 4 devices, 5 routes, 20 access simulations, 8 Sepolia testnet
-    artifacts, 14 Adagio partners, 8 info-org projects, 8 org policies, 5
-    snapshots), RLS public read-only (anon/authenticated SELECT only, 0 write
-    policies, writes require server-side `service_role` key), local Postgres
-    validation PASS (12/12 on PGlite, not a hosted Supabase test), and
+    110 rows (36 real evidence events + 0 synthetic, 2 policy ledger entries,
+    4 devices, 5 routes, 20 access simulations, 8 Sepolia testnet artifacts,
+    14 Adagio partners, 8 info-org projects, 8 org policies, 5 snapshots), RLS
+    public read-only (anon/authenticated SELECT only, 0 write policies, writes
+    require server-side `service_role` key), local Postgres validation PASS
+    (12/12 on PGlite, not a hosted Supabase test), and
     `hosted_project_provisioned=false` — no hosted Supabase project is linked
     in this environment, no Supabase key is stored or shipped to the client,
     and the PWA reads the static status JSON rather than querying Supabase
-    directly. The prompt itself needs no Supabase client.
+    directly. The legacy `synthetic_scale_events` view returns 0 rows. The
+    prompt itself needs no Supabase client.
 
 ## 7. Server route — POST `/api/explain`
 - Runs server-side only. Use the Gemini API with the AI Studio-injected
@@ -375,23 +391,29 @@ A 2-column responsive grid of cards:
 
 ## 9. Quality bar / acceptance tests
 - App builds and previews with zero console errors; works on mobile width.
-- Timeline total is **10,000 events** = 20 real + 9,980 synthetic; 7-stat strip
-  shows Total 10,000, Real evidence 20 · 16 verified, Real denied 1, Real
-  warnings 3, Synthetic load-test 9,980, Policy v2, Devices 4.
-- Scope pills work: `Real evidence` shows exactly 20 events; `Synthetic scale
-  test` shows 9,980; `All events` shows 10,000. Search and all 7 filters work
-  within the active scope; pagination is 50/page (`1–50 of 10,000 · page
-  1/200`) with working Prev/Next.
+- Timeline total is **36 real events, 0 synthetic**; 7-stat strip shows Real
+  events 36 · 0 synthetic, Verified 22, Denied 1, Warnings 13, Trust anchors 13,
+  Policy v2, Devices 4.
+- Scope pills work: `All events (real-only)` shows 36; `Real evidence` shows
+  36; a defensive `synthetic` filter returns 0 rows and is not rendered as a
+  scale-test pill. Search and all 7 filters work within the active scope;
+  pagination is 50/page (`1–36 of 36 · page 1/1`) with working Prev/Next.
 - Selecting events (gateway receipt, denied handshake, saddar `/fleet/summary`
-  log, `GHOST_IP_SYNC`, a Chrome Reporting signal, and a synthetic event) shows
-  the correct evidence fields and contextual notes; synthetic detail clearly
-  says it is not real evidence.
-- Local fallback for a synthetic event says it is synthetic load-test data, not
-  a recorded gateway log or cryptographic proof; Access Check legacy conflict
-  still uses only the real 21 Dec log.
+  log, `GHOST_IP_SYNC`, a Chrome Reporting signal, a DePIN status row and a
+  crypto proof) shows the correct evidence fields and contextual notes; the
+  failed-signature crypto proof (`tls-proof-20261217-224116`) is a warning with
+  `trust_anchor: false`.
+- Local fallback for a crypto proof explains SSH signature verification and
+  trust-anchor status; Access Check legacy conflict still uses only the real
+  21 Dec log.
 - Access Check: penguin → `/fleet/summary` = ALLOWED; saddar →
   `/fleet/summary` = DENIED with missing `fleet:read` AND historical-log conflict
   box; nginx-proxy-01 → `/health` = DENIED.
+- Endpoint & Ops renders host `5CD227324Z` enrolled to
+  `info@fancythreadshouse.com`, TPM readiness as context only
+  (`used_as_trust_anchor: false`), and supervisor skipped live rows as SKIP; it
+  never calls the ChromeOS host unmanaged and never claims Pakeeza TPM custody
+  or mainnet anchoring.
 - Ask Trust Copilot answers each suggestion from evidence; test these questions:
   1. "Why was penguin-test-client denied?" → recorded handshake denial; exact
      reason not in evidence; not in policy bundle v2.

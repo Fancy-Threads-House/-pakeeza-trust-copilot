@@ -3,7 +3,9 @@
  * server and the GitHub Actions AI assistant.
  *
  * Honesty contract:
- *   - `isSynthetic(event)` events are load-test data only (never proof).
+ *   - The pack is real-only (36 recorded/cryptographically checked events, 0
+ *     synthetic); `isSynthetic(event)` remains a defensive check and any
+ *     synthetic event would be load-test data only (never proof).
  *   - Access checks and legacy-log conflict detection use only real events.
  *   - All answers are grounded in data/trust-events.json + prompts/system-prompt.md.
  */
@@ -218,7 +220,7 @@ export async function loadSystemPrompt(filePath = SYSTEM_PROMPT_PATH) {
     return (
       "You are Trust Copilot. Answer only from the supplied evidence JSON. " +
       "Never invent facts; distinguish real verified cryptographic checks from recorded logs, " +
-      "context telemetry and synthetic scale-test data. Never claim MDM enrollment, " +
+      "and context telemetry (the pack is real-only; synthetic events are never proof). Never claim MDM enrollment, " +
       "TPM/HSM custody or a mainnet anchor."
     );
   }
@@ -282,8 +284,8 @@ export function searchEvents(dataset, options = {}) {
     events: matched.slice(offset, offset + limit).map(summarizeEvent),
     note:
       scope === "synthetic"
-        ? "Synthetic scale-test events are generated load-test data, not real gateway logs or cryptographic evidence."
-        : "Real evidence events from the Pakeeza evidence pack.",
+        ? "Synthetic events are disabled in this real-only pack (0 rows); any synthetic=true row would be load-test data only, not evidence."
+        : "Real evidence events from the real-only Pakeeza evidence pack (0 synthetic events).",
   };
 }
 
@@ -460,7 +462,7 @@ export function buildAskContext(dataset) {
     real_events: realEvents,
     synthetic_scale_test: {
       count: syntheticEvents.length,
-      note: "Synthetic load-test events (synthetic: true) are NOT real evidence. Only a sample is included here.",
+      note: "Real-only pack: synthetic_events is 0. Any synthetic: true row would be load-test data only, NOT real evidence.",
       sample_events: syntheticEvents.slice(0, 2).map(summarizeEvent),
     },
     monetization: adagioSummary(loadAdagioStatusSync()),
@@ -470,7 +472,7 @@ export function buildAskContext(dataset) {
 }
 
 function fmtEventLine(e) {
-  const tag = isSynthetic(e) ? " [SYNTHETIC LOAD TEST — not real evidence]" : "";
+  const tag = isSynthetic(e) ? " [SYNTHETIC FLAG — not evidence]" : "";
   return `- ${e.id} · ${e.ts} · ${e.type} · ${e.decision} · ${e.actor} · ${e.action}${tag}\n  ${e.summary}`;
 }
 
@@ -486,7 +488,7 @@ export function offlineAnswer(dataset, question) {
   if (idMatch) {
     out.push(`**${idMatch.decision.toUpperCase()} — ${idMatch.type}.** ${idMatch.summary}`);
     if (isSynthetic(idMatch)) {
-      out.push("- This is a **synthetic load-test event** (`synthetic: true`, `trust_anchor: false`): generated data only, not a recorded gateway log and not cryptographic evidence.");
+      out.push("- This event carries a defensive synthetic flag (`synthetic: true`, `trust_anchor: false`): it would be generated load-test data only, not a recorded gateway log and not cryptographic evidence. The real-only pack should contain 0 such events.");
     } else {
       out.push(`- Real evidence event; trust_anchor=${idMatch.trust_anchor}. Source: ${idMatch.source}.`);
     }
@@ -498,7 +500,7 @@ export function offlineAnswer(dataset, question) {
     const status = loadWeb3StatusSync();
     const summary = status?.summary;
     if (!summary) {
-      out.push("**Web3/ZK artifacts are not in this evidence pack.** The Web3/ZK layer is stored under data/web3/ and is separate from the 20 real mTLS/receipt events.");
+      out.push("**Web3/ZK artifacts are not in this evidence pack.** The Web3/ZK layer is stored under data/web3/ and is separate from the real evidence events in data/trust-events.json.");
     } else {
       const offline = status.offline || {};
       const live = status.live || {};
@@ -570,7 +572,7 @@ export function offlineAnswer(dataset, question) {
       `Snapshot ${status.checked_at}; ${si.table_count} tables / ${si.view_count} views / ${status.records?.total_rows ?? "—"} rows; RLS public read-only=${si.public_read_only === true} (${si.public_select_policies} SELECT policies for anon+authenticated, ${si.write_policies_for_anon_authenticated} write policies; writes require the server-side service_role key).`
     );
     out.push(
-      `- Events: ${ds.events_total} total = ${ds.real_events} real (${ds.real_by_decision?.verified ?? "—"} verified, ${ds.real_by_decision?.denied ?? "—"} denied, ${ds.real_by_decision?.warning ?? "—"} warning) + ${ds.synthetic_events} synthetic scale-test (${ds.synthetic_by_decision?.verified ?? "—"} simulated verified, ${ds.synthetic_by_decision?.denied ?? "—"} simulated denied); real trust anchors ${ds.real_trust_anchors}, synthetic trust anchors ${ds.synthetic_trust_anchors}; real mTLS logs ${ds.real_mtls_logs}, of which ${ds.legacy_mtls_predating_policy_v2} predate policy bundle v2.`
+      `- Events: ${ds.events_total} total = ${ds.real_events} real (${ds.real_by_decision?.verified ?? "—"} verified, ${ds.real_by_decision?.denied ?? "—"} denied, ${ds.real_by_decision?.warning ?? "—"} warning) + ${ds.synthetic_events} synthetic (real-only pack; legacy synthetic view rows ${ds.synthetic_by_decision ? "n/a" : 0}); real trust anchors ${ds.real_trust_anchors}, synthetic trust anchors ${ds.synthetic_trust_anchors}; real mTLS logs ${ds.real_mtls_logs}, of which ${ds.legacy_mtls_predating_policy_v2} predate policy bundle v2.`
     );
     out.push(
       `- Data quality: duplicate ids=${ds.duplicate_ids}, missing required fields=${ds.missing_required_fields}, invalid timestamps=${ds.invalid_timestamps}, synthetic label mismatches=${ds.synthetic_label_mismatches}, synthetic trust-anchor violations=${ds.synthetic_trust_anchor_violations}; real events span ${ds.real_time_range?.earliest} → ${ds.real_time_range?.latest}.`
@@ -739,17 +741,16 @@ export function offlineAnswer(dataset, question) {
   }
   if (!out.length && /(summar|stats|statistics|how many|total|count|overview)/i.test(ql)) {
     out.push(
-      `**Evidence pack:** ${metrics.real_events ?? "?"} real events (${metrics.real_verified} verified, ${metrics.real_denied} denied, ${metrics.real_warnings} warnings) + ${metrics.synthetic_events ?? 0} synthetic scale-test events; total ${metrics.events_total} events. ` +
+      `**Evidence pack (real-only):** ${metrics.real_events ?? "?"} real events (${metrics.real_verified} verified, ${metrics.real_denied} denied, ${metrics.real_warnings} warnings) + ${metrics.synthetic_events ?? 0} synthetic events; total ${metrics.events_total} events. ` +
       `Policy bundle v${dataset.policy.sequence}, ledger ${dataset.ledger.length} entries, ${dataset.devices.length} devices.`
     );
     out.push(`- Real events: use the MCP tool pakeeza_search_events with scope="real" (default) or pakeeza_get_event for full evidence.`);
   }
   if (!out.length && /synthetic|scale|load test/i.test(ql)) {
     out.push(
-      `Synthetic scale-test events: ${metrics.synthetic_events ?? 0} generated events (${metrics.synthetic_verified ?? 0} simulated verified, ${metrics.synthetic_denied ?? 0} simulated denied) ` +
-      "derived deterministically from the real policy devices and gateway access matrix."
+      `Synthetic events in this pack: ${metrics.synthetic_events ?? 0}. This is a real-only evidence pack (${metrics.real_events ?? metrics.events_total} recorded/cryptographically checked events) — synthetic scale-test padding has been removed.`
     );
-    out.push("- They carry `synthetic: true`, `evidence_class: \"synthetic_scale_test\"`, `trust_anchor: false`. They are load-test data only — never cite them as real evidence.");
+    out.push("- The validator and evidence chain reject any event with `synthetic: true` or `evidence_class: synthetic_scale_test`; the legacy Supabase `synthetic_scale_events` view returns 0 rows.");
   }
   if (!out.length) {
     const keywords = ql.split(/\W+/).filter((w) => w.length > 3);

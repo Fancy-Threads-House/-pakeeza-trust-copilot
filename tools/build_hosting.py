@@ -7,7 +7,8 @@ Sources of truth stay in the repo:
   data/evidence-chain.json   -> /data/evidence-chain.json
   data/web3/*                -> /data/web3/* (Sepolia testnet ZK proof + ledger anchors)
   data/monetization/*        -> /data/monetization/* (Adagio org 1959 + bidding-partner sync status)
-  data/governance/*          -> /data/governance/* (Google Cloud info-org authority snapshot, read-only)
+  data/governance/*          -> /data/governance/* (Google Cloud info-org authority snapshot, read-only; ChromeOS host endpoint telemetry + TPM readiness, context only)
+  data/infra-supervisor-report.json -> /data/infra-supervisor-report.json (offline supervisor health report; skipped live checks stay skipped)
   data/supabase/*            -> /data/supabase/* (Supabase/Postgres mirror status + platform records analysis, no secrets)
   private-app/assetlinks.json-> /.well-known/assetlinks.json
   private-app/ads.txt        -> /ads.txt
@@ -53,6 +54,11 @@ MONETIZATION_FILES = [
 GOVERNANCE_FILES = [
     "info-org-status.json",
     "info-org.json",
+    "endpoint-telemetry-5CD227324Z.json",
+    "cryptohome-tpm-5CD227324Z.txt",
+]
+INFRA_FILES = [
+    "infra-supervisor-report.json",
 ]
 SUPABASE_FILES = [
     "supabase-status.json",
@@ -85,6 +91,9 @@ def main() -> None:
     for name in GOVERNANCE_FILES:
         if not (ROOT / "data" / "governance" / name).is_file():
             fail(f"missing data/governance/{name}")
+    for name in INFRA_FILES:
+        if not (ROOT / "data" / name).is_file():
+            fail(f"missing data/{name}")
     for name in SUPABASE_FILES:
         if not (ROOT / "data" / "supabase" / name).is_file():
             fail(f"missing data/supabase/{name}")
@@ -103,13 +112,20 @@ def main() -> None:
         supabase_status = json.loads(
             (ROOT / "data" / "supabase" / "supabase-status.json").read_text(encoding="utf-8")
         )
+        endpoint_telemetry = json.loads(
+            (ROOT / "data" / "governance" / "endpoint-telemetry-5CD227324Z.json").read_text(encoding="utf-8")
+        )
+        infra_report = json.loads(
+            (ROOT / "data" / "infra-supervisor-report.json").read_text(encoding="utf-8")
+        )
         for name in WEB3_FILES:
             if name.endswith(".json"):
                 json.loads((ROOT / "data" / "web3" / name).read_text(encoding="utf-8"))
         for name in MONETIZATION_FILES:
             json.loads((ROOT / "data" / "monetization" / name).read_text(encoding="utf-8"))
         for name in GOVERNANCE_FILES:
-            json.loads((ROOT / "data" / "governance" / name).read_text(encoding="utf-8"))
+            if name.endswith(".json"):
+                json.loads((ROOT / "data" / "governance" / name).read_text(encoding="utf-8"))
         for name in SUPABASE_FILES:
             json.loads((ROOT / "data" / "supabase" / name).read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
@@ -161,6 +177,38 @@ def main() -> None:
         if re.search(r"Bearer\s+[A-Za-z0-9._-]{16,}", text) or re.search(r"ya29\.[A-Za-z0-9._-]{10,}", text):
             fail(f"data/governance/{name} appears to contain an OAuth bearer token")
 
+    # ChromeOS host endpoint + TPM telemetry are context only. The host is
+    # genuinely managed by info@fancythreadshouse.com; the separate Linux Chrome
+    # inside Crostini is the unmanaged layer. Never claim Pakeeza relies on the
+    # host enrollment or TPM readiness as an authorization trust anchor.
+    if endpoint_telemetry.get("deviceEnrollmentDomain") != "info@fancythreadshouse.com":
+        fail("endpoint telemetry must record the host enrollment domain info@fancythreadshouse.com")
+    if endpoint_telemetry.get("serialNumber") != "5CD227324Z" or endpoint_telemetry.get("os") != "ChromeOS":
+        fail("endpoint telemetry must record ChromeOS host 5CD227324Z")
+    tpm_text = (ROOT / "data" / "governance" / "cryptohome-tpm-5CD227324Z.txt").read_text(encoding="utf-8")
+    if "TpmIsReady: true" not in tpm_text or "TpmIsOwned: true" not in tpm_text:
+        fail("cryptohome/TPM telemetry must record TpmIsReady and TpmIsOwned true for host 5CD227324Z")
+
+    if infra_report.get("agent") != "pakeeza-infra-supervisor/v1" or infra_report.get("mode") != "offline":
+        fail("infra-supervisor report must be an offline pakeeza-infra-supervisor/v1 report")
+    report_checks = infra_report.get("checks") or {}
+    if not report_checks or infra_report.get("ok") is not True:
+        fail("infra-supervisor report has failing or missing checks; run node tools/ai/infra-supervisor.mjs --write")
+    for key in ("endpoint_telemetry", "cryptohome_tpm"):
+        chk = report_checks.get(key) or {}
+        if chk.get("ok") is not True or chk.get("trust_anchor") is not False or chk.get("context_only") is not True:
+            fail(f"infra-supervisor check {key} must pass as context-only with trust_anchor=false")
+    for key in ("dataset", "evidence_chain", "supabase_mirror"):
+        if (report_checks.get(key) or {}).get("ok") is not True:
+            fail(f"infra-supervisor check {key} must be ok=true")
+    if (report_checks.get("dataset") or {}).get("detail", "").find("real-only") < 0:
+        fail("infra-supervisor dataset check must describe the real-only pack")
+    infra_text = (ROOT / "data" / "infra-supervisor-report.json").read_text(encoding="utf-8")
+    if "PRIVATE KEY-----" in infra_text or '"private_key"' in infra_text or '"client_secret"' in infra_text:
+        fail("data/infra-supervisor-report.json appears to contain private key or client secret material")
+    if re.search(r"Bearer\s+[A-Za-z0-9._-]{16,}", infra_text) or re.search(r"ya29\.[A-Za-z0-9._-]{10,}", infra_text):
+        fail("data/infra-supervisor-report.json appears to contain an OAuth bearer token")
+
     # Supabase/Postgres mirror status + platform records analysis: schema-ready,
     # locally validated, no secrets; no hosted Supabase project provisioned and no
     # Supabase key may be shipped to the PWA.
@@ -186,8 +234,8 @@ def main() -> None:
         or sup_integ.get("write_requires_service_role_key") is not True
     ):
         fail("Supabase status must be locally validated and read-only with no client write and no secrets")
-    if sup_ds.get("events_total") != 10000 or sup_ds.get("real_events") != 20 or sup_ds.get("synthetic_events") != 9980:
-        fail("Supabase status platform analysis must record 10,000 events = 20 real + 9,980 synthetic")
+    if sup_ds.get("events_total") != 36 or sup_ds.get("real_events") != 36 or sup_ds.get("synthetic_events") != 0:
+        fail("Supabase status platform analysis must record 36 real events and 0 synthetic events (real-only pack)")
     for name in SUPABASE_FILES:
         text = (ROOT / "data" / "supabase" / name).read_text(encoding="utf-8")
         if "PRIVATE KEY-----" in text or '"private_key"' in text or '"client_secret"' in text:
@@ -245,6 +293,8 @@ def main() -> None:
         shutil.copy2(ROOT / "data" / "monetization" / name, OUT / "data" / "monetization" / name)
     for name in GOVERNANCE_FILES:
         shutil.copy2(ROOT / "data" / "governance" / name, OUT / "data" / "governance" / name)
+    for name in INFRA_FILES:
+        shutil.copy2(ROOT / "data" / name, OUT / "data" / name)
     for name in SUPABASE_FILES:
         shutil.copy2(ROOT / "data" / "supabase" / name, OUT / "data" / "supabase" / name)
     shutil.copy2(ROOT / "private-app" / "assetlinks.json", OUT / ".well-known" / "assetlinks.json")
@@ -275,6 +325,18 @@ def main() -> None:
         f" | org admins {org_summary.get('org_admin_principals')}, probes {org_summary.get('permission_probes_passed')}"
         f" | folder {org_summary.get('folders')}, projects {org_summary.get('projects')}, policies {org_summary.get('org_policies')}"
         " | read-only, no IAM/org-policy changes, no secrets"
+    )
+    print(
+        "  governance/endpoint:"
+        f" ChromeOS host {endpoint_telemetry.get('displayName')} enrolled to {endpoint_telemetry.get('deviceEnrollmentDomain')}"
+        f" (ChromeOS {endpoint_telemetry.get('osVersion')}, Chrome {endpoint_telemetry.get('browserVersion')})"
+        " | context only, NOT a Pakeeza trust anchor; Crostini Linux Chrome is the unmanaged layer"
+    )
+    print(
+        "  infra-supervisor:"
+        f" {infra_report.get('mode')} | passed {infra_report.get('summary', {}).get('passed')}"
+        f" / failed {infra_report.get('summary', {}).get('failed')} / skipped {infra_report.get('summary', {}).get('skipped')}"
+        " (live Jira/Firebase checks skipped, not claimed)"
     )
     sup_records = supabase_status.get("records", {})
     print(

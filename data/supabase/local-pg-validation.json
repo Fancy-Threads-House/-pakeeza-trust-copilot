@@ -1,17 +1,17 @@
 {
   "schema": "pakeeza.supabase-local-pg-validation/v1",
-  "validated_at": "2026-12-28T13:04:51Z",
+  "validated_at": "2026-12-31T19:52:41Z",
   "engine": "PGlite 0.6.4 (PostgreSQL 19 WASM) — local Postgres-compatible engine, NOT a hosted Supabase project",
   "ok": true,
   "checks_total": 12,
   "checks_passed": 12,
   "migration_path": "supabase/migrations/20261228000000_pakeeza_platform.sql",
-  "migration_sha256": "f28432e86d120612a9109a6f074a84abcaade76c7a93fb7feca8187cbd62bc52",
-  "seed_sql_sha256": "97ab5c8d409c385ec5847d057c71e8a79a017e68f7be480eb457a42ece5a637b",
-  "seed_sql_bytes": 9131115,
-  "seed_sql_rows": 10074,
+  "migration_sha256": "b3628cd1f866c449697681761ee42810092be667cffd82fad73d7a25fd249f7a",
+  "seed_sql_sha256": "b2a9af2478332cd3f7c7da5ebb6fb091f71692b4fa758c98552e0ec4228a76d5",
+  "seed_sql_bytes": 117190,
+  "seed_sql_rows": 110,
   "row_counts": {
-    "evidence_events": 10000,
+    "evidence_events": 36,
     "policy_ledger": 2,
     "devices": 4,
     "access_matrix": 5,
@@ -23,18 +23,18 @@
     "platform_snapshots": 5
   },
   "views_expected": {
-    "real_evidence_events": 20,
-    "synthetic_scale_events": 9980,
+    "real_evidence_events": 36,
+    "synthetic_scale_events": 0,
     "platform_counts": {
-      "evidence_events_total": 10000,
-      "real_events": 20,
-      "synthetic_events": 9980,
-      "real_verified": 16,
+      "evidence_events_total": 36,
+      "real_events": 36,
+      "synthetic_events": 0,
+      "real_verified": 22,
       "real_denied": 1,
-      "real_warning": 3,
-      "synthetic_verified": 6178,
-      "synthetic_denied": 3802,
-      "real_trust_anchors": 7,
+      "real_warning": 13,
+      "synthetic_verified": 0,
+      "synthetic_denied": 0,
+      "real_trust_anchors": 13,
       "synthetic_trust_anchors": 0,
       "real_mtls_logs": 10,
       "legacy_mtls_predating_policy_v2": 8,
@@ -91,12 +91,12 @@
     {
       "id": "seed.executes_and_is_idempotent",
       "ok": true,
-      "detail": "row counts match expected (10074 total) after double apply"
+      "detail": "row counts match expected (110 total) after double apply"
     },
     {
       "id": "views.real_vs_synthetic_counts",
       "ok": true,
-      "detail": "real_evidence_events=20, synthetic_scale_events=9980"
+      "detail": "real_evidence_events=36, synthetic_scale_events=0"
     },
     {
       "id": "views.platform_counts_match_analysis",
@@ -121,7 +121,7 @@
     {
       "id": "rls.service_role_can_write",
       "ok": true,
-      "detail": "insert/update/delete ok, invalid synthetic trust_anchor rejected, final rows=10000"
+      "detail": "insert/update/delete ok, invalid synthetic trust_anchor rejected, final rows=36"
     },
     {
       "id": "data.constraints_enforced",

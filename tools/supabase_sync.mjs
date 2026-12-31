@@ -4,7 +4,7 @@
  *
  * What this tool does:
  *   1. Analyzes the entire Pakeeza evidence pack and read-only status snapshots
- *      (10,000 events = 20 real + 9,980 synthetic, policy ledger, access
+ *      (36 real evidence events, 0 synthetic, policy ledger, access
  *      simulations, Web3/ZK Sepolia testnet artifacts, Adagio org 1959 +
  *      14 partners, Google Cloud info-org governance).
  *   2. Defines the Supabase/Postgres mirror schema in
@@ -34,8 +34,9 @@
  *   - The live sync/push only talks to Supabase when credentials are present in
  *     env. No key, JWT, token or service-account secret is stored in this repo,
  *     the status snapshot, the PWA or Firestore.
- *   - Synthetic scale-test events stay synthetic=true, trust_anchor=false and
- *     are excluded from real-evidence views; no MDM/TPM/HSM/mainnet claims.
+ *   - The evidence pack is real-only: every event is a recorded/cryptographically
+ *     checked local artifact (synthetic=false, 0 synthetic rows). No
+ *     MDM/TPM/HSM/mainnet claims.
  */
 import { readFile, writeFile, mkdir, readdir, stat } from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -96,7 +97,7 @@ const WEB3_KINDS = {
 
 const LIMITS = [
   "This is a public, read-only data mirror of the local evidence pack and status snapshots; it is not a security audit, blockchain or mainnet anchor.",
-  "Of the 10,000 evidence events, only 20 are real recorded/cryptographically checked artifacts; 9,980 are deterministic synthetic scale-test events (synthetic=true, evidence_class=synthetic_scale_test, trust_anchor=false) and are excluded from real-evidence views and the evidence chain.",
+  "All 36 evidence events are real recorded or cryptographically checked local artifacts (synthetic=false, evidence_class=real_evidence); 0 synthetic/generated events are present (the legacy synthetic_scale_events view returns 0 rows).",
   "Access simulations are deterministic scope checks, not live TLS handshakes; 8 real mTLS logs predate signed policy bundle v2 and one (saddar-device-01 GET /fleet/summary) conflicts with current scopes.",
   "Web3/ZK data is Ethereum Sepolia testnet only (chainId 11155111); mainnet is NOT deployed and NOT claimed, and no TPM/HSM/KMS custody is claimed.",
   "Adagio data is read-only org 1959 / 14 bidding partners metadata; no ad tag, Prebid bundle or placement is installed in the PWA and no revenue, fill or impressions are claimed.",
@@ -109,7 +110,7 @@ const BLOCKERS = [
   "Hosted Supabase project not linked: SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are not set in the environment, no Supabase CLI login exists, and Docker is unavailable for a local Supabase stack.",
   "Push to a hosted project requires the user to create/link a Supabase project (supabase link --project-ref <ref>, supabase db push) and provide SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY + SUPABASE_ANON_KEY to run tools/supabase_sync.mjs --push --live --write.",
   "Supabase Auth/Storage/Realtime are not configured and no Supabase client key is shipped to the PWA; the app continues to read static JSON + Firestore, with the Supabase panel backed by data/supabase/supabase-status.json.",
-  "Adagio no Adagio/Prebid tags in the PWA, GTM API, billing-dependent Google Cloud services and mainnet Web3 anchoring remain blocked as documented elsewhere.",
+  "Adagio/Prebid tags in the PWA, GTM API, billing-dependent Google Cloud services and mainnet Web3 anchoring remain blocked as documented elsewhere.",
 ];
 
 const sha256Hex = (data) => createHash("sha256").update(data).digest("hex");
@@ -790,7 +791,7 @@ export async function offlineCheck() {
         Array.isArray(config.tables) &&
         config.tables.length === 10 &&
         sameJson(config.tables.map((t) => t.name), TABLES) &&
-        config.expected_total_rows === 10074,
+        config.expected_total_rows === 110,
       `schema ${config.schema}; ${config.tables?.length} tables; expected_total_rows ${config.expected_total_rows}`
     );
   } catch (err) {
@@ -867,22 +868,21 @@ export async function offlineCheck() {
 
   add(
     "records.dataset_counts",
-    ds.events_total === 10000 && ds.real_events === 20 && ds.synthetic_events === 9980 && ds.schema === "pakeeza.trust-copilot.dataset.v1",
+    ds.events_total === 36 && ds.real_events === 36 && ds.synthetic_events === 0 && ds.schema === "pakeeza.trust-copilot.dataset.v1",
     `${ds.events_total} events = ${ds.real_events} real + ${ds.synthetic_events} synthetic`
   );
   add(
     "records.decisions",
-    ds.real_by_decision.verified === 16 &&
+    ds.real_by_decision.verified === 22 &&
       ds.real_by_decision.denied === 1 &&
-      ds.real_by_decision.warning === 3 &&
-      ds.synthetic_by_decision.verified === 6178 &&
-      ds.synthetic_by_decision.denied === 3802,
-    `real 16/1/3; synthetic 6178/3802`
+      ds.real_by_decision.warning === 13 &&
+      ds.synthetic_events === 0,
+    `real 36 = 22 verified / 1 denied / 13 warning; synthetic 0`
   );
   add(
     "records.trust_anchors_and_mtls",
-    ds.real_trust_anchors === 7 && ds.synthetic_trust_anchors === 0 && ds.real_mtls_logs === 10 && ds.legacy_mtls_predating_policy_v2 === 8,
-    `7 real trust anchors; 10 real mTLS logs (8 predate policy v2)`
+    ds.real_trust_anchors === 13 && ds.synthetic_trust_anchors === 0 && ds.real_mtls_logs === 10 && ds.legacy_mtls_predating_policy_v2 === 8,
+    `13 real trust anchors; 10 real mTLS logs (8 predate policy v2); synthetic trust anchors 0`
   );
   add(
     "records.data_quality",
@@ -902,8 +902,8 @@ export async function offlineCheck() {
       integrity.anchor_present_in_ledger === true &&
       integrity.chain_tip_matches_verifier === true &&
       integrity.ledger_entries === 2 &&
-      integrity.chain_event_count === 20 &&
-      integrity.chain_links === 20,
+      integrity.chain_event_count === 36 &&
+      integrity.chain_links === 36,
     `chain tip ${String(integrity.chain_tip).slice(0, 16)}…; ${integrity.ledger_entries} ledger entries; ${integrity.chain_event_count} chain links`
   );
   add(
@@ -969,7 +969,7 @@ export async function offlineCheck() {
   add(
     "records.table_counts_match_config",
     config.tables.every((t) => tableMap[t.name]?.rows === t.expected_rows) &&
-      records.total_rows === 10074 &&
+      records.total_rows === 110 &&
       sameJson((records.tables || []).map((t) => t.name), TABLES),
     `10 tables, total rows ${records.total_rows}`
   );
@@ -980,18 +980,18 @@ export async function offlineCheck() {
   );
   add(
     "records.views_expected",
-    records.views_expected?.real_evidence_events === 20 &&
-      records.views_expected?.synthetic_scale_events === 9980 &&
+    records.views_expected?.real_evidence_events === 36 &&
+      records.views_expected?.synthetic_scale_events === 0 &&
       sameJson(records.views_expected?.platform_counts, {
-        evidence_events_total: 10000,
-        real_events: 20,
-        synthetic_events: 9980,
-        real_verified: 16,
+        evidence_events_total: 36,
+        real_events: 36,
+        synthetic_events: 0,
+        real_verified: 22,
         real_denied: 1,
-        real_warning: 3,
-        synthetic_verified: 6178,
-        synthetic_denied: 3802,
-        real_trust_anchors: 7,
+        real_warning: 13,
+        synthetic_verified: 0,
+        synthetic_denied: 0,
+        real_trust_anchors: 13,
         synthetic_trust_anchors: 0,
         real_mtls_logs: 10,
         legacy_mtls_predating_policy_v2: 8,
@@ -1352,7 +1352,7 @@ function printHuman(status) {
   console.log(`Pakeeza Supabase integration — ${status.schema}`);
   console.log(`  schema: ${status.schema_info.table_count} tables, ${status.schema_info.view_count} views, RLS public read-only=${status.schema_info.public_read_only}, migration sha256 ${status.schema_info.migration_sha256.slice(0, 16)}…`);
   console.log(`  records: ${rec.total_rows} rows across ${rec.tables.length} tables`);
-  console.log(`    events ${ds.events_total} = real ${ds.real_events} (verified ${ds.real_by_decision.verified}, denied ${ds.real_by_decision.denied}, warning ${ds.real_by_decision.warning}) + synthetic ${ds.synthetic_events} (verified ${ds.synthetic_by_decision.verified}, denied ${ds.synthetic_by_decision.denied})`);
+  console.log(`    events ${ds.events_total} = real ${ds.real_events} (verified ${ds.real_by_decision.verified}, denied ${ds.real_by_decision.denied}, warning ${ds.real_by_decision.warning}) + synthetic ${ds.synthetic_events} (real-only pack)`);
   console.log(`    integrity: verifier=${a.integrity.verifier_ok}, ledger=${a.integrity.ledger_entries}, chain tip=${String(a.integrity.chain_tip).slice(0, 16)}…`);
   console.log(`    access: ${a.access.devices} devices x ${a.access.routes} routes = ${a.access.simulations} simulations (${a.access.allowed} ALLOWED / ${a.access.denied} DENIED), legacy conflicts ${a.access.legacy_conflict_count}`);
   console.log(`    web3: ${a.web3_zk.network} chain ${a.web3_zk.chain_id}, offline ${a.web3_zk.offline_checks_passed}/${a.web3_zk.offline_checks_total}, mainnet deployed=${a.web3_zk.mainnet_deployed} claimed=${a.web3_zk.mainnet_claimed}`);

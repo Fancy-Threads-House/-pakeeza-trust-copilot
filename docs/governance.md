@@ -196,6 +196,36 @@ Manager, Cloud KMS keys, etc.) remain unavailable until billing is opened.
   snapshot is not read-only, if IAM/org policies were flagged modified, or if
   the verified org-admin / folder / project / policy counts do not match.
 
+## Endpoint & Ops (managed host context only)
+
+The **Endpoint & Ops** tab exposes host-level context that is deliberately
+separated from Pakeeza authorization evidence:
+
+- **ChromeOS host endpoint telemetry** — `data/governance/endpoint-telemetry-5CD227324Z.json`:
+  host `5CD227324Z` (`drawman`), ChromeOS `16868.42.0`, Chrome `158.0.8127.138`,
+  genuinely enrolled to `info@fancythreadshouse.com`, affiliation ID `C01perzk8`,
+  disk encryption/screen-lock/Safe Browsing flags. `used_as_trust_anchor: false`.
+- **Cryptohome/TPM readiness** — `data/governance/cryptohome-tpm-5CD227324Z.txt`:
+  IsMounted/TpmIsReady/TpmIsEnabled/TpmIsOwned/Pkcs11IsTpmTokenReady/
+  HasResetLockPermissions/IsTPMReady all true; recovery active. Host telemetry
+  only — Pakeeza receipts keep `hardware_backed_claim: false`, and this is not
+  Pakeeza key custody.
+- **Offline infrastructure supervisor** — `data/infra-supervisor-report.json`
+  from `node tools/ai/infra-supervisor.mjs --write`. It runs offline checks
+  (dataset, chain, Web3/ZK, Adagio, org authority, Supabase mirror, endpoint
+  telemetry, TPM readiness) and reports live Jira/Firebase checks as
+  `skipped` (`ok: null`). The PWA renders skipped rows as **SKIP / not
+  checked**, never PASS. The report is repo health, not an independent audit.
+
+Boundary: the **ChromeOS host is managed**, but the separate **Linux Google
+Chrome inside Crostini is the unmanaged layer** and does not inherit ChromeOS
+policy or Chrome Reporting. Host enrollment, Chrome Reporting, Google CA
+connector metadata and TPM readiness do not make Pakeeza a Google management
+authority or a TPM-backed/hardware-custody system, and none of them is a
+Pakeeza trust anchor. Live Admin console/Chrome Policy API queries from this
+environment return `403 ACCESS_TOKEN_SCOPE_INSUFFICIENT`; no live management
+authority is claimed.
+
 ## Refresh & verify
 
 ```bash

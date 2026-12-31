@@ -12,9 +12,10 @@
 --     authenticated. Writes are only possible with the server-side
 --     service_role key (used by tools/supabase_sync.mjs --push), which is
 --     never placed in the client, repo, status snapshot or Firestore.
---   * Synthetic scale-test events stay clearly separated: synthetic=true,
---     evidence_class='synthetic_scale_test', trust_anchor=false, plus their
---     own view. Real evidence is exposed through real_evidence_events.
+--   * The evidence pack is real-only: every evidence event has synthetic=false,
+--     evidence_class='real_evidence' (0 synthetic rows). The legacy
+--     synthetic_scale_events view is kept for schema compatibility and returns
+--     0 rows. Real evidence is exposed through real_evidence_events.
 --
 -- This migration is idempotent (create if not exists / create or replace /
 -- drop policy if exists) and contains no secrets.
@@ -318,7 +319,7 @@ to service_role;
 -- 6. Documentation comments
 -- ---------------------------------------------------------------------------
 comment on table public.evidence_events is
-  'Pakeeza evidence pack: 20 real evidence events + 9,980 clearly-labelled synthetic scale-test events (synthetic=true, trust_anchor=false).';
+  'Pakeeza evidence pack: 36 real recorded/cryptographically checked evidence events; 0 synthetic load-test events (real-only pack).';
 comment on table public.policy_ledger is
   'SHA-256 hash-chained policy-ledger entries (policy bundle anchors).';
 comment on table public.access_simulations is
@@ -336,6 +337,6 @@ comment on table public.platform_snapshots is
 comment on view public.real_evidence_events is
   'Real evidence events only (synthetic = false).';
 comment on view public.synthetic_scale_events is
-  'Synthetic load-test events only (never proof).';
+  'Legacy synthetic load-test view: currently 0 rows because the evidence pack is real-only.';
 comment on view public.platform_counts is
   'Single-row aggregate counts for public dashboards and sync verification.';

@@ -3,7 +3,8 @@
 Pakeeza Trust Copilot uses AI in four grounded places. Every one of them treats
 `data/trust-events.json` as the source of truth and keeps the repo's honesty
 rules: real cryptographic evidence, recorded logs, context telemetry and
-synthetic scale-test data are always labelled separately.
+defensive synthetic handling are kept distinct. The pack is real-only (36 real
+events, 0 synthetic).
 
 ## 1. Evidence MCP server (`mcp/server.mjs`)
 
@@ -14,14 +15,14 @@ client can query the live evidence pack instead of guessing.
 | Tool | What it returns |
 | --- | --- |
 | `pakeeza_dataset_stats` | Metrics (real vs synthetic), policy verification, ledger, devices, access matrix, honesty notes, provenance |
-| `pakeeza_search_events` | Search across 10,000 events with `scope` (`real` default / `all` / `synthetic`), decision/type/actor filters, limit/offset |
-| `pakeeza_get_event` | Full stored event by id (e.g. `gateway-receipt-20261224`, `mtls-09`, `synthetic-mtls-000001`) |
-| `pakeeza_check_access` | Deterministic device → route scope check + real legacy-log conflict detection (synthetic excluded) |
+| `pakeeza_search_events` | Search across the 36 real events with `scope` (`real` default / `all` / defensive `synthetic` which returns 0 rows), decision/type/actor filters, limit/offset |
+| `pakeeza_get_event` | Full stored event by id (e.g. `gateway-receipt-20261224`, `mtls-09`, `tls-proof-20261217-173308`, `depin-mysterium-01`, `chrome-extension-01`) |
+| `pakeeza_check_access` | Deterministic device → route scope check + real legacy-log conflict detection (real events only; defensive synthetic rows excluded) |
 | `pakeeza_verify_evidence` | Recompute the SHA-256 policy-ledger chain, policy-to-ledger binding and derived real-evidence chain via `tools/evidence_chain.mjs` |
 | `pakeeza_verify_web3_zk` | Verify the Sepolia testnet Web3/ZK artifacts in `data/web3/` via `tools/web3_zk.mjs`: 21 offline checks (circuit/proof/bundle/attestation hashes, 85-leaf Merkle root, Sepolia-only chain consistency, mainnet NOT deployed/claimed). Optional `{ "live": true }` adds 11 read-only Sepolia RPC checks (`eth_call verifyTx`, verifier code, receipts, anchor calldata). Never signs or sends transactions. |
 | `pakeeza_adagio_status` | Read-only Adagio monetization sync from `data/monetization/adagio-status.json`: org `1959` / publisher `pub-1841947605974196`, 14 connected bidding partners (seats, bidder keys, `ads.txt` status), published `ads.txt` SHA-256 + live check, API quota/seat probe results, DNS checks, blockers. No ad tag is installed in the PWA and no revenue is claimed. |
 | `pakeeza_info_org_status` | Read-only Google Cloud organization governance snapshot from `data/governance/info-org-status.json`: org `info-org` (`organizations/125155450397`), the 2 Organization Administrator principals (`roles/resourcemanager.organizationAdmin`) and their read-only `organizations.testIamPermissions` results (14/14 org-level permissions each), Org Policy admins, folder `deploy-666`, 8 projects under the org (incl. `the-lord-sea`), 8 org policies (7 enforced, 1 reset to default), `org-governance-manager` service account (0 user-managed keys), 0 visible billing accounts, limits. The snapshot sync is read-only (no IAM/org-policy/folder/project mutations); org admin does not grant Workspace/Chrome Admin, GTM, Adagio, billing or mainnet. |
-| `pakeeza_supabase_status` | Supabase/Postgres mirror integration status + full platform records analysis from `data/supabase/supabase-status.json`: 10 tables + 3 views, 10,074 rows (10,000 events = 20 real + 9,980 synthetic, 2 ledger entries, 4 devices, 5 routes, 20 access simulations, 8 Sepolia testnet artifacts, 14 Adagio partners, 8 info-org projects, 8 org policies, 5 snapshots), RLS public read-only (anon/authenticated SELECT only, 0 write policies, writes require server-side `service_role` key), PGlite local Postgres validation 12/12 (not a hosted Supabase test), dataset quality/integrity metrics and chain tip, Web3/Adagio/info-org summaries, limits and blockers. `hosted_project_provisioned=false` here (no hosted Supabase project linked, no Supabase key stored or shipped to the PWA). |
+| `pakeeza_supabase_status` | Supabase/Postgres mirror integration status + full platform records analysis from `data/supabase/supabase-status.json`: 10 tables + 3 views, 110 rows (36 real events + 0 synthetic, 2 ledger entries, 4 devices, 5 routes, 20 access simulations, 8 Sepolia testnet artifacts, 14 Adagio partners, 8 info-org projects, 8 org policies, 5 snapshots), RLS public read-only (anon/authenticated SELECT only, 0 write policies, writes require server-side `service_role` key), PGlite local Postgres validation 12/12 (not a hosted Supabase test), legacy `synthetic_scale_events` view returns 0 rows, dataset quality/integrity metrics and chain tip, Web3/Adagio/info-org summaries, limits and blockers. `hosted_project_provisioned=false` here (no hosted Supabase project linked, no Supabase key stored or shipped to the PWA). |
 
 Already wired for common clients:
 
@@ -43,8 +44,8 @@ printf '%s\n' \
 
 ## 2. Grounded CLI assistant (`tools/ai/ask.mjs`)
 
-Ask a question from the terminal; context is built from the dataset (20 real
-events + policy/devices/access matrix + scale metadata, capped for token size).
+Ask a question from the terminal; context is built from the dataset (36 real
+events + policy/devices/access matrix, capped for token size).
 
 ```bash
 node tools/ai/ask.mjs --offline "Summarize the evidence pack"
@@ -71,7 +72,7 @@ Organization Administrator principals verified with 14 read-only
 accounts; no IAM/org-policy mutations), and Supabase / platform records
 questions (e.g. `node tools/ai/ask.mjs --offline "Analyze the entire platform
 and records"`) from `data/supabase/supabase-status.json` (10 tables + 3 views,
-10,074 rows, RLS public read-only, PGlite local validation 12/12,
+110 rows, 36 real / 0 synthetic events, RLS public read-only, PGlite local validation 12/12,
 `hosted_project_provisioned=false`, no keys). The MCP server exposes **9 tools**
 in total. CLI: `node tools/web3_zk.mjs --check`
 (offline), `--live`, `--write` (regenerate `zk-status.json`); `npm run web3:check`
@@ -147,16 +148,16 @@ guard), sends only public repo context, and posts with the workflow's minimal
 - **Node app server (`server.mjs`):**
   - `POST /api/explain` — runs the AI federation (Gemini → OpenAI-compatible
     → offline analyst) with `prompts/system-prompt.md`. Context for an event is
-    capped at ~40 relevant/recent events so 10,000-event packs stay within token
-    limits. The browser sees one answer mode (`federation` or `local-fallback`),
-    never an API key.
+    capped at ~40 relevant/recent events to stay within token limits. The
+    browser sees one answer mode (`federation` or `local-fallback`), never an
+    API key.
   - `GET /api/health` — live federation/fallback status (no secrets).
   - `GET /api/verify` — full offline evidence-chain + policy-ledger verification
     report; returns HTTP 500 if any check fails.
 - **Google AI Studio Build prompt:** `prompts/ai-studio-build-prompt.md`
-  (regenerate with `python3 tools/build_prompt.py`) embeds the 20 real events
-  plus `scale_test` metadata; the spec tells the AI Studio app to generate the
-  9,980 synthetic load-test events client-side and call Gemini server-side.
+  (regenerate with `python3 tools/build_prompt.py`) embeds all 36 real events
+  (0 synthetic); the spec tells the AI Studio app to render the real-only pack
+  and call Gemini server-side. There is no client-side event generator.
 - **Firebase AI Logic in the hosted browser app** (root
   <https://the-lord-sea.web.app/>): the PWA loads the public Firebase web config
   (`app/firebase-config.js`), initializes App Check (reCAPTCHA Enterprise) and
@@ -196,14 +197,16 @@ What is actually recomputed from tracked files:
    `ledger_anchor` entry hash / prev hash / timestamp all match ledger entry 2;
    anchor is present in the ledger.
 3. **Derived real-evidence chain:** root = `sha256("pakeeza.evidence-chain.v1|anchor|" + policy_hash + "|" + ledger_tip)`;
-   each of the **20 real events** contributes a leaf = `sha256(canonical_json(event))`
+   each of the **36 real events** contributes a leaf = `sha256(canonical_json(event))`
    and link = `sha256(domain|link|previous_link|event.id|leaf)`; tip commits to
-   the link count. Synthetic events (9,980) are excluded.
+   the link count. Any defensive synthetic row is rejected/excluded by the
+   validator and chain builder.
 4. **Dataset commitment:** manifest stores `dataset_sha256` of the exact
    `data/trust-events.json` bytes.
-5. **Honesty tags:** synthetic events must carry `synthetic: true`,
-   `evidence_class: "synthetic_scale_test"`, `trust_anchor: false`; counts must
-   match `metrics`.
+5. **Honesty tags:** all 36 events must carry `synthetic: false`,
+   `evidence_class: "real_evidence"`, and `metrics.synthetic_events` must be 0
+   (defensive synthetic rows, if ever present, must carry `synthetic: true`,
+   `evidence_class: "synthetic_scale_test"`, `trust_anchor: false`).
 
 Limits (also printed by the verifier): Ed25519 signatures are verified at
 dataset build time from the original `pakeeza-recovery` artifacts and recorded
@@ -220,14 +223,14 @@ consensus system or mainnet anchor.
 
 ## Honesty guardrails shared by every AI surface
 
-1. Synthetic events (`synthetic: true`, `evidence_class:
-   "synthetic_scale_test"`, `trust_anchor: false`) are load-test data only;
-   default MCP search scope is `real`.
+1. The evidence pack is real-only (36 real, 0 synthetic). If a defensive
+   `synthetic: true` row ever appears it is load-test data only, never
+   evidence; default MCP search scope is `real`.
 2. Never claim MDM/ChromeOS enterprise enrollment, TPM/HSM/KMS custody or a
    mainnet anchor.
 3. Legacy conflict caveat: `saddar-device-01` → `GET /fleet/summary` is DENIED
-   under signed policy bundle v2 (missing `fleet:read`); synthetic rows never
-   create historical-log conflicts.
+   under signed policy bundle v2 (missing `fleet:read`); historical-log
+   conflict detection filters to real events (`!event.synthetic`).
 4. No API key ever goes into browser code, the dataset, prompts, or git.
 5. Supabase/Postgres mirror: schema-ready and locally validated on PGlite
    (12/12), but **no hosted Supabase project is linked here**

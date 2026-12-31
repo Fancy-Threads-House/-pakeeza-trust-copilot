@@ -31,29 +31,31 @@ Last checked against the live official page: **25 Dec 2026** — <https://gdgclo
 
 ## Acceptance checks for the AI Studio build
 
-> The scaled reference implementation is live at <https://the-lord-sea.web.app/> (static PWA, 10,000-event pack) and now uses **Firebase AI Logic + App Check** for browser Gemini plus a read-only Firestore status snapshot (see [`firebase.md`](firebase.md)). The AI Studio build embeds the 20 real events + `scale_test` metadata and generates the 9,980 synthetic load-test events client-side so the Build stays under Gemini's paste limit. If the AI Studio build bot struggles with the client-side generator, accept **at minimum** the 20 real events working correctly and mention the hosted reference app in the demo; do not let scale generation block submission.
+> The reference implementation is live at <https://the-lord-sea.web.app/> (static PWA, real-only **36-event pack** with 0 synthetic events) and uses **Firebase AI Logic + App Check** for browser Gemini plus a read-only Firestore status snapshot (see [`firebase.md`](firebase.md)). The AI Studio build embeds the same 36 real events (0 synthetic, no client-side synthetic generator), a **Web3 & ZK** tab (Sepolia testnet only), and an **Endpoint & Ops** tab (managed ChromeOS host telemetry, TPM/cryptohome readiness, offline supervisor report — all context only, not Pakeeza trust anchors).
 
-- [ ] Timeline total is **10,000 events** = 20 real + 9,980 synthetic: 7-stat strip shows Total 10,000, Real evidence 20 · 16 verified, Real denied 1, Real warnings 3, Synthetic load-test 9,980, Policy v2, Devices 4.
-- [ ] Scope pills: **All events 10,000**, **Real evidence 20**, **Synthetic scale test 9,980**; filters/search respect the active scope; pagination is 50/page (`1–50 of 10,000 · page 1/200`) with working Prev/Next.
-- [ ] Synthetic events carry a `synthetic` badge, source `Synthetic replay`, and a note that they are load-test data — never real evidence.
+- [ ] Timeline total is **36 real events, 0 synthetic**: stats strip shows Total 36, Verified 22, Denied 1, Warnings 13, Trust anchors 13, Policy v2, Devices 4.
+- [ ] Scope pills show **All events (real-only) 36** and **Real evidence 36**; filters/search respect the active scope; pagination is 50/page (`1–36 of 36 · page 1/1`). No synthetic scale-test pill is rendered; a defensive synthetic filter yields 0 rows.
+- [ ] There is no synthetic padding: every event carries `synthetic: false` and `evidence_class: "real_evidence"`.
 - [ ] Clicking device chips jumps to **Access Check** with that device selected.
 - [ ] `penguin-sovereign-01` → `GET /fleet/summary` = **ALLOWED**.
-- [ ] `saddar-device-01` → `GET /fleet/summary` = **DENIED** (missing `fleet:read`) **and** shows the historical-log conflict box for the 1 real 21 Dec log (synthetic rows are excluded).
+- [ ] `saddar-device-01` → `GET /fleet/summary` = **DENIED** (missing `fleet:read`) **and** shows the historical-log conflict box for the 1 real 21 Dec log.
 - [ ] `nginx-proxy-01` → `GET /health` = **DENIED** (missing `health:read`).
 - [ ] Selecting the gateway receipt shows per-action signature, bundle signature, ledger anchor verified, and the explicit not-claimed fields.
-- [ ] Selecting the 21 Dec `saddar-device-01` `/fleet/summary` log shows the rose **scope conflict** box; selecting a synthetic event shows the amber synthetic-load-test note.
+- [ ] Selecting the 21 Dec `saddar-device-01` `/fleet/summary` log shows the **scope conflict** box.
 - [ ] Copilot answers these correctly (Gemini live or fallback):
   1. "Why was `penguin-test-client` denied?" → recorded handshake denial; exact reason not in evidence; not in policy bundle v2.
   2. "Was `saddar-device-01` authorized to call `/fleet/summary`?" → DENIED under current policy (missing `fleet:read`); historical log predates bundle v2.
-  3. "What is NOT claimed in this receipt?" → no MDM/enterprise enrollment, no TPM/HSM hardware-backed custody, no mainnet anchor.
+  3. "What is NOT claimed in this receipt?" → no MDM/enterprise enrollment as a Pakeeza trust anchor, no TPM/HSM hardware-backed custody, no mainnet anchor.
   4. "Translate the verdict to Urdu." → concise Urdu answer.
-  5. "Is this synthetic event real evidence?" (with a synthetic event selected) → NO — synthetic load-test data, deterministic scope-rule replay, not a gateway log or proof.
-- [ ] Evidence & Limits shows **What is real**, **What is NOT claimed**, devices, policy verification, ledger anchors, the evidence chain panel, the **Firebase & Google Cloud integration** panel (hosted reference: AI Logic/App Check ready + Firestore snapshot timestamp), provenance, context signals and the 3-step "How Trust Copilot works".
-- [ ] `/api/explain` context is capped (focus event + ≤40 relevant/recent events + `event_index_total`), not all 10,000 events.
+  5. "Is the ChromeOS host unmanaged?" → No — host `5CD227324Z` is genuinely managed by `info@fancythreadshouse.com`; the separate Linux Google Chrome inside Crostini is the unmanaged layer; host enrollment/TPM are context only, never Pakeeza trust anchors.
+- [ ] **Web3 & ZK** renders the Sepolia testnet-only layer and labels mainnet NOT deployed / NOT claimed.
+- [ ] **Endpoint & Ops** renders managed host telemetry, TPM/cryptohome readiness as context only (`used_as_trust_anchor: false`), and the offline supervisor report with skipped live Jira/Firebase rows shown as **SKIP**, not PASS.
+- [ ] Evidence & Limits shows **What is real**, **What is NOT claimed**, devices, policy verification, ledger anchors, the evidence chain panel, the **Firebase & Google Cloud integration** panel, provenance, context signals and the 3-step "How Trust Copilot works".
+- [ ] `/api/explain` context is capped (focus event + ≤40 relevant/recent events + `event_index_total`), not the whole dataset.
 - [ ] No console errors; mobile width has no horizontal overflow.
 - [ ] No secret/API key appears in browser source or network responses.
 
-The hosted reference PWA's scaled UI logic is also covered by a Node harness (boot → 10,000 total / 50 cards / page 1 of 200 → scope chips → synthetic detail + offline answer → search → Access Check saddar conflict = 1 real log).
+The hosted reference PWA's real-only UI logic is also covered by a Node harness (boot → 36 real events / 50 cards / page 1 of 1 → scope chips → search → Access Check saddar conflict = 1 real log → Endpoint & Ops skip rendering).
 
 ## Copy-paste submission text
 
@@ -63,7 +65,7 @@ The hosted reference PWA's scaled UI logic is also covered by a Node harness (bo
 
 ### Short description (~160 words)
 
-> Pakeeza Trust Copilot is a Gemini-powered explainer for real cryptographic device-authorization evidence from the Pakeeza security stack. It presents a Trust Timeline of 20 real events — signed mTLS gateway and device receipts, an Ed25519 signed policy bundle anchored in a hash-chained ledger, mTLS handshake logs, GhostLane broadcasts and context telemetry — plus a clearly-labelled synthetic load test that scales the same timeline to 10,000 events with search, scope filters and pagination, so judges can ask Gemini what happened and why with every answer grounded only in the evidence pack. A deterministic Access Check simulates device → route authorization from policy scopes and the gateway's route map, and surfaces an honest anomaly: a 21 Dec log for `saddar-device-01` on `GET /fleet/summary` predates policy bundle v2 and is DENIED under current policy. The app is explicit about what is real versus what is not claimed (no MDM enrollment, no TPM/HSM custody, no mainnet anchor). It also answers in Urdu and falls back to a local analyst when Gemini is unavailable.
+> Pakeeza Trust Copilot is a Gemini-powered explainer for real cryptographic device-authorization evidence from the Pakeeza security stack. It presents a real-only Trust Timeline of 36 events — 22 verified, 1 denied, 13 warnings, 13 trust anchors — covering signed mTLS gateway and device receipts, an Ed25519 signed policy bundle anchored in a hash-chained ledger, recorded mTLS handshake logs, GhostLane broadcasts, SSH-signed TLS proofs and context telemetry, with search, scope filters and pagination so judges can ask Gemini what happened and why with every answer grounded only in the evidence pack. A deterministic Access Check simulates device → route authorization from policy scopes and the gateway's route map, and surfaces an honest anomaly: a 21 Dec log for `saddar-device-01` on `GET /fleet/summary` predates policy bundle v2 and is DENIED under current policy. The app also shows a Sepolia-testnet-only Web3/ZK layer and an Endpoint & Ops tab for managed ChromeOS host telemetry, TPM readiness and an offline infrastructure-supervisor report — all explicitly context only. It is explicit about what is real versus what is not claimed (no Pakeeza management authority, no TPM/HSM custody, no mainnet anchor). It also answers in Urdu and falls back to a local analyst when Gemini is unavailable.
 
 ### Extended description (~260 words, if the form allows)
 
@@ -71,12 +73,14 @@ The hosted reference PWA's scaled UI logic is also covered by a Node harness (bo
 >
 > Pakeeza authorizes device actions using mTLS client certificates, signed device-policy bundles, a hash-chained policy ledger and per-action Ed25519 signatures, plus a GhostLane broadcast gateway. The problem is that this evidence is hard to read and easy to over-claim. Trust Copilot makes it legible.
 >
-> The app runs on a verified evidence pack of 20 real events from the Pakeeza stack: 16 verified, 1 denied, 3 warnings, 4 devices, policy bundle v2 and a 2-entry policy ledger. To prove the timeline works beyond a toy dataset, 9,980 synthetic load-test events are generated deterministically from the real policy devices and access matrix (tagged `synthetic: true`, `evidence_class: synthetic_scale_test`, `trust_anchor: false`) so the UI runs at 10,000 events with scope filters, live search and 50-per-page pagination — while real evidence stays separate and is never mixed with load-test data. Gemini answers questions grounded strictly in that evidence, citing concrete identifiers and separating VERIFIED cryptographic checks from RECORDED logs, CONTEXT telemetry and SYNTHETIC load-test data.
+> The app runs on a verified real-only evidence pack of 36 events from the Pakeeza stack: 22 verified, 1 denied, 13 warnings, 13 trust anchors, 4 devices, policy bundle v2 and a 2-entry policy ledger — with zero synthetic padding. Gemini answers questions grounded strictly in that evidence, citing concrete identifiers and separating VERIFIED cryptographic checks from RECORDED logs and CONTEXT telemetry.
 >
 > Highlights:
-> - **Trust Timeline:** switch between All events / Real evidence / Synthetic scale test, filter and search across 10,000 events, inspect per-type evidence fields and raw JSON, and see honesty notes inline.
-> - **Access Check:** a deterministic device → route simulator. `saddar-device-01` → `GET /fleet/summary` is DENIED today (missing `fleet:read`), even though a 21 Dec log says verified — that log predates policy v2 and is clearly flagged as historical (synthetic rows never create conflicts). `penguin-sovereign-01` → `GET /fleet/summary` is ALLOWED.
-> - **Honest limits:** no MDM/ChromeOS enterprise enrollment, no TPM/HSM-backed custody, no mainnet anchor. Chrome Reporting and DePIN status are labelled context only; synthetic events are labelled load-test data, never proof.
+> - **Trust Timeline:** filter, search and paginate across 36 real events, inspect per-type evidence fields and raw JSON, and see honesty notes inline.
+> - **Access Check:** a deterministic device → route simulator. `saddar-device-01` → `GET /fleet/summary` is DENIED today (missing `fleet:read`), even though a 21 Dec log says verified — that log predates policy v2 and is clearly flagged as historical. `penguin-sovereign-01` → `GET /fleet/summary` is ALLOWED.
+> - **Web3 & ZK:** real Ethereum Sepolia testnet artifacts — ZoKrates Groth16 proof, deployed verifier, Merkle proof bundle and PGL anchors — recomputed offline in the browser; mainnet is NOT deployed and NOT claimed.
+> - **Endpoint & Ops:** managed ChromeOS host `5CD227324Z` telemetry (enrolled to `info@fancythreadshouse.com`), cryptohome/TPM readiness and an offline infrastructure-supervisor report. All context only, never Pakeeza trust anchors; skipped live checks render as SKIP. The separate Linux Chrome inside Crostini is the unmanaged layer.
+> - **Honest limits:** no Pakeeza management authority, no TPM/HSM-backed custody, no mainnet anchor. Chrome Reporting, host telemetry and DePIN status are labelled context only.
 > - **Bilingual:** explanations are also available in Urdu.
 > - **AI everywhere:** the same evidence pack is exposed through an MCP server, a grounded CLI, and GitHub Actions AI triage/review.
 >
@@ -91,7 +95,7 @@ The public repository is live and has been verified unauthenticated (HTTP 200):
 **https://github.com/Fancy-Threads-House/-pakeeza-trust-copilot**
 
 - Owner/org: `Fancy-Threads-House`; visibility: **Public**; default branch: `main`.
-- Latest commit at last check: see `git log -1` (root-path production app + AI federation + offline verifier/evidence chain + scaled 10,000-event dataset + AI integrations pushed 26 Dec 2026). Earlier milestone: `0dba2aa` (Play private-app TWA + hosted PWA).
+- Latest commit at last check: see `git log -1` (real-only 36-event pack, Web3 & ZK, Endpoint & Ops with managed host telemetry and offline supervisor, evidence chain, AI integrations). Earlier milestone: `0dba2aa` (Play private-app TWA + hosted PWA).
 - AI integrations are documented in [`docs/ai-tools.md`](ai-tools.md): MCP evidence server, grounded CLI, GitHub Actions AI triage/digest (optional `GEMINI_API_KEY` repo secret) and Copilot agent setup.
 - This machine pushes via SSH as `faysaljahangeer` with the `buildathon` key
   (`~/.ssh/id_ed25519_github`); commits use the GitHub noreply address

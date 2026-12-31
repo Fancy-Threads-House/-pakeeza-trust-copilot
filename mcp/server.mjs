@@ -17,8 +17,9 @@
  *   - pakeeza_info_org_status
  *   - pakeeza_supabase_status
  *
- * Synthetic scale-test events are readable (scope="synthetic") but clearly
- * tagged and never treated as real evidence; the default search scope is real.
+ * The pack is real-only (36 recorded/cryptographically checked events, 0
+ * synthetic); `scope="synthetic"` remains as a defensive filter and returns 0
+ * rows. Synthetic events would be clearly tagged and never treated as evidence.
  */
 import readline from "node:readline";
 import {
@@ -48,21 +49,21 @@ const TOOLS = [
     name: "pakeeza_dataset_stats",
     title: "Pakeeza evidence pack stats",
     description:
-      "Return real vs synthetic event counts, policy bundle verification, ledger, devices, access matrix, honesty notes and provenance for the Pakeeza Trust Copilot evidence pack. Synthetic events are clearly separated from real evidence.",
+      "Return real vs synthetic event counts, policy bundle verification, ledger, devices, access matrix, honesty notes and provenance for the real-only Pakeeza Trust Copilot evidence pack (36 real events, 0 synthetic).",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
   },
   {
     name: "pakeeza_search_events",
     title: "Search Pakeeza evidence events",
     description:
-      "Search the Pakeeza evidence pack across 10,000 events. Default scope is 'real' (20 real events); scope='all' includes synthetic load-test events; scope='synthetic' returns only generated scale-test events (never proof). Returns compact event summaries with id, ts, type, actor, action, decision, summary and trust_anchor.",
+      "Search the Pakeeza evidence pack (36 real recorded/cryptographically checked events, 0 synthetic). Default scope is 'real'; scope='all' covers every event (all real); scope='synthetic' is a defensive filter that returns 0 rows in this real-only pack. Returns compact event summaries with id, ts, type, actor, action, decision, summary and trust_anchor.",
     inputSchema: {
       type: "object",
       properties: {
         query: { type: "string", description: "Case-insensitive substring search across action, actor, role, source, summary, id, timestamp, decision and type." },
-        scope: { type: "string", enum: ["real", "all", "synthetic"], default: "real", description: "Evidence scope. Default 'real'; synthetic events are load-test data only." },
+        scope: { type: "string", enum: ["real", "all", "synthetic"], default: "real", description: "Evidence scope. Default 'real' (36 events, all real); 'synthetic' is a defensive filter yielding 0 rows." },
         decision: { type: "string", enum: ["verified", "denied", "warning", "info"], description: "Optional decision filter." },
-        type: { type: "string", description: "Optional event type, e.g. mtls_handshake, gateway_receipt, ghostlane_broadcast, policy_anchor, network_signal." },
+        type: { type: "string", description: "Optional event type, e.g. mtls_handshake, gateway_receipt, ghostlane_broadcast, policy_anchor, network_signal, depin_node_status, crypto_proof." },
         actor: { type: "string", description: "Optional exact device CN / actor." },
         limit: { type: "integer", minimum: 1, maximum: 100, default: 10 },
         offset: { type: "integer", minimum: 0, default: 0 },
@@ -74,7 +75,7 @@ const TOOLS = [
     name: "pakeeza_get_event",
     title: "Get one Pakeeza evidence event",
     description:
-      "Fetch the full stored event record (including evidence JSON) by exact id, e.g. 'gateway-receipt-20261224', 'policy-bundle-seq-2', 'mtls-09', or a synthetic id like 'synthetic-mtls-000001'. Synthetic events are labelled synthetic=true and are not real evidence.",
+      "Fetch the full stored event record (including evidence JSON) by exact id, e.g. 'gateway-receipt-20261224', 'policy-bundle-seq-2', 'mtls-09', 'tls-proof-20261217-224116', 'depin-mysterium-01' or 'chrome-extension-01'. All 36 events are real evidence (0 synthetic).",
     inputSchema: {
       type: "object",
       properties: { id: { type: "string", description: "Exact event id." } },
@@ -101,7 +102,7 @@ const TOOLS = [
     name: "pakeeza_verify_evidence",
     title: "Verify Pakeeza evidence chain and policy ledger",
     description:
-      "Recompute the SHA-256 hash-chained policy ledger, verify the policy bundle metadata binding to its ledger anchor, and verify the derived real-evidence chain manifest (data/evidence-chain.json) over the 20 real events. Synthetic load-test events are excluded. This is a local tamper-evidence chain, not a blockchain or mainnet anchor; Ed25519 signatures are checked at dataset build time.",
+      "Recompute the SHA-256 hash-chained policy ledger, verify the policy bundle metadata binding to its ledger anchor, and verify the derived real-evidence chain manifest (data/evidence-chain.json) over all 36 real events (0 synthetic). This is a local tamper-evidence chain, not a blockchain or mainnet anchor; Ed25519 signatures are checked at dataset build time.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
   },
   {
@@ -135,7 +136,7 @@ const TOOLS = [
     name: "pakeeza_supabase_status",
     title: "Pakeeza Supabase integration and platform records analysis",
     description:
-      "Return the Supabase/Postgres integration status and full platform records analysis from data/supabase/supabase-status.json: 10-table schema + 3 public views, 10,074 rows (10,000 events = 20 real + 9,980 synthetic, 2 policy ledger entries, 4 devices, 5 routes, 20 deterministic access simulations, 8 Sepolia testnet Web3 artifacts, 14 Adagio partners, 8 info-org projects, 8 org policies, 5 snapshots), row-level security (anon/authenticated SELECT only, 0 public write policies, service_role writes only), PGlite local Postgres validation results, dataset quality/integrity metrics (24/24 verifier checks, evidence-chain tip), Web3/Adagio/info-org summary, limits and blockers. Honest status: no hosted Supabase project is provisioned in this environment (hosted_project_provisioned=false), no Supabase key is stored or shipped to the PWA, and the PWA reads the static status JSON rather than querying Supabase directly. No secrets are returned.",
+      "Return the Supabase/Postgres integration status and full platform records analysis from data/supabase/supabase-status.json: 10-table schema + 3 public views, 110 rows (36 real evidence events + 0 synthetic, 2 policy ledger entries, 4 devices, 5 routes, 20 deterministic access simulations, 8 Sepolia testnet Web3 artifacts, 14 Adagio partners, 8 info-org projects, 8 org policies, 5 snapshots), row-level security (anon/authenticated SELECT only, 0 public write policies, service_role writes only), PGlite local Postgres validation results, dataset quality/integrity metrics (24/24 verifier checks, evidence-chain tip), Web3/Adagio/info-org summary, limits and blockers. Honest status: no hosted Supabase project is provisioned in this environment (hosted_project_provisioned=false), no Supabase key is stored or shipped to the PWA, and the PWA reads the static status JSON rather than querying Supabase directly. No secrets are returned.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
   },
 ];
@@ -231,7 +232,7 @@ async function handleRequest(msg) {
       capabilities: { tools: { listChanged: false } },
       serverInfo: SERVER_INFO,
       instructions:
-        "Pakeeza Trust Copilot evidence server. The pack has 20 real evidence events plus synthetic scale-test events (synthetic=true, load-test only). Use scope='real' (default) for grounded answers; never cite synthetic events as proof. Never claim MDM enrollment, TPM/HSM custody or mainnet anchoring. Access checks are deterministic scope checks, not live TLS handshakes. Web3/ZK artifacts are Ethereum Sepolia testnet only (chainId 11155111): use pakeeza_verify_web3_zk; mainnet is NOT deployed or claimed. Adagio monetization sync (org 1959, 14 connected bidding partners, live ads.txt) is read-only via pakeeza_adagio_status; no ad tags are installed in the PWA and no revenue is claimed. Google Cloud organization info-org (organizations/125155450397) administrator authority is a read-only snapshot via pakeeza_info_org_status: 2 Organization Administrator principals verified with 14 read-only testIamPermissions each, 8 org policies, 1 folder, 8 projects, org-governance-manager service account, 0 billing accounts. The sync does not modify IAM or org policies; org admin does not grant GTM, Adagio, Workspace/Chrome Admin or mainnet access. Supabase/Postgres mirror and full platform records analysis are exposed via pakeeza_supabase_status: 10 tables / 3 views / 10,074 rows, RLS public read-only (anon+authenticated SELECT only, service_role writes), validated locally with PGlite; hosted_project_provisioned=false in this environment (no hosted Supabase project linked, no Supabase key stored or shipped to the PWA).",
+        "Pakeeza Trust Copilot evidence server. The pack is real-only: 36 recorded/cryptographically checked evidence events, 0 synthetic (synthetic=true would be load-test only and never proof). Use scope='real' (default) for grounded answers; never cite synthetic events as proof. Never claim MDM enrollment, TPM/HSM custody or mainnet anchoring. Access checks are deterministic scope checks, not live TLS handshakes. Web3/ZK artifacts are Ethereum Sepolia testnet only (chainId 11155111): use pakeeza_verify_web3_zk; mainnet is NOT deployed or claimed. Adagio monetization sync (org 1959, 14 connected bidding partners, live ads.txt) is read-only via pakeeza_adagio_status; no ad tags are installed in the PWA and no revenue is claimed. Google Cloud organization info-org (organizations/125155450397) administrator authority is a read-only snapshot via pakeeza_info_org_status: 2 Organization Administrator principals verified with 14 read-only testIamPermissions each, 8 org policies, 1 folder, 8 projects, org-governance-manager service account, 0 billing accounts. The sync does not modify IAM or org policies; org admin does not grant GTM, Adagio, Workspace/Chrome Admin or mainnet access. Supabase/Postgres mirror and full platform records analysis are exposed via pakeeza_supabase_status: 10 tables / 3 views / 110 rows, RLS public read-only (anon+authenticated SELECT only, service_role writes), validated locally with PGlite; hosted_project_provisioned=false in this environment (no hosted Supabase project linked, no Supabase key stored or shipped to the PWA).",
     });
   }
   if (method === "ping") return ok(id, {});

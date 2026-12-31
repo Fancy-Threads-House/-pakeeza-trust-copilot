@@ -164,12 +164,12 @@ def build_snapshot() -> dict:
     ):
         raise RuntimeError("refusing to publish: Supabase status must be locally validated, read-only and secret-free")
     if (
-        sup_ds.get("events_total") != 10000
-        or sup_ds.get("real_events") != 20
-        or sup_ds.get("synthetic_events") != 9980
-        or sup_records.get("total_rows") != 10074
+        sup_ds.get("events_total") != 36
+        or sup_ds.get("real_events") != 36
+        or sup_ds.get("synthetic_events") != 0
+        or sup_records.get("total_rows") != 110
     ):
-        raise RuntimeError("refusing to publish: Supabase records do not match the verified 10,000-event / 10,074-row counts")
+        raise RuntimeError("refusing to publish: Supabase records do not match the verified real-only pack (36 events, 0 synthetic, 110 rows)")
     if re.search(
         r"PRIVATE KEY-----|eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|sb_(?:secret|publishable)_[A-Za-z0-9_-]{10,}|Bearer\s+[A-Za-z0-9._-]{16,}|ya29\.[A-Za-z0-9._-]{10,}",
         json.dumps(supabase_status),

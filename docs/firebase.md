@@ -76,7 +76,7 @@ but the live container currently has no tag sending to it.
 
 - **Hosting** deployed to `the-lord-sea` with the static bundle from
   `tools/build_hosting.py` (includes `firebase-config.js`, `web3-zk.js`,
-  `/data/web3/*`, `/data/governance/*`, `/data/supabase/supabase-status.json`, and service worker cache `pakeeza-trust-copilot-v9`).
+  `/data/web3/*`, `/data/governance/*` (including endpoint telemetry + TPM readiness context), `/data/infra-supervisor-report.json`, `/data/supabase/supabase-status.json`, and service worker cache `pakeeza-trust-copilot-v11`).
 - **Firestore rules** deployed with
   `firebase deploy --only firestore:rules --project the-lord-sea`.
 - **App Check web provider**: `recaptchaEnterpriseConfig` on web app
@@ -128,9 +128,9 @@ but the live container currently has no tag sending to it.
   snapshot is not read-only / its verified org-admin, folder, project, policy,
   SA or billing counts do not match. `supabase_*` fields summarize the
   schema-ready Postgres mirror + platform records analysis: schema
-  `pakeeza.supabase-status/v1`, 10 tables / 3 views / 10,074 rows, 10,000
-  events = 20 real + 9,980 synthetic, real decisions 16/1/3, synthetic
-  6,178/3,802, RLS public read-only (10 SELECT policies, 0 public write
+  `pakeeza.supabase-status/v1`, 10 tables / 3 views / 110 rows, 36 real
+  events + 0 synthetic, real decisions 22/1/13 (synthetic 0/0/0), 13 real trust
+  anchors, RLS public read-only (10 SELECT policies, 0 public write
   policies), PGlite local validation 12/12 (engine string included),
   migration SHA-256, `supabase_hosted_project_provisioned=false`,
   `supabase_hosted_push_performed=false`, `supabase_pwa_reads_supabase_directly=false`,
@@ -139,8 +139,8 @@ but the live container currently has no tag sending to it.
   `supabase_secrets_stored=false`, and the snapshot timestamp. The publisher
   refuses to run if the Supabase status schema is wrong, the mirror is not
   10 tables / 3 views / read-only RLS (10 SELECT, 0 write policies), local
-  validation is not passing, counts do not match 10,000 events / 10,074 rows,
-  or the status contains key/token material.
+  validation is not passing, counts do not match 36 real events / 0 synthetic /
+  110 rows, or the status contains key/token material.
 
 ## Sync the public snapshot
 
@@ -199,11 +199,12 @@ python3 tools/firebase_sync.py
   `org_iam_modified_by_sync=false`, `org_org_policies_modified_by_sync=false`
   and `org_no_secrets=true`. The same readback confirmed
   `supabase_schema=pakeeza.supabase-status/v1`, `supabase_tables=10`,
-  `supabase_views=3`, `supabase_total_rows=10074`, `supabase_events_total=10000`,
-  `supabase_real_events=20`, `supabase_synthetic_events=9980`,
-  `supabase_real_verified=16`, `supabase_real_denied=1`,
-  `supabase_real_warning=3`, `supabase_synthetic_verified=6178`,
-  `supabase_synthetic_denied=3802`, `supabase_rls_public_read_only=true`,
+  `supabase_views=3`, `supabase_total_rows=110`, `supabase_events_total=36`,
+  `supabase_real_events=36`, `supabase_synthetic_events=0`,
+  `supabase_real_verified=22`, `supabase_real_denied=1`,
+  `supabase_real_warning=13`, `supabase_real_trust_anchors=13`,
+  `supabase_synthetic_verified=0`, `supabase_synthetic_denied=0`,
+  `supabase_rls_public_read_only=true`,
   `supabase_public_select_policies=10`, `supabase_public_write_policies=0`,
   `supabase_local_validation_ok=true`,
   `supabase_local_validation_checks=12`,

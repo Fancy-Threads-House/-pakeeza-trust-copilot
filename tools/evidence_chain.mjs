@@ -8,9 +8,9 @@
  *   2. The signed policy metadata is bound to the ledger: policy_hash, key_id,
  *      sequence, anchor entry_hash / prev_hash / anchored_at all match the
  *      corresponding ledger entry.
- *   3. A derived evidence chain links the 20 REAL evidence events, oldest
+ *   3. A derived evidence chain links every REAL evidence event, oldest
  *      first, from the policy ledger tip, and commits to the canonical dataset
- *      bytes. Synthetic load-test events are excluded.
+ *      bytes. The pack is real-only (synthetic events are rejected).
  *
  * What is NOT claimed by this utility:
  *   - It does not re-verify Ed25519 signatures from original bundles/keys
@@ -145,7 +145,7 @@ export function computeEvidenceChain(rawDatasetText) {
     domain: CHAIN_DOMAIN,
     algorithm: "sha256",
     canonicalization: "sorted-key compact JSON (UTF-8)",
-    scope: "real_evidence events only; synthetic_scale_test events excluded",
+    scope: "real_evidence events only; all events are real (no synthetic events)",
     dataset_generated_at: dataset.generated_at,
     dataset_sha256: sha256Hex(rawDatasetText),
     anchors: {
@@ -166,7 +166,7 @@ export function computeEvidenceChain(rawDatasetText) {
       link: "sha256(domain|link|previous_link|event.id|leaf)",
       tip: "sha256(domain|tip|last_link|event_count)",
     },
-    note: "Derived local tamper-evidence chain for the REAL evidence events, linked from the verified policy-ledger tip. Synthetic load-test events are excluded. This is not a blockchain, consensus system or mainnet anchor; it does not replace the original Ed25519 receipts and policy-ledger anchors.",
+    note: "Derived local tamper-evidence chain for every REAL evidence event, linked from the verified policy-ledger tip. All events are real; no synthetic events are present. This is not a blockchain, consensus system or mainnet anchor; it does not replace the original Ed25519 receipts and policy-ledger anchors.",
   };
 }
 
@@ -215,8 +215,8 @@ export async function verifyPack({ datasetPath = DATASET_PATH, chainPath = CHAIN
   const synthetic = (dataset.events || []).filter(isSynthetic);
   const metrics = dataset.metrics || {};
   add("dataset.real_events_untouched", real.length === metrics.real_events, `${real.length} real events vs metrics.real_events ${metrics.real_events}`);
-  add("dataset.synthetic_events_tagged", synthetic.every((e) => e.synthetic === true && e.evidence_class === "synthetic_scale_test" && e.trust_anchor === false && e.evidence?.synthetic === true), `${synthetic.length} synthetic events carry synthetic=true, evidence_class=synthetic_scale_test, trust_anchor=false`);
-  add("dataset.synthetic_count", synthetic.length === (metrics.synthetic_events ?? 0), `${synthetic.length} synthetic events vs metrics ${metrics.synthetic_events ?? 0}`);
+  add("dataset.real_only", synthetic.length === 0 && metrics.synthetic_events === 0 && real.length === (dataset.events || []).length, `${(dataset.events || []).length} events, ${synthetic.length} synthetic (real-only pack)`);
+  add("dataset.real_events_have_tags", real.every((e) => e.synthetic === false && e.evidence_class === "real_evidence"), `${real.length} real events carry synthetic=false, evidence_class=real_evidence`);
 
   let chainManifest = null;
   let chainReadError = null;
@@ -255,7 +255,7 @@ export async function verifyPack({ datasetPath = DATASET_PATH, chainPath = CHAIN
       "Recomputes the SHA-256 policy ledger chain, policy-to-ledger binding and derived real-evidence chain from tracked files.",
       "Ed25519 bundle/receipt signature verification is performed at dataset build time from original artifacts and recorded as provenance; original signature bytes/public bundle are not fully embedded in the pack.",
       "The derived evidence chain is a local tamper-evidence aid, not a blockchain, consensus system or mainnet anchor.",
-      "Synthetic scale-test events are intentionally excluded from the evidence chain.",
+      "The pack is real-only: no synthetic, padded or generated events are present.",
     ],
   };
 }

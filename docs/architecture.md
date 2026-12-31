@@ -10,7 +10,7 @@ claim.
 
 | Layer | Implementation | What it gives you |
 | --- | --- | --- |
-| Hosted app | `app/` → Firebase Hosting `the-lord-sea` at `/` | Installable PWA, 10,000-event timeline, deterministic Access Check, Evidence & Limits, chain manifest panel, read-only Firestore snapshot panel, browser Gemini via **Firebase AI Logic + App Check** (limited-use tokens; no Gemini key in the client); works without an account |
+| Hosted app | `app/` → Firebase Hosting `the-lord-sea` at `/` | Installable PWA, 36-event real-only timeline, deterministic Access Check, Evidence & Limits, chain manifest panel, read-only Firestore snapshot panel, browser Gemini via **Firebase AI Logic + App Check** (limited-use tokens; no Gemini key in the client); works without an account |
 | Local/cloud-agnostic Node server | `server.mjs` (Node built-ins only) | Same app plus `POST /api/explain`, `GET /api/verify`, `GET /api/health`; can run on any VM/container/cloud with Node 18+ |
 | Static artifacts | `data/trust-events.json`, `data/evidence-chain.json`, `data/monetization/*`, `data/governance/*`, `data/supabase/supabase-status.json`, `private-app/assetlinks.json`, `private-app/ads.txt` | Evidence pack, chain manifest, read-only Adagio org/partner sync, read-only Google Cloud `info-org` authority snapshot, Supabase/Postgres mirror status + platform records analysis (schema-ready, locally validated, no hosted project linked, no secrets), TWA Digital Asset Links, preserved ads.txt |
 | Legacy compatibility | `firebase.json` redirects + `server.mjs` 301 | `/prototype` and `/prototype/**` permanently redirect to `/`; the app itself no longer carries the prototype tag |
@@ -65,7 +65,7 @@ question + grounded evidence context
   shows one status pill (`AI federation · live` or `Local analyst fallback`).
 - **Grounded:** every live prompt includes the strict
   `prompts/system-prompt.md` contract and evidence context capped at ~40 events
-  plus `event_index_total`, never all 10,000 events.
+  plus `event_index_total`, never the full event index.
 
 Tunables: `AI_TIMEOUT_MS` (default 20000), `AI_MAX_ATTEMPTS` (default 2),
 `AI_COOLDOWN_MS` (default 60000), plus the provider key/model variables in
@@ -74,7 +74,7 @@ Tunables: `AI_TIMEOUT_MS` (default 20000), `AI_MAX_ATTEMPTS` (default 2),
 ## 3. Mathematically connected evidence chain
 
 The policy ledger is the existing real SHA-256 hash chain (2 entries). The new
-derived chain connects it to the 20 real evidence events without claiming a
+derived chain connects it to all 36 real evidence events without claiming a
 blockchain:
 
 ```text
@@ -84,17 +84,18 @@ signed policy bundle v2 (policy_hash 9e9a95ec…)
 policy ledger: entry 1 ──prev_hash──► entry 2 (tip 2816af97…)
         │
         ▼  root = sha256("pakeeza.evidence-chain.v1|anchor|" + policy_hash + "|" + ledger_tip)
-     root ──link₁──► link₂ ──► … ──► link₂₀ (real events oldest-first by ts,id)
+     root ──link₁──► link₂ ──► … ──► link₃₆ (real events oldest-first by ts,id)
         │                                │
         │ leafᵢ = sha256(canonical_json(eventᵢ))
         │ linkᵢ = sha256(domain | "link" | linkᵢ₋₁ | eventᵢ.id | leafᵢ)
         ▼
-      tip = sha256(domain | "tip" | link₂₀ | 20)
+      tip = sha256(domain | "tip" | link₃₆ | 36)
 ```
 
 `data/evidence-chain.json` stores the root, tip, anchors, each leaf/link and
-`dataset_sha256` of the exact dataset bytes. The 9,980 synthetic load-test
-events are excluded and counted separately (`synthetic_excluded`).
+`dataset_sha256` of the exact dataset bytes. The pack is real-only (36 real,
+0 synthetic); `synthetic_excluded` is 0 and any defensive synthetic row is
+rejected/excluded.
 
 | Surface | Command |
 | --- | --- |
@@ -113,12 +114,12 @@ What the verifier recomputes from tracked files:
 2. The signed policy metadata (`policy_hash`, `key_id`, `sequence`,
    `ledger_anchor.entry_hash`, `entry_sequence`, `prev_hash`, `anchored_at`)
    matches ledger entry 2, and the anchor is present in the ledger.
-3. The derived chain (`root`, all 20 `leaf`/`link` values, `tip`,
+3. The derived chain (`root`, all 36 `leaf`/`link` values, `tip`,
    `event_count`, `synthetic_excluded`, `anchors`, `dataset_sha256`) recomputes
    exactly from `data/trust-events.json`.
-4. Synthetic events remain tagged `synthetic: true`,
-   `evidence_class: "synthetic_scale_test"`, `trust_anchor: false`, and counts
-   match `metrics`.
+4. Every event is tagged `synthetic: false`, `evidence_class: "real_evidence"`;
+   `metrics.synthetic_events` is 0 and counts match `metrics` (defensive
+   synthetic tagging is still rejected if a row ever carries it).
 
 ### Limits — what this chain is not
 
@@ -139,7 +140,6 @@ What the verifier recomputes from tracked files:
 ```text
 pakeeza-recovery artifacts ──► data/build_dataset.py ──► data/trust-events.json
                                                  │
-                                                 ├──► data/scale_events.py (9,980 synthetic, excluded from chain)
                                                  ├──► node tools/build_chain.mjs ──► data/evidence-chain.json
                                                  ├──► python3 tools/build_prompt.py ──► AI Studio prompt
                                                  └──► python3 tools/build_hosting.py ──► Firebase Hosting (static)
@@ -159,7 +159,7 @@ data/monetization/* ──► tools/adagio_status.mjs ──► Evidence & Limit
 data/governance/* ──► tools/org_authority.mjs ──► Evidence & Limits panel + /api/health + MCP pakeeza_info_org_status + Firestore org_* fields
                       (info-org 125155450397; 2 org-admin principals × 14 read-only testIamPermissions; read-only, no IAM/org-policy changes)
 supabase/migrations/* + data/supabase/* ──► tools/supabase_sync.mjs ──► Evidence & Limits panel + /api/health + MCP pakeeza_supabase_status + Firestore supabase_* fields
-                      (10 tables / 3 views / 10,074 rows; RLS public read-only; PGlite local validation 12/12; hosted_project_provisioned=false; no Supabase key in client/repo)
+                      (10 tables / 3 views / 110 rows = 36 real + 0 synthetic; RLS public read-only; PGlite local validation 12/12; hosted_project_provisioned=false; no Supabase key in client/repo)
 tools/ai/ask.mjs ──► federation.mjs                    (CLI)
 GitHub Actions ──► validation, chain check, build, MCP/CLI smoke tests, optional AI triage/digest
 ```

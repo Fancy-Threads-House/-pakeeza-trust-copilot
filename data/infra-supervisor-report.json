@@ -1,42 +1,67 @@
 {
   "agent": "pakeeza-infra-supervisor/v1",
-  "checked_at": "2026-12-29T23:30:10Z",
+  "schema": "pakeeza.infra-supervisor/v1",
+  "mode": "offline",
+  "checked_at": "2026-12-31T19:54:52Z",
   "project": "the-lord-sea",
   "gcloud_project": "the-lord-sea",
   "jira_workspace": "fancythreadshouse.atlassian.net",
   "checks": {
     "dataset": {
       "ok": true,
-      "detail": "10,000 events validated (20 real + 9,980 synthetic)"
+      "detail": "36 real events validated (22 verified / 1 denied / 13 warnings; 0 synthetic — real-only pack)"
     },
     "evidence_chain": {
       "ok": true,
-      "detail": "Policy ledger & derived chain verified (Tip: 2816af97dcad969b…)"
+      "detail": "Policy ledger & derived SHA-256 chain verified (36 real events, 0 synthetic excluded; tip d29ff05b3490aae1…)"
+    },
+    "chain_manifest": {
+      "ok": true,
+      "detail": "data/evidence-chain.json is in sync with data/trust-events.json (build_chain --check: OK (36 real events, tip d29ff05b3490aae1…))"
+    },
+    "web3_zk": {
+      "ok": true,
+      "detail": "Sepolia testnet only: offline 21/21 checks; mainnet deployed=false / claimed=false"
     },
     "adagio_monetization": {
       "ok": true,
-      "detail": "Org 1959 / 14 bidding partners / ads.txt verified"
+      "detail": "Org 1959 / 14 bidding partners / ads.txt verified (21 checks; no ad tags in PWA, no revenue claimed)"
     },
     "org_authority": {
       "ok": true,
-      "detail": "info-org (125155450397) read-only snapshot verified (2 admins)"
+      "detail": "info-org (125155450397) read-only snapshot verified (2 org admins × 14 read-only probes, 8 projects, 8 org policies; no IAM/org-policy mutations)"
     },
     "supabase_mirror": {
-      "ok": false,
-      "detail": "Command failed: node tools/supabase_sync.mjs --check\n"
+      "ok": true,
+      "detail": "10 tables / 3 views / 110 rows (36 real events, 0 synthetic) verified; RLS public read-only; local PGlite validation 12/12; hosted_project_provisioned=false"
     },
-    "web3_zk": {
-      "ok": false,
-      "detail": "Command failed: node tools/web3_zk.mjs --check\n"
+    "endpoint_telemetry": {
+      "ok": true,
+      "context_only": true,
+      "trust_anchor": false,
+      "detail": "Managed ChromeOS host 5CD227324Z enrolled to info@fancythreadshouse.com (ChromeOS 16868.42.0, Chrome 158.0.8127.138) — context only, NOT a Pakeeza trust anchor; unmanaged layer is Linux Chrome in Crostini"
+    },
+    "cryptohome_tpm": {
+      "ok": true,
+      "context_only": true,
+      "trust_anchor": false,
+      "detail": "Host 5CD227324Z TPM ready=true owned=true enabled=true mounted=true; cryptohome recovery=active — host telemetry only, NOT Pakeeza key custody (receipts keep hardware_backed_claim=false)"
     },
     "jira_spaces": {
-      "ok": true,
-      "detail": "6 spaces connected (AS, KAN, D9, HI, MDP, SUP); KAN-5..KAN-9 active/done; Atlassian invite links active"
+      "ok": null,
+      "skipped": true,
+      "detail": "Not checked in this offline run — no live Jira API call was performed and no live claim is made."
     },
     "gcloud_firebase": {
-      "ok": true,
-      "detail": "Project `the-lord-sea` active, Firebase Hosting `https://the-lord-sea.web.app` verified"
+      "ok": null,
+      "skipped": true,
+      "detail": "Not checked in this offline run — no live Firebase/GCLOUD probe was performed and no live claim is made."
     }
   },
-  "ok": false
+  "ok": true,
+  "summary": {
+    "passed": 9,
+    "failed": 0,
+    "skipped": 2
+  }
 }

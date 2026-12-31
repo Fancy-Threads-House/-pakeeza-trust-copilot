@@ -21,7 +21,7 @@
  *   3. Row counts for all 10 tables, the 2 event views and platform_counts.
  *   4. RLS: anon + authenticated can SELECT but INSERT/UPDATE/DELETE are denied.
  *   5. service_role can write, and synthetic/trust_anchor constraints reject
- *      invalid rows.
+ *      invalid rows (the seeded pack is real-only: 0 synthetic rows).
  *   6. No key/token/private-key material in the SQL or output.
  *
  * Output: data/supabase/local-pg-validation.json (no secrets).
@@ -144,7 +144,7 @@ async function main() {
     const synView = await db.query("select count(*)::int as n from public.synthetic_scale_events");
     add(
       "views.real_vs_synthetic_counts",
-      realView.rows[0].n === 20 && synView.rows[0].n === 9980,
+      realView.rows[0].n === 36 && synView.rows[0].n === 0,
       `real_evidence_events=${realView.rows[0].n}, synthetic_scale_events=${synView.rows[0].n}`
     );
 
@@ -181,13 +181,13 @@ async function main() {
     const anonDelete = await tryQuery(db, "delete from public.evidence_events where id = 'mtls-00'");
     add(
       "rls.anon_read_only",
-      anonRead.ok && anonRead.rows?.[0]?.n === 20 && anonViewCounts.ok && !anonInsert.ok && !anonUpdate.ok && !anonDelete.ok,
+      anonRead.ok && anonRead.rows?.[0]?.n === 36 && anonViewCounts.ok && !anonInsert.ok && !anonUpdate.ok && !anonDelete.ok,
       `select ok, insert/update/delete denied (${String(anonInsert.error || "").slice(0, 48)})`
     );
 
     // authenticated: read allowed, writes denied.
     await db.exec("reset role; set role authenticated");
-    const authRead = await tryQuery(db, "select count(*)::int as n from public.synthetic_scale_events");
+    const authRead = await tryQuery(db, "select count(*)::int as n from public.real_evidence_events");
     const authInsert = await tryQuery(
       db,
       "insert into public.evidence_events (id, ts, source, type, actor, action, decision, summary, evidence, trust_anchor, evidence_class, synthetic, predates_policy_bundle_v2) values ('__auth_probe__', now(), 'probe', 'probe', 'probe', 'probe', 'verified', 'probe', '{}'::jsonb, false, 'real_evidence', false, false)"
@@ -195,7 +195,7 @@ async function main() {
     const authDelete = await tryQuery(db, "delete from public.evidence_events where id = 'mtls-00'");
     add(
       "rls.authenticated_read_only",
-      authRead.ok && authRead.rows?.[0]?.n === 9980 && !authInsert.ok && !authDelete.ok,
+      authRead.ok && authRead.rows?.[0]?.n === 36 && !authInsert.ok && !authDelete.ok,
       `select ok, insert/delete denied`
     );
 
@@ -214,7 +214,7 @@ async function main() {
     const after = await db.query("select count(*)::int as n from public.evidence_events");
     add(
       "rls.service_role_can_write",
-      svcInsert.ok && svcUpdate.ok && svcDelete.ok && !svcBadSynthetic.ok && after.rows[0].n === 10000,
+      svcInsert.ok && svcUpdate.ok && svcDelete.ok && !svcBadSynthetic.ok && after.rows[0].n === 36,
       `insert/update/delete ok, invalid synthetic trust_anchor rejected, final rows=${after.rows[0].n}`
     );
     add(
